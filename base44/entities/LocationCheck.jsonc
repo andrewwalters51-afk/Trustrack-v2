@@ -1,0 +1,29 @@
+{
+  "name": "LocationCheck",
+  "type": "object",
+  "properties": {
+    "family_id": {
+      "type": "string"
+    },
+    "parent_id": {
+      "type": "string"
+    },
+    "parent_name": {
+      "type": "string"
+    },
+    "young_adult_id": {
+      "type": "string"
+    },
+    "latitude": {
+      "type": "number"
+    },
+    "longitude": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "family_id",
+    "parent_id",
+    "young_adult_id"
+  ]
+}

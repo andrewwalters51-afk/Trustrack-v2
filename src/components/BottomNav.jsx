@@ -1,0 +1,50 @@
+import React from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Map, Activity, Shield, Bell } from 'lucide-react';
+
+export default function BottomNav({ role, unreadCount = 0 }) {
+  const location = useLocation();
+
+  const parentTabs = [
+    { path: '/map', label: 'Map', icon: Map },
+    { path: '/activity', label: 'Activity', icon: Activity },
+  ];
+
+  const youngAdultTabs = [
+    { path: '/status', label: 'Status', icon: Shield },
+    { path: '/activity', label: 'Activity', icon: Bell },
+  ];
+
+  const tabs = role === 'parent' ? parentTabs : youngAdultTabs;
+
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-md">
+      <div className="flex max-w-lg mx-auto">
+        {tabs.map(({ path, label, icon: Icon }) => {
+          const active = location.pathname === path;
+          const showBadge = label === 'Activity' && unreadCount > 0;
+          return (
+            <Link
+              key={path}
+              to={path}
+              className={`flex-1 flex flex-col items-center gap-1 py-3 px-4 transition-all duration-200 ${
+                active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <div className="relative">
+                <Icon size={20} strokeWidth={active ? 2.5 : 1.8} />
+                {showBadge && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive rounded-full text-[10px] font-bold flex items-center justify-center text-white">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </div>
+              <span className={`text-[11px] font-medium ${active ? 'text-primary' : ''}`}>{label}</span>
+              {active && <div className="absolute bottom-0 w-8 h-0.5 bg-primary rounded-full" />}
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}

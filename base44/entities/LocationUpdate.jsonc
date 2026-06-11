@@ -1,0 +1,30 @@
+{
+  "name": "LocationUpdate",
+  "type": "object",
+  "properties": {
+    "family_id": {
+      "type": "string"
+    },
+    "user_id": {
+      "type": "string"
+    },
+    "latitude": {
+      "type": "number"
+    },
+    "longitude": {
+      "type": "number"
+    },
+    "accuracy": {
+      "type": "number"
+    },
+    "address": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "family_id",
+    "user_id",
+    "latitude",
+    "longitude"
+  ]
+}

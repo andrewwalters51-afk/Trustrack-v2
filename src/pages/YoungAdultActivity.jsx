@@ -1,0 +1,99 @@
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useFamily } from '@/lib/familyContext';
+import { Eye, Clock, Bell } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { formatDistanceToNow } from 'date-fns';
+
+export default function YoungAdultActivity({ currentUser }) {
+  const { family } = useFamily();
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!family?.id) return;
+    const load = async () => {
+      const data = await base44.entities.Notification.filter(
+        { recipient_id: currentUser.id },
+        '-created_date',
+        50
+      );
+      setNotifications(data);
+      // Mark all as read
+      const unread = data.filter(n => !n.read);
+      for (const n of unread) {
+        await base44.entities.Notification.update(n.id, { read: true });
+      }
+      setLoading(false);
+    };
+    load();
+    const unsub = base44.entities.Notification.subscribe((event) => {
+      if (event.type === 'create' && event.data.recipient_id === currentUser.id) {
+        setNotifications(prev => [event.data, ...prev]);
+        base44.entities.Notification.update(event.data.id, { read: true });
+      }
+    });
+    return unsub;
+  }, [family?.id, currentUser?.id]);
+
+  if (loading) return (
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="w-8 h-8 border-4 border-border border-t-primary rounded-full animate-spin" />
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-background px-5 pt-12 pb-28">
+      <h1 className="text-xl font-bold font-heading text-foreground mb-1">Activity</h1>
+      <p className="text-muted-foreground text-sm mb-6">Your location check history</p>
+
+      {notifications.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-20">
+          <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
+            <Bell size={24} className="text-muted-foreground" />
+          </div>
+          <p className="text-foreground font-medium">No activity yet</p>
+          <p className="text-muted-foreground text-sm mt-1 text-center">You'll see a log here every time your location is checked</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 mb-4 p-3 rounded-xl bg-primary/5 border border-primary/20">
+            <Eye size={14} className="text-primary flex-shrink-0" />
+            <p className="text-xs text-muted-foreground">
+              <span className="text-primary font-medium">Transparency first:</span> You can see every time your location was checked.
+            </p>
+          </div>
+
+          {notifications.map((notif, i) => (
+            <motion.div
+              key={notif.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.04 }}
+              className="p-4 rounded-2xl bg-card border border-border"
+            >
+              <div className="flex items-start gap-3">
+                <div className={`mt-0.5 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                  notif.type === 'location_checked' ? 'bg-muted' : 'bg-primary/10'
+                }`}>
+                  {notif.type === 'location_checked'
+                    ? <Eye size={16} className="text-muted-foreground" />
+                    : <Bell size={16} className="text-primary" />
+                  }
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-sm text-foreground">{notif.title}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{notif.message}</p>
+                  <p className="text-xs text-muted-foreground/50 mt-1.5 flex items-center gap-1">
+                    <Clock size={10} />
+                    {notif.created_date ? formatDistanceToNow(new Date(notif.created_date), { addSuffix: true }) : ''}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
