@@ -184,14 +184,14 @@ export default function TestChildView() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="fixed top-4 left-4 right-4 z-[60] max-w-sm mx-auto bg-card border border-primary/40 rounded-2xl p-4 flex items-center gap-3 shadow-lg teal-glow"
+            className="fixed top-4 left-4 right-4 z-[60] max-w-sm mx-auto bg-card border border-primary/40 rounded-2xl p-6 flex items-center gap-4 shadow-lg teal-glow"
           >
-            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-              <MapPin size={16} className="text-primary" />
+            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <MapPin size={24} className="text-primary" />
             </div>
-            <p className="flex-1 text-sm font-medium text-foreground">{locationCheckedBanner}</p>
+            <p className="flex-1 text-base font-semibold text-foreground">{locationCheckedBanner}</p>
             <button onClick={() => setLocationCheckedBanner(null)} className="text-muted-foreground hover:text-foreground transition-colors">
-              <X size={16} />
+              <X size={24} />
             </button>
           </motion.div>
         )}
