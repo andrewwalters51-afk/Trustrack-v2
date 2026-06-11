@@ -224,8 +224,8 @@ export default function TestChildView() {
       </AnimatePresence>
 
       {/* Mock child name */}
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-foreground">Hi {mockUser.full_name || 'User'}</h2>
+      <div className="mb-6 text-center">
+        <h2 className="text-3xl font-bold text-foreground">Hi {mockUser.full_name || 'User'}</h2>
       </div>
 
       {/* Sharing status card */}
