@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Moon, Sun, Monitor, User, Trash2, Lock, ChevronRight } from 'lucide-react';
+import { Moon, Sun, Monitor, User, Trash2, Lock, ChevronRight, Copy, Check, Users } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Settings({ currentUser }) {
@@ -8,6 +8,25 @@ export default function Settings({ currentUser }) {
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [family, setFamily] = useState(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    base44.entities.Family.filter({ parent_id: currentUser.id }).then(res => {
+      if (res.length > 0) { setFamily(res[0]); return; }
+      base44.entities.Family.filter({ young_adult_id: currentUser.id }).then(res2 => {
+        if (res2.length > 0) setFamily(res2[0]);
+      });
+    });
+  }, [currentUser?.id]);
+
+  const copyCode = () => {
+    if (!family?.invite_code) return;
+    navigator.clipboard.writeText(family.invite_code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const applyTheme = (t) => {
     setTheme(t);
@@ -49,6 +68,29 @@ export default function Settings({ currentUser }) {
           <p className="text-muted-foreground text-sm truncate">{currentUser?.email}</p>
         </div>
       </div>
+
+      {/* Family Invite Code */}
+      {family && (
+        <div className="bg-card border border-border rounded-2xl p-4 mb-4">
+          <div className="flex items-center gap-2 mb-3">
+            <Users size={15} className="text-muted-foreground" />
+            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Family Group</p>
+          </div>
+          <p className="text-sm font-semibold text-foreground mb-1">{family.name}</p>
+          <p className="text-xs text-muted-foreground mb-3">Share this code so family members can join</p>
+          <div className="flex items-center gap-2">
+            <div className="flex-1 bg-input border border-border rounded-xl px-4 py-2.5 font-mono text-base tracking-widest text-foreground text-center select-all">
+              {family.invite_code}
+            </div>
+            <button
+              onClick={copyCode}
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-all flex-shrink-0"
+            >
+              {copied ? <Check size={16} className="text-primary" /> : <Copy size={16} className="text-primary" />}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Theme */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-4">
