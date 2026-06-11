@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { Shield, ArrowRight, Users, Baby } from 'lucide-react';
+import { ArrowRight, Users, Baby } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const inputClass =
@@ -102,10 +102,9 @@ export default function Login() {
             className="w-full max-w-sm"
           >
             <div className="text-center mb-12">
-              <div className="w-20 h-20 rounded-3xl bg-primary/10 flex items-center justify-center mx-auto mb-5 teal-glow">
-                <Shield size={40} className="text-primary" />
+              <div className="mb-5">
+                <h1 className="text-5xl font-bold font-heading text-primary tracking-tight">TrusTrack</h1>
               </div>
-              <h1 className="text-4xl font-bold font-heading text-foreground">SafeTrace</h1>
               <p className="text-muted-foreground mt-2">Connected. Transparent. Safe.</p>
             </div>
             <div className="space-y-3">
@@ -147,9 +146,7 @@ export default function Login() {
             className="w-full max-w-sm"
           >
             <div className="text-center mb-8">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4 teal-glow">
-                <Shield size={28} className="text-primary" />
-              </div>
+              <h2 className="text-3xl font-bold font-heading text-primary mb-2">TrusTrack</h2>
               <h2 className="text-2xl font-bold font-heading text-foreground">Welcome back</h2>
               <p className="text-muted-foreground text-sm mt-1">Log in to your account</p>
             </div>
@@ -200,9 +197,7 @@ export default function Login() {
             className="w-full max-w-sm"
           >
             <div className="text-center mb-8">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4 teal-glow">
-                <Shield size={28} className="text-primary" />
-              </div>
+              <h2 className="text-3xl font-bold font-heading text-primary mb-2">TrusTrack</h2>
               <h2 className="text-2xl font-bold font-heading text-foreground">Create Account</h2>
               <p className="text-muted-foreground text-sm mt-1">Step 1 of 2 — Your details</p>
             </div>
@@ -263,9 +258,7 @@ export default function Login() {
             className="w-full max-w-sm"
           >
             <div className="text-center mb-8">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4 teal-glow">
-                <Shield size={28} className="text-primary" />
-              </div>
+              <h2 className="text-3xl font-bold font-heading text-primary mb-2">TrusTrack</h2>
               <h2 className="text-2xl font-bold font-heading text-foreground">Who are you?</h2>
               <p className="text-muted-foreground text-sm mt-1">Step 2 of 2 — Choose your role</p>
             </div>
@@ -319,9 +312,7 @@ export default function Login() {
             className="w-full max-w-sm"
           >
             <div className="text-center mb-8">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4 teal-glow">
-                <Shield size={28} className="text-primary" />
-              </div>
+              <h2 className="text-3xl font-bold font-heading text-primary mb-2">TrusTrack</h2>
               <h2 className="text-2xl font-bold font-heading text-foreground">Verify Email</h2>
               <p className="text-muted-foreground text-sm mt-1">We sent a code to <span className="text-foreground">{regEmail}</span></p>
             </div>

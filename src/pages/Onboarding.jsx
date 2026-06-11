@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
-import { Shield, Users, ArrowRight, Copy, Check } from 'lucide-react';
+import { Users, ArrowRight, Copy, Check } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 function generateCode() {
@@ -75,10 +75,7 @@ export default function Onboarding({ currentUser }) {
         className="w-full max-w-sm"
       >
         <div className="text-center mb-10">
-          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4 teal-glow">
-            <Shield size={32} className="text-primary" />
-          </div>
-          <h1 className="text-3xl font-bold font-heading text-foreground">SafeTrace</h1>
+          <h1 className="text-4xl font-bold font-heading text-primary tracking-tight mb-2">TrusTrack</h1>
           <p className="text-muted-foreground mt-2 text-sm">Connected. Transparent. Safe.</p>
         </div>
 
