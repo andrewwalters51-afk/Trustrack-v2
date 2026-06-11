@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { User, Trash2, ChevronLeft, Check, Pencil } from 'lucide-react';
+import { User, Trash2, ChevronLeft, Check, Pencil, LogOut } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 
@@ -138,6 +138,17 @@ export default function Account({ currentUser }) {
           </div>
         </div>
       )}
+
+      {/* Logout */}
+      <div className="bg-card border border-border rounded-2xl overflow-hidden mb-3">
+        <button
+          onClick={() => base44.auth.logout('/login')}
+          className="w-full flex items-center gap-3 p-4 hover:bg-accent transition-colors"
+        >
+          <LogOut size={18} className="text-muted-foreground" />
+          <span className="font-medium text-foreground text-sm">Log Out</span>
+        </button>
+      </div>
 
       {/* Delete Account */}
       <div className="bg-card border border-border rounded-2xl overflow-hidden mt-6">
