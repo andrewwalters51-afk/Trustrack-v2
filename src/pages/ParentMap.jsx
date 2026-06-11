@@ -205,12 +205,24 @@ export default function ParentMap({ currentUser }) {
             >
               <X size={13} />
             </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Open in Maps button */}
+      <AnimatePresence>
+        {showMap && liveLocation && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            className="flex justify-center mb-6"
+          >
             <button
               onClick={handleOpenInMaps}
-              className="absolute bottom-3 right-3 z-50 px-3 py-1.5 rounded-lg bg-card/90 backdrop-blur border border-border flex items-center gap-1.5 text-xs font-medium text-foreground hover:bg-accent/50 transition-all"
+              className="w-14 h-14 rounded-full bg-primary border-2 border-primary/50 flex items-center justify-center text-primary-foreground hover:bg-primary/90 transition-all teal-glow pulse-ring"
             >
-              <ExternalLink size={12} />
-              Open in Maps
+              <ExternalLink size={20} />
             </button>
           </motion.div>
         )}
