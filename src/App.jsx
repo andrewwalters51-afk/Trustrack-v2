@@ -8,6 +8,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import Home from './pages/Home';
 import TestChildView from './pages/TestChildView';
 import ChildJoin from './pages/ChildJoin';
+import Login from './pages/Login';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -32,6 +33,8 @@ const AuthenticatedApp = () => {
 
   return (
     <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Login />} />
       <Route path="/test-child" element={<TestChildView />} />
       <Route path="/join" element={<ChildJoin />} />
       <Route path="/*" element={<Home />} />
