@@ -170,7 +170,7 @@ function AppShell({ currentUser }) {
   const isSubPage = ['/settings', '/account'].includes(location.pathname);
   
   const headerTitle = isRootRoute 
-    ? (role === 'parent' ? 'SafeTrace' : 'Home')
+    ? 'TrusTrack'
     : (location.pathname === '/settings' ? 'Settings' : 'Account');
 
   return (
