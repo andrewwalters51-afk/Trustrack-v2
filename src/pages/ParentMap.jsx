@@ -4,7 +4,7 @@ import { useFamily } from '@/lib/familyContext';
 import MapView from '@/components/MapView';
 import { Eye, User, MapPin, Clock, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow, format } from 'date-fns';
 
 export default function ParentMap({ currentUser }) {
   const { family } = useFamily();
@@ -192,7 +192,7 @@ export default function ParentMap({ currentUser }) {
                   </div>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground flex-shrink-0">
                     <Clock size={11} />
-                    {c.created_date ? formatDistanceToNow(new Date(c.created_date), { addSuffix: true }) : ''}
+                    {c.created_date ? formatDistanceToNow(new Date(c.created_date + 'Z'), { addSuffix: true }) : ''}
                   </div>
                 </motion.div>
               ))}

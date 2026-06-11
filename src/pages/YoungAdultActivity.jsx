@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Eye, Clock, Bell } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow, format } from 'date-fns';
 import BottomNav from '@/components/BottomNav';
 
 export default function YoungAdultActivity() {
@@ -93,7 +93,7 @@ export default function YoungAdultActivity() {
                   <p className="text-xs text-muted-foreground mt-0.5">{notif.message}</p>
                   <p className="text-xs text-muted-foreground/50 mt-1.5 flex items-center gap-1">
                     <Clock size={10} />
-                    {notif.created_date ? formatDistanceToNow(new Date(notif.created_date), { addSuffix: true }) : ''}
+                    {notif.created_date ? formatDistanceToNow(new Date(notif.created_date + 'Z'), { addSuffix: true }) : ''}
                   </p>
                 </div>
               </div>
