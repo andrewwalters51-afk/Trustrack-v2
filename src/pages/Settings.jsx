@@ -50,13 +50,24 @@ export default function Settings({ currentUser }) {
   const applyTheme = (t) => {
     setTheme(t);
     localStorage.setItem('theme', t);
-    if (t === 'dark') document.documentElement.classList.add('dark');
-    else if (t === 'light') document.documentElement.classList.remove('dark');
-    else {
+    if (t === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else if (t === 'light') {
+      document.documentElement.classList.remove('dark');
+    } else {
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      prefersDark ? document.documentElement.classList.add('dark') : document.documentElement.classList.remove('dark');
+      if (prefersDark) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
     }
   };
+
+  // Apply theme on mount
+  useEffect(() => {
+    applyTheme(theme);
+  }, []);
 
   const themeOptions = [
     { value: 'dark', label: 'Dark', icon: Moon },
