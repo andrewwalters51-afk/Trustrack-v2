@@ -87,6 +87,27 @@ function AppShell({ currentUser }) {
     } catch (e) {}
   };
 
+  const playHappySound = () => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // Play cheerful ascending chime
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // C major arpeggio
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        const startTime = ctx.currentTime + i * 0.15;
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(0.3, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.4);
+        osc.start(startTime);
+        osc.stop(startTime + 0.4);
+      });
+    } catch (e) {}
+  };
+
   // Listen for incoming notifications in real-time
   useEffect(() => {
     if (!currentUser?.id || !family?.id) return;
@@ -104,6 +125,10 @@ function AppShell({ currentUser }) {
         if (event.data.type === 'sos' && role === 'parent') {
           playSOSAlertSound();
           setSosBanner(event.data);
+        }
+        // Happy sound for child check-in
+        if (event.data.type === 'checkin' && role === 'parent') {
+          playHappySound();
         }
       }
     });
