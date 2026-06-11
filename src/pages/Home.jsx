@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { FamilyProvider, useFamily } from '@/lib/familyContext';
 import Onboarding from './Onboarding';
@@ -11,12 +11,32 @@ import NotificationToast from '@/components/NotificationToast';
 import Settings from './Settings';
 import Account from './Account';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Eye, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 function AppShell({ currentUser }) {
   const { family, role, loading } = useFamily();
   const [toasts, setToasts] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [locationCheckedBanner, setLocationCheckedBanner] = useState(null);
   const location = useLocation();
+
+  const playPingSound = () => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.3);
+      gain.gain.setValueAtTime(0.4, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.5);
+    } catch (e) {}
+  };
 
   // Listen for incoming notifications in real-time
   useEffect(() => {
@@ -25,10 +45,16 @@ function AppShell({ currentUser }) {
       if (event.type === 'create' && event.data.recipient_id === currentUser.id) {
         setToasts(prev => [...prev, event.data]);
         setUnreadCount(c => c + 1);
+        // Special handling for location_checked - play sound and show banner
+        if (event.data.type === 'location_checked' && role === 'young_adult') {
+          playPingSound();
+          setLocationCheckedBanner(event.data.message);
+          setTimeout(() => setLocationCheckedBanner(null), 6000);
+        }
       }
     });
     return unsub;
-  }, [currentUser?.id, family?.id]);
+  }, [currentUser?.id, family?.id, role]);
 
   // Reset unread count when visiting activity
   useEffect(() => {
@@ -51,6 +77,26 @@ function AppShell({ currentUser }) {
 
   return (
     <div className="relative">
+      {/* Location checked banner for young adults */}
+      <AnimatePresence>
+        {locationCheckedBanner && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed top-4 left-4 right-4 z-[60] max-w-sm mx-auto bg-card border border-primary/40 rounded-2xl p-4 flex items-center gap-3 shadow-lg teal-glow"
+          >
+            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <Eye size={16} className="text-primary" />
+            </div>
+            <p className="flex-1 text-sm font-medium text-foreground">{locationCheckedBanner}</p>
+            <button onClick={() => setLocationCheckedBanner(null)} className="text-muted-foreground hover:text-foreground transition-colors">
+              <X size={16} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Toast notifications */}
       <div className="fixed top-4 left-4 right-4 z-50 flex flex-col gap-2 items-center pointer-events-none">
         <div className="pointer-events-auto flex flex-col gap-2 w-full max-w-sm mx-auto">

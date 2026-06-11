@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
-import { AlertTriangle, CheckCircle, MapPin, Shield, Loader, RefreshCw, ChevronDown, Eye, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AlertTriangle, CheckCircle, MapPin, Shield, Loader, RefreshCw, ChevronDown } from 'lucide-react';
+import { motion } from 'framer-motion';
 import BottomNav from '@/components/BottomNav';
 
 // Standalone test page — simulates the young adult view using a real family record.
@@ -18,41 +18,7 @@ export default function TestChildView() {
   const [recentAction, setRecentAction] = useState(null);
   const [locationError, setLocationError] = useState('');
   const [log, setLog] = useState([]);
-  const [locationCheckedBanner, setLocationCheckedBanner] = useState(null);
   const intervalRef = useRef(null);
-
-  const playPingSound = () => {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.3);
-      gain.gain.setValueAtTime(0.4, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + 0.5);
-    } catch (e) {}
-  };
-
-  useEffect(() => {
-    if (!mockUser?.id) return;
-    const unsub = base44.entities.Notification.subscribe((event) => {
-      if (
-        event.type === 'create' &&
-        event.data.recipient_id === selectedFamily?.young_adult_id &&
-        event.data.type === 'location_checked'
-      ) {
-        playPingSound();
-        setLocationCheckedBanner(event.data.message);
-        setTimeout(() => setLocationCheckedBanner(null), 6000);
-      }
-    });
-    return unsub;
-  }, [mockUser?.id, selectedFamily?.young_adult_id]);
 
   const addLog = (msg, type = 'info') => {
     setLog((prev) => [{ msg, type, time: new Date().toLocaleTimeString() }, ...prev].slice(0, 10));
@@ -172,26 +138,6 @@ export default function TestChildView() {
 
   return (
     <div className="min-h-screen bg-background px-5 pt-10 pb-24 max-w-md mx-auto">
-      {/* Location checked banner */}
-      <AnimatePresence>
-        {locationCheckedBanner && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed top-4 left-4 right-4 z-50 max-w-sm mx-auto bg-card border border-primary/40 rounded-2xl p-4 flex items-center gap-3 shadow-lg teal-glow"
-          >
-            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-              <Eye size={16} className="text-primary" />
-            </div>
-            <p className="flex-1 text-sm font-medium text-foreground">{locationCheckedBanner}</p>
-            <button onClick={() => setLocationCheckedBanner(null)} className="text-muted-foreground hover:text-foreground transition-colors">
-              <X size={16} />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Dev banner */}
       
 
