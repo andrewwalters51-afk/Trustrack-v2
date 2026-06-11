@@ -66,40 +66,19 @@ export default function Settings({ currentUser }) {
   };
 
   const colorThemes = {
-    teal: { primary: '#14b8a6', name: 'Teal' },
-    indigo: { primary: '#6366f1', name: 'Indigo' },
-    rose: { primary: '#f43f5e', name: 'Rose' },
-    amber: { primary: '#f59e0b', name: 'Amber' },
+    teal: { primary: '170 100% 42%', hex: '#14b8a6', name: 'Teal' },
+    indigo: { primary: '230 85% 55%', hex: '#6366f1', name: 'Indigo' },
+    rose: { primary: '350 90% 60%', hex: '#f43f5e', name: 'Rose' },
+    amber: { primary: '35 90% 55%', hex: '#f59e0b', name: 'Amber' },
+    emerald: { primary: '150 70% 45%', hex: '#10b981', name: 'Emerald' },
+    violet: { primary: '270 75% 60%', hex: '#8b5cf6', name: 'Violet' },
   };
 
   const applyColorTheme = (color) => {
     setColorTheme(color);
     localStorage.setItem('colorTheme', color);
     const root = document.documentElement;
-    const hsl = hexToHSL(colorThemes[color].primary);
-    root.style.setProperty('--primary', hsl);
-  };
-
-  const hexToHSL = (hex) => {
-    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    if (!result) return '170 100% 42%';
-    const r = parseInt(result[1], 16) / 255;
-    const g = parseInt(result[2], 16) / 255;
-    const b = parseInt(result[3], 16) / 255;
-    const max = Math.max(r, g, b), min = Math.min(r, g, b);
-    let h, s, l = (max + min) / 2;
-    if (max === min) {
-      h = s = 0;
-    } else {
-      const d = max - min;
-      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-      switch (max) {
-        case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
-        case g: h = ((b - r) / d + 2) / 6; break;
-        case b: h = ((r - g) / d + 4) / 6; break;
-      }
-    }
-    return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 50)}%`;
+    root.style.setProperty('--primary', colorThemes[color].primary);
   };
 
   // Apply theme on mount
@@ -163,39 +142,18 @@ export default function Settings({ currentUser }) {
       {/* Color Themes */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-4">
         <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Color Theme</p>
-        <div className="flex gap-3">
-          <button
-            onClick={() => applyColorTheme('teal')}
-            className={`w-10 h-10 rounded-full border-2 shadow-md hover:scale-110 transition-transform ${
-              colorTheme === 'teal' ? 'border-primary scale-110' : 'border-white'
-            }`}
-            style={{ backgroundColor: colorThemes.teal.primary }}
-            title="Teal"
-          />
-          <button
-            onClick={() => applyColorTheme('indigo')}
-            className={`w-10 h-10 rounded-full border-2 shadow-md hover:scale-110 transition-transform ${
-              colorTheme === 'indigo' ? 'border-primary scale-110' : 'border-white'
-            }`}
-            style={{ backgroundColor: colorThemes.indigo.primary }}
-            title="Indigo"
-          />
-          <button
-            onClick={() => applyColorTheme('rose')}
-            className={`w-10 h-10 rounded-full border-2 shadow-md hover:scale-110 transition-transform ${
-              colorTheme === 'rose' ? 'border-primary scale-110' : 'border-white'
-            }`}
-            style={{ backgroundColor: colorThemes.rose.primary }}
-            title="Rose"
-          />
-          <button
-            onClick={() => applyColorTheme('amber')}
-            className={`w-10 h-10 rounded-full border-2 shadow-md hover:scale-110 transition-transform ${
-              colorTheme === 'amber' ? 'border-primary scale-110' : 'border-white'
-            }`}
-            style={{ backgroundColor: colorThemes.amber.primary }}
-            title="Amber"
-          />
+        <div className="flex gap-3 flex-wrap">
+          {Object.entries(colorThemes).map(([key, { primary, hex, name }]) => (
+            <button
+              key={key}
+              onClick={() => applyColorTheme(key)}
+              className={`w-12 h-12 rounded-full border-2 shadow-lg hover:scale-110 transition-transform ${
+                colorTheme === key ? 'border-foreground scale-110 ring-2 ring-primary/30' : 'border-white/30'
+              }`}
+              style={{ backgroundColor: hex }}
+              title={name}
+            />
+          ))}
         </div>
       </div>
 
