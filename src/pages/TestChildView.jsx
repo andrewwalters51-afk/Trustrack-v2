@@ -27,7 +27,11 @@ export default function TestChildView() {
   useEffect(() => {
     base44.entities.Family.list().then((data) => {
       setFamilies(data);
-      if (data.length > 0) setSelectedFamily(data[0]);
+      if (data.length > 0) {
+        setSelectedFamily(data[0]);
+        const firstName = data[0].young_adult_name?.split(' ')[0] || '';
+        if (firstName) setMockUser(u => ({ ...u, full_name: firstName }));
+      }
     });
   }, []);
 
@@ -146,7 +150,12 @@ export default function TestChildView() {
         <div className="relative">
             <select
             value={selectedFamily?.id || ''}
-            onChange={(e) => setSelectedFamily(families.find((f) => f.id === e.target.value))}
+            onChange={(e) => {
+              const fam = families.find((f) => f.id === e.target.value);
+              setSelectedFamily(fam);
+              const firstName = fam?.young_adult_name?.split(' ')[0] || '';
+              if (firstName) setMockUser(u => ({ ...u, full_name: firstName }));
+            }}
             className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground appearance-none pr-8 focus:outline-none focus:ring-1 focus:ring-ring">
             
               {families.map((f) =>
@@ -156,16 +165,11 @@ export default function TestChildView() {
             <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           </div>
         }
-        {selectedFamily &&
-        <p className="text-xs text-muted-foreground mt-2">
-            Young adult slot: <span className="text-foreground">{selectedFamily.young_adult_name || selectedFamily.young_adult_id || 'empty'}</span>
-          </p>
-        }
       </div>
 
       {/* Mock child name */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-6">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-2">Child display name</p>
+        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-2">Username</p>
         <input
           value={mockUser.full_name}
           onChange={(e) => setMockUser((u) => ({ ...u, full_name: e.target.value }))}
