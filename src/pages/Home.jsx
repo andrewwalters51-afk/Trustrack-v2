@@ -12,7 +12,7 @@ import NotificationToast from '@/components/NotificationToast';
 import Settings from './Settings';
 import Account from './Account';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { Eye, X } from 'lucide-react';
+import { Eye, X, Bell } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const pageVariants = {
@@ -26,6 +26,7 @@ function AppShell({ currentUser }) {
   const [toasts, setToasts] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [locationCheckedBanner, setLocationCheckedBanner] = useState(null);
+  const [sosBanner, setSosBanner] = useState(null);
   const [scrollPositions, setScrollPositions] = useState({});
   const location = useLocation();
 
@@ -66,6 +67,26 @@ function AppShell({ currentUser }) {
     } catch (e) {}
   };
 
+  const playSOSAlertSound = () => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // Play 3 urgent beeps
+      for (let i = 0; i < 3; i++) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'square';
+        const startTime = ctx.currentTime + i * 0.4;
+        osc.frequency.setValueAtTime(600, startTime);
+        gain.gain.setValueAtTime(0.5, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.3);
+        osc.start(startTime);
+        osc.stop(startTime + 0.3);
+      }
+    } catch (e) {}
+  };
+
   // Listen for incoming notifications in real-time
   useEffect(() => {
     if (!currentUser?.id || !family?.id) return;
@@ -79,6 +100,11 @@ function AppShell({ currentUser }) {
           setLocationCheckedBanner(event.data.message);
           setTimeout(() => setLocationCheckedBanner(null), 6000);
         }
+        // SOS alert for parents - full-screen banner + urgent sound
+        if (event.data.type === 'sos' && role === 'parent') {
+          playSOSAlertSound();
+          setSosBanner(event.data);
+        }
       }
     });
     return unsub;
@@ -88,6 +114,15 @@ function AppShell({ currentUser }) {
   useEffect(() => {
     if (location.pathname === '/activity') setUnreadCount(0);
   }, [location.pathname]);
+
+  const handleSosDismiss = async () => {
+    if (!sosBanner) return;
+    // Mark as read
+    await base44.entities.Notification.update(sosBanner.id, { read: true });
+    setSosBanner(null);
+    // Navigate to activity page
+    window.location.href = '/activity';
+  };
 
   if (loading) return (
     <div className="fixed inset-0 flex items-center justify-center bg-background">
@@ -143,6 +178,47 @@ function AppShell({ currentUser }) {
             <button onClick={() => setLocationCheckedBanner(null)} className="text-muted-foreground hover:text-foreground transition-colors">
               <X size={16} />
             </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* SOS Alert Banner for parents - full-screen overlay */}
+      <AnimatePresence>
+        {sosBanner && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-destructive/95 backdrop-blur-sm flex items-center justify-center p-6"
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              className="w-full max-w-md bg-card rounded-3xl p-8 border-2 border-destructive shadow-2xl"
+            >
+              <div className="flex flex-col items-center text-center">
+                <motion.div
+                  animate={{ scale: [1, 1.1, 1] }}
+                  transition={{ repeat: Infinity, duration: 1.2 }}
+                  className="w-20 h-20 rounded-full bg-destructive/20 flex items-center justify-center mb-6"
+                >
+                  <Bell size={40} className="text-destructive" />
+                </motion.div>
+                <h1 className="text-3xl font-bold text-destructive mb-2">🚨 SOS Alert</h1>
+                <p className="text-lg font-semibold text-foreground mb-1">{sosBanner.title}</p>
+                <p className="text-muted-foreground mb-6">{sosBanner.message}</p>
+                <p className="text-xs text-muted-foreground/70 mb-8">
+                  {sosBanner.created_date ? new Date(sosBanner.created_date).toLocaleString() : ''}
+                </p>
+                <button
+                  onClick={handleSosDismiss}
+                  className="w-full py-4 rounded-xl bg-destructive text-white font-bold text-lg hover:bg-destructive/90 transition-all pulse-ring"
+                >
+                  I'm on it
+                </button>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

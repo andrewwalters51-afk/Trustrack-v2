@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
 import MapView from '@/components/MapView';
-import { Eye, User, MapPin, Clock, X } from 'lucide-react';
+import { Eye, User, MapPin, Clock, X, Bell } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatDistanceToNow, format } from 'date-fns';
 
@@ -14,6 +14,7 @@ export default function ParentMap({ currentUser }) {
   const [showMap, setShowMap] = useState(false);
   const [checking, setChecking] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
+  const [sosBanner, setSosBanner] = useState(null);
 
   // All young adult members
   const youngAdults = family?.members?.filter(m => m.role === 'young_adult') || 
@@ -29,6 +30,23 @@ export default function ParentMap({ currentUser }) {
       setSelectedMember(youngAdults[0]);
     }
   }, [youngAdults.length]);
+
+  // Listen for SOS events
+  useEffect(() => {
+    if (!family?.id) return;
+    const unsub = base44.entities.SafetyEvent.subscribe((event) => {
+      if (event.type === 'create' && event.data.type === 'sos') {
+        setSosBanner(event.data);
+      }
+    });
+    return unsub;
+  }, [family?.id]);
+
+  const handleSosDismiss = async () => {
+    if (!sosBanner) return;
+    await base44.entities.SafetyEvent.update(sosBanner.id, { acknowledged: true });
+    setSosBanner(null);
+  };
 
   const loadCheckins = async () => {
     setLoadingCheckins(true);
