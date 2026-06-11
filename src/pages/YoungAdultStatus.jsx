@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
-import { AlertTriangle, CheckCircle, MapPin, Shield, Loader } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { AlertTriangle, CheckCircle, MapPin, Shield, Loader, Eye, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function YoungAdultStatus({ currentUser }) {
   const { family } = useFamily();
@@ -12,7 +12,41 @@ export default function YoungAdultStatus({ currentUser }) {
   const [checkinLoading, setCheckinLoading] = useState(false);
   const [recentAction, setRecentAction] = useState(null);
   const [locationError, setLocationError] = useState('');
+  const [locationCheckedBanner, setLocationCheckedBanner] = useState(null);
   const intervalRef = useRef(null);
+
+  const playPingSound = () => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.3);
+      gain.gain.setValueAtTime(0.4, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.5);
+    } catch (e) {}
+  };
+
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    const unsub = base44.entities.Notification.subscribe((event) => {
+      if (
+        event.type === 'create' &&
+        event.data.recipient_id === currentUser.id &&
+        event.data.type === 'location_checked'
+      ) {
+        playPingSound();
+        setLocationCheckedBanner(event.data.message);
+        setTimeout(() => setLocationCheckedBanner(null), 6000);
+      }
+    });
+    return unsub;
+  }, [currentUser?.id]);
 
   const getAndUploadLocation = () => {
     return new Promise((resolve, reject) => {
@@ -118,6 +152,26 @@ export default function YoungAdultStatus({ currentUser }) {
 
   return (
     <div className="min-h-screen bg-background flex flex-col px-5 pt-12 pb-28">
+      {/* Location checked banner */}
+      <AnimatePresence>
+        {locationCheckedBanner && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed top-4 left-4 right-4 z-50 max-w-sm mx-auto bg-card border border-primary/40 rounded-2xl p-4 flex items-center gap-3 shadow-lg teal-glow"
+          >
+            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <Eye size={16} className="text-primary" />
+            </div>
+            <p className="flex-1 text-sm font-medium text-foreground">{locationCheckedBanner}</p>
+            <button onClick={() => setLocationCheckedBanner(null)} className="text-muted-foreground hover:text-foreground transition-colors">
+              <X size={16} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-xl font-bold font-heading text-foreground">My Status</h1>
