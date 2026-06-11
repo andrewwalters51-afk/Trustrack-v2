@@ -19,10 +19,28 @@ export default function TestChildView() {
   const [locationError, setLocationError] = useState('');
   const [log, setLog] = useState([]);
   const [showFamilySelector, setShowFamilySelector] = useState(false);
+  const [locationCheckedBanner, setLocationCheckedBanner] = useState(null);
   const intervalRef = useRef(null);
 
   const addLog = (msg, type = 'info') => {
     setLog((prev) => [{ msg, type, time: new Date().toLocaleTimeString() }, ...prev].slice(0, 10));
+  };
+
+  const playPingSound = () => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.3);
+      gain.gain.setValueAtTime(0.4, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.5);
+    } catch (e) {}
   };
 
   useEffect(() => {
@@ -37,6 +55,19 @@ export default function TestChildView() {
       }
     });
   }, []);
+
+  // Listen for location_checked notifications
+  useEffect(() => {
+    if (!selectedFamily?.id) return;
+    const unsub = base44.entities.Notification.subscribe(async (event) => {
+      if (event.type === 'create' && event.data.recipient_id === (selectedFamily.young_adult_id || mockUser.id) && event.data.type === 'location_checked') {
+        playPingSound();
+        setLocationCheckedBanner(event.data.message);
+        setTimeout(() => setLocationCheckedBanner(null), 6000);
+      }
+    });
+    return unsub;
+  }, [selectedFamily?.id, mockUser.id]);
 
   const getLocation = () =>
   new Promise((resolve, reject) => {
@@ -145,7 +176,25 @@ export default function TestChildView() {
       {/* Dev banner */}
       
 
-      
+      {/* Location checked banner */}
+      <AnimatePresence>
+        {locationCheckedBanner && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed top-4 left-4 right-4 z-[60] max-w-sm mx-auto bg-card border border-primary/40 rounded-2xl p-4 flex items-center gap-3 shadow-lg teal-glow"
+          >
+            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <MapPin size={16} className="text-primary" />
+            </div>
+            <p className="flex-1 text-sm font-medium text-foreground">{locationCheckedBanner}</p>
+            <button onClick={() => setLocationCheckedBanner(null)} className="text-muted-foreground hover:text-foreground transition-colors">
+              <X size={16} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Family selector */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-6">
