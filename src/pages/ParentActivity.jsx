@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
-import { AlertTriangle, CheckCircle, MapPin, Clock } from 'lucide-react';
+import { AlertTriangle, CheckCircle, MapPin, Clock, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { formatDistanceToNow } from 'date-fns';
 import SOSDashboard from '@/components/SOSDashboard';
@@ -10,15 +10,19 @@ export default function ParentActivity({ currentUser }) {
   const { family } = useFamily();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const touchStartY = useRef(0);
+  const touchEndY = useRef(0);
+
+  const loadEvents = async () => {
+    if (!family?.id) return;
+    const data = await base44.entities.SafetyEvent.filter({ family_id: family.id }, '-created_date', 50);
+    setEvents(data);
+  };
 
   useEffect(() => {
     if (!family?.id) return;
-    const load = async () => {
-      const data = await base44.entities.SafetyEvent.filter({ family_id: family.id }, '-created_date', 50);
-      setEvents(data);
-      setLoading(false);
-    };
-    load();
+    loadEvents().then(() => setLoading(false));
     const unsub = base44.entities.SafetyEvent.subscribe((event) => {
       if (event.type === 'create' && event.data.family_id === family.id) {
         setEvents(prev => [event.data, ...prev]);
@@ -26,6 +30,24 @@ export default function ParentActivity({ currentUser }) {
     });
     return unsub;
   }, [family?.id]);
+
+  const handleTouchStart = (e) => {
+    if (window.scrollY === 0) touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchMove = (e) => {
+    if (touchStartY.current > 0) touchEndY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = async () => {
+    if (touchStartY.current - touchEndY.current < -100 && !refreshing) {
+      setRefreshing(true);
+      await loadEvents();
+      setRefreshing(false);
+    }
+    touchStartY.current = 0;
+    touchEndY.current = 0;
+  };
 
   const acknowledge = async (eventId) => {
     await base44.entities.SafetyEvent.update(eventId, { acknowledged: true });
@@ -39,8 +61,17 @@ export default function ParentActivity({ currentUser }) {
   );
 
   return (
-    <div className="min-h-screen bg-background px-5 pt-12 pb-28">
-      <h1 className="text-xl font-bold font-heading text-foreground mb-1">Activity</h1>
+    <div 
+      className="min-h-screen bg-background px-5 pb-28" 
+      style={{ paddingTop: 'calc(12px + env(safe-area-inset-top))' }}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
+      <div className="flex items-center justify-between mb-1">
+        <h1 className="text-xl font-bold font-heading text-foreground">Activity</h1>
+        {refreshing && <RefreshCw size={18} className="text-primary animate-spin" />}
+      </div>
       <p className="text-muted-foreground text-sm mb-6">SOS and check-in events from your family</p>
 
       {/* SOS Dashboard — active/pending alerts at the top */}

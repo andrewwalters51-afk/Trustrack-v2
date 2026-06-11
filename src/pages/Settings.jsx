@@ -76,13 +76,16 @@ export default function Settings({ currentUser }) {
   ];
 
   return (
-    <div className="min-h-screen bg-background pb-24 pt-6 px-4 max-w-lg mx-auto">
+    <div 
+      className="min-h-screen bg-background pb-24 px-4 max-w-lg mx-auto"
+      style={{ paddingTop: 'calc(24px + env(safe-area-inset-top))' }}
+    >
       <h1 className="text-2xl font-bold font-heading text-foreground mb-6">Settings</h1>
 
       {/* Account Info — tappable, goes to Account page */}
       <button
         onClick={() => navigate('/account')}
-        className="w-full bg-card border border-border rounded-2xl p-4 mb-4 flex items-center gap-4 hover:bg-accent/40 transition-colors text-left"
+        className="w-full bg-card border border-border rounded-2xl p-4 mb-4 flex items-center gap-4 hover:bg-accent/40 transition-colors text-left select-none"
       >
         <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
           <span className="text-xl font-bold text-primary">
@@ -111,7 +114,7 @@ export default function Settings({ currentUser }) {
             </div>
             <button
               onClick={copyCode}
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-all flex-shrink-0"
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-all flex-shrink-0 select-none"
             >
               {copied ? <Check size={16} className="text-primary" /> : <Copy size={16} className="text-primary" />}
             </button>
@@ -161,7 +164,7 @@ export default function Settings({ currentUser }) {
             <button
               key={value}
               onClick={() => applyTheme(value)}
-              className={`flex-1 flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-all duration-150 ${
+              className={`flex-1 flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-all duration-150 select-none ${
                 theme === value
                   ? 'bg-primary/10 border-primary/40 text-primary'
                   : 'bg-input border-border text-muted-foreground hover:text-foreground'
@@ -178,7 +181,7 @@ export default function Settings({ currentUser }) {
       <div className="bg-card border border-border rounded-2xl mb-4 overflow-hidden">
         <button
           onClick={() => setShowPrivacy(!showPrivacy)}
-          className="w-full flex items-center justify-between p-4 hover:bg-accent/50 transition-colors"
+          className="w-full flex items-center justify-between p-4 hover:bg-accent/50 transition-colors select-none"
         >
           <div className="flex items-center gap-3">
             <Lock size={18} className="text-muted-foreground" />

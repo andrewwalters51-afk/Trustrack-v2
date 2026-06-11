@@ -14,6 +14,12 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Eye, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+const pageVariants = {
+  initial: { opacity: 0, x: 20 },
+  animate: { opacity: 1, x: 0 },
+  exit: { opacity: 0, x: -20 }
+};
+
 function AppShell({ currentUser }) {
   const { family, role, loading } = useFamily();
   const [toasts, setToasts] = useState([]);
@@ -77,6 +83,14 @@ function AppShell({ currentUser }) {
 
   return (
     <div className="relative">
+      <motion.div
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        variants={pageVariants}
+        transition={{ duration: 0.2 }}
+        className="relative"
+      >
       {/* Location checked banner for young adults */}
       <AnimatePresence>
         {locationCheckedBanner && (
@@ -110,26 +124,29 @@ function AppShell({ currentUser }) {
         </div>
       </div>
 
-      <Routes>
-        {role === 'parent' ? (
-          <>
-            <Route path="/map" element={<ParentMap currentUser={currentUser} />} />
-            <Route path="/activity" element={<ParentActivity currentUser={currentUser} />} />
-            <Route path="/settings" element={<Settings currentUser={currentUser} />} />
-            <Route path="/account" element={<Account currentUser={currentUser} />} />
-            <Route path="*" element={<Navigate to="/map" replace />} />
-          </>
-        ) : (
-          <>
-            <Route path="/activity" element={<YoungAdultActivity currentUser={currentUser} />} />
-            <Route path="/settings" element={<Settings currentUser={currentUser} />} />
-            <Route path="/account" element={<Account currentUser={currentUser} />} />
-            <Route path="*" element={<Navigate to="/test-child" replace />} />
-          </>
-        )}
-      </Routes>
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          {role === 'parent' ? (
+            <>
+              <Route path="/map" element={<ParentMap currentUser={currentUser} />} />
+              <Route path="/activity" element={<ParentActivity currentUser={currentUser} />} />
+              <Route path="/settings" element={<Settings currentUser={currentUser} />} />
+              <Route path="/account" element={<Account currentUser={currentUser} />} />
+              <Route path="*" element={<Navigate to="/map" replace />} />
+            </>
+          ) : (
+            <>
+              <Route path="/activity" element={<YoungAdultActivity currentUser={currentUser} />} />
+              <Route path="/settings" element={<Settings currentUser={currentUser} />} />
+              <Route path="/account" element={<Account currentUser={currentUser} />} />
+              <Route path="*" element={<Navigate to="/test-child" replace />} />
+            </>
+          )}
+        </Routes>
+      </AnimatePresence>
 
       <BottomNav role={role} unreadCount={unreadCount} />
+      </motion.div>
     </div>
   );
 }

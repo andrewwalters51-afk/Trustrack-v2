@@ -69,9 +69,12 @@ export default function Account({ currentUser }) {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-24 pt-6 px-4 max-w-lg mx-auto">
+    <div 
+      className="min-h-screen bg-background pb-24 px-4 max-w-lg mx-auto"
+      style={{ paddingTop: 'calc(24px + env(safe-area-inset-top))' }}
+    >
       <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => navigate('/settings')} className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-accent transition-colors">
+        <button onClick={() => navigate('/settings')} className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-accent transition-colors select-none">
           <ChevronLeft size={20} className="text-muted-foreground" />
         </button>
         <h1 className="text-2xl font-bold font-heading text-foreground">Account</h1>
@@ -109,7 +112,7 @@ export default function Account({ currentUser }) {
           <button
             onClick={saveDisplayName}
             disabled={!displayName.trim()}
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-all flex-shrink-0 disabled:opacity-40"
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-all flex-shrink-0 disabled:opacity-40 select-none"
           >
             {nameSaved ? <Check size={16} className="text-primary" /> : <Pencil size={15} className="text-primary" />}
           </button>
@@ -131,7 +134,7 @@ export default function Account({ currentUser }) {
             <button
               onClick={saveFamilyName}
               disabled={!familyName.trim()}
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-all flex-shrink-0 disabled:opacity-40"
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-all flex-shrink-0 disabled:opacity-40 select-none"
             >
               {familyNameSaved ? <Check size={16} className="text-primary" /> : <Pencil size={15} className="text-primary" />}
             </button>
@@ -143,7 +146,7 @@ export default function Account({ currentUser }) {
       <div className="bg-card border border-border rounded-2xl overflow-hidden mb-3">
         <button
           onClick={() => base44.auth.logout('/login')}
-          className="w-full flex items-center gap-3 p-4 hover:bg-accent transition-colors"
+          className="w-full flex items-center gap-3 p-4 hover:bg-accent transition-colors select-none"
         >
           <LogOut size={18} className="text-muted-foreground" />
           <span className="font-medium text-foreground text-sm">Log Out</span>
@@ -154,7 +157,7 @@ export default function Account({ currentUser }) {
       <div className="bg-card border border-border rounded-2xl overflow-hidden mt-6">
         <button
           onClick={() => setShowDeleteConfirm(!showDeleteConfirm)}
-          className="w-full flex items-center justify-between p-4 hover:bg-destructive/5 transition-colors"
+          className="w-full flex items-center justify-between p-4 hover:bg-destructive/5 transition-colors select-none"
         >
           <div className="flex items-center gap-3">
             <Trash2 size={18} className="text-destructive" />
@@ -175,7 +178,7 @@ export default function Account({ currentUser }) {
                 <button
                   onClick={handleDeleteAccount}
                   disabled={deleteLoading}
-                  className="w-full py-3 rounded-xl bg-destructive/10 border border-destructive/40 text-destructive font-semibold text-sm hover:bg-destructive/20 transition-all disabled:opacity-50"
+                  className="w-full py-3 rounded-xl bg-destructive/10 border border-destructive/40 text-destructive font-semibold text-sm hover:bg-destructive/20 transition-all disabled:opacity-50 select-none"
                 >
                   {deleteLoading ? 'Signing out...' : 'Confirm & Sign Out'}
                 </button>

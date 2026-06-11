@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Eye, Clock, Bell } from 'lucide-react';
+import { Eye, Clock, Bell, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { formatDistanceToNow, format } from 'date-fns';
 import BottomNav from '@/components/BottomNav';
@@ -10,6 +10,22 @@ export default function YoungAdultActivity() {
   const [family, setFamily] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const touchStartY = useRef(0);
+  const touchEndY = useRef(0);
+
+  const loadNotifications = async (user) => {
+    const data = await base44.entities.Notification.filter(
+      { recipient_id: user.id },
+      '-created_date',
+      50
+    );
+    setNotifications(data);
+    const unread = data.filter(n => !n.read);
+    for (const n of unread) {
+      await base44.entities.Notification.update(n.id, { read: true });
+    }
+  };
 
   useEffect(() => {
     const init = async () => {
@@ -20,16 +36,7 @@ export default function YoungAdultActivity() {
       const joined = await base44.entities.Family.filter({ young_adult_id: user.id });
       if (joined.length > 0) setFamily(joined[0]);
 
-      const data = await base44.entities.Notification.filter(
-        { recipient_id: user.id },
-        '-created_date',
-        50
-      );
-      setNotifications(data);
-      const unread = data.filter(n => !n.read);
-      for (const n of unread) {
-        await base44.entities.Notification.update(n.id, { read: true });
-      }
+      await loadNotifications(user);
       setLoading(false);
 
       const unsub = base44.entities.Notification.subscribe((event) => {
@@ -43,6 +50,24 @@ export default function YoungAdultActivity() {
     init();
   }, []);
 
+  const handleTouchStart = (e) => {
+    if (window.scrollY === 0) touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchMove = (e) => {
+    if (touchStartY.current > 0) touchEndY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = async () => {
+    if (touchStartY.current - touchEndY.current < -100 && !refreshing && currentUser) {
+      setRefreshing(true);
+      await loadNotifications(currentUser);
+      setRefreshing(false);
+    }
+    touchStartY.current = 0;
+    touchEndY.current = 0;
+  };
+
   if (loading) return (
     <div className="min-h-screen bg-background flex items-center justify-center">
       <div className="w-8 h-8 border-4 border-border border-t-primary rounded-full animate-spin" />
@@ -50,8 +75,17 @@ export default function YoungAdultActivity() {
   );
 
   return (
-    <div className="min-h-screen bg-background px-5 pt-12 pb-28">
-      <h1 className="text-xl font-bold font-heading text-foreground mb-1">Activity</h1>
+    <div 
+      className="min-h-screen bg-background px-5 pb-28"
+      style={{ paddingTop: 'calc(12px + env(safe-area-inset-top))' }}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
+      <div className="flex items-center justify-between mb-1">
+        <h1 className="text-xl font-bold font-heading text-foreground">Activity</h1>
+        {refreshing && <RefreshCw size={18} className="text-primary animate-spin" />}
+      </div>
       <p className="text-muted-foreground text-sm mb-6">Your location check history</p>
 
       {notifications.length === 0 ? (

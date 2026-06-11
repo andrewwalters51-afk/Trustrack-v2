@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
-import { AlertTriangle, CheckCircle, MapPin, Shield, Loader, RefreshCw, ChevronDown } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { AlertTriangle, CheckCircle, MapPin, Shield, Loader, RefreshCw, ChevronDown, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import BottomNav from '@/components/BottomNav';
 
 // Standalone test page — simulates the young adult view using a real family record.
@@ -18,6 +18,7 @@ export default function TestChildView() {
   const [recentAction, setRecentAction] = useState(null);
   const [locationError, setLocationError] = useState('');
   const [log, setLog] = useState([]);
+  const [showFamilySelector, setShowFamilySelector] = useState(false);
   const intervalRef = useRef(null);
 
   const addLog = (msg, type = 'info') => {
@@ -137,7 +138,10 @@ export default function TestChildView() {
   };
 
   return (
-    <div className="min-h-screen bg-background px-5 pt-10 pb-24 max-w-md mx-auto">
+    <div 
+      className="min-h-screen bg-background px-5 pb-24 max-w-md mx-auto"
+      style={{ paddingTop: 'calc(40px + env(safe-area-inset-top))' }}
+    >
       {/* Dev banner */}
       
 
@@ -146,29 +150,78 @@ export default function TestChildView() {
       {/* Family selector */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-6">
         <p className="text-xs text-muted-foreground font-medium tracking-wider mb-2 uppercase">Family Group Name</p>
-        {families.length === 0 ?
-        <p className="text-muted-foreground text-sm">No families found — create one first.</p> :
-
-        <div className="relative">
-            <select
-            value={selectedFamily?.id || ''}
-            onChange={(e) => {
-              const fam = families.find((f) => f.id === e.target.value);
-              setSelectedFamily(fam);
-              const firstYA = fam?.members?.find(m => m.role === 'young_adult');
-              const firstName = (firstYA?.name || fam?.young_adult_name)?.split(' ')[0] || '';
-              if (firstName) setMockUser(u => ({ ...u, full_name: firstName }));
-            }}
-            className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground appearance-none pr-8 focus:outline-none focus:ring-1 focus:ring-ring">
-            
-              {families.map((f) =>
-            <option key={f.id} value={f.id}>{f.name} — parent: {f.parent_name || f.parent_id}</option>
-            )}
-            </select>
-            <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-          </div>
-        }
+        {families.length === 0 ? (
+          <p className="text-muted-foreground text-sm">No families found — create one first.</p>
+        ) : (
+          <button
+            onClick={() => setShowFamilySelector(true)}
+            className="w-full bg-input border border-border rounded-lg px-4 py-3 text-sm text-foreground flex items-center justify-between hover:bg-accent/50 transition-colors select-none"
+          >
+            <span className="truncate">
+              {selectedFamily?.name || 'Select a family'}
+            </span>
+            <ChevronDown size={16} className="text-muted-foreground flex-shrink-0 ml-2" />
+          </button>
+        )}
       </div>
+
+      {/* Family selector modal */}
+      <AnimatePresence>
+        {showFamilySelector && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowFamilySelector(false)}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60]"
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 100 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 100 }}
+              className="fixed bottom-0 left-0 right-0 bg-card border-t border-border rounded-t-3xl z-[61] max-h-[70vh] overflow-hidden"
+            >
+              <div className="flex items-center justify-between p-4 border-b border-border">
+                <p className="font-semibold text-foreground">Select Family</p>
+                <button
+                  onClick={() => setShowFamilySelector(false)}
+                  className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-accent/50 transition-colors select-none"
+                >
+                  <X size={18} className="text-muted-foreground" />
+                </button>
+              </div>
+              <div className="overflow-y-auto max-h-[50vh] p-4 space-y-2">
+                {families.map((f) => {
+                  const firstYA = f.members?.find(m => m.role === 'young_adult');
+                  const yaName = (firstYA?.name || f.young_adult_name)?.split(' ')[0] || '';
+                  return (
+                    <button
+                      key={f.id}
+                      onClick={() => {
+                        setSelectedFamily(f);
+                        if (yaName) setMockUser(u => ({ ...u, full_name: yaName }));
+                        setShowFamilySelector(false);
+                      }}
+                      className={`w-full p-4 rounded-xl border text-left transition-all select-none ${
+                        selectedFamily?.id === f.id
+                          ? 'bg-primary/10 border-primary/40'
+                          : 'bg-input border-border hover:bg-accent/50'
+                      }`}
+                    >
+                      <p className="font-medium text-sm text-foreground">{f.name}</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Parent: {f.parent_name || f.parent_id}
+                        {yaName && ` · Young Adult: ${yaName}`}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* Mock child name */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-6">
@@ -204,15 +257,15 @@ export default function TestChildView() {
         }
         <div className="mt-4 flex gap-2">
           {sharing ?
-          <button onClick={stopSharing} className="text-xs text-muted-foreground hover:text-foreground border border-border rounded-lg px-3 py-1.5 transition-colors">
+          <button onClick={stopSharing} className="text-xs text-muted-foreground hover:text-foreground border border-border rounded-lg px-3 py-1.5 transition-colors select-none">
               Pause Sharing
             </button> :
 
-          <button onClick={startSharing} disabled={!selectedFamily} className="text-xs text-primary border border-primary/30 rounded-lg px-3 py-1.5 hover:bg-primary/10 transition-colors disabled:opacity-40">
+          <button onClick={startSharing} disabled={!selectedFamily} className="text-xs text-primary border border-primary/30 rounded-lg px-3 py-1.5 hover:bg-primary/10 transition-colors disabled:opacity-40 select-none">
               Start Sharing
             </button>
           }
-          <button onClick={shareLocation} disabled={!selectedFamily} className="text-xs text-muted-foreground border border-border rounded-lg px-3 py-1.5 hover:text-foreground transition-colors disabled:opacity-40 flex items-center gap-1">
+          <button onClick={shareLocation} disabled={!selectedFamily} className="text-xs text-muted-foreground border border-border rounded-lg px-3 py-1.5 hover:text-foreground transition-colors disabled:opacity-40 flex items-center gap-1 select-none">
             <RefreshCw size={11} /> Once
           </button>
         </div>
@@ -245,7 +298,7 @@ export default function TestChildView() {
             onClick={sendSOS}
             disabled={sosLoading || !selectedFamily}
             whileTap={{ scale: 0.95 }}
-            className="w-36 h-36 rounded-full bg-destructive/15 border-2 border-destructive/60 flex flex-col items-center justify-center gap-2 hover:bg-destructive/25 transition-all coral-glow pulse-ring disabled:opacity-50">
+            className="w-36 h-36 rounded-full bg-destructive/15 border-2 border-destructive/60 flex flex-col items-center justify-center gap-2 hover:bg-destructive/25 transition-all coral-glow pulse-ring disabled:opacity-50 select-none">
             
             {sosLoading ? <Loader size={28} className="text-destructive animate-spin" /> : <AlertTriangle size={28} className="text-destructive" />}
             <span className="text-destructive font-bold text-base tracking-wide">SOS</span>
@@ -258,7 +311,7 @@ export default function TestChildView() {
             onClick={sendCheckIn}
             disabled={checkinLoading || !selectedFamily}
             whileTap={{ scale: 0.95 }}
-            className="w-full max-w-xs py-4 rounded-2xl bg-primary/10 border border-primary/40 flex items-center justify-center gap-3 hover:bg-primary/20 transition-all teal-glow disabled:opacity-50">
+            className="w-full max-w-xs py-4 rounded-2xl bg-primary/10 border border-primary/40 flex items-center justify-center gap-3 hover:bg-primary/20 transition-all teal-glow disabled:opacity-50 select-none">
             
             {checkinLoading ? <Loader size={18} className="text-primary animate-spin" /> : <CheckCircle size={18} className="text-primary" />}
             <span className="text-primary font-semibold text-base">I'm Safe — Check In</span>
@@ -283,6 +336,6 @@ export default function TestChildView() {
         </div>
       }
       <BottomNav role="young_adult" />
-    </div>);
-
+    </div>
+  );
 }
