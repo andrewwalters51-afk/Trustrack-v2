@@ -1,21 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useFamily } from '@/lib/familyContext';
 import { Shield, Loader } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 
 export default function ChildJoin() {
-  const { family, role, reload } = useFamily();
   const navigate = useNavigate();
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Already linked — skip straight to dashboard
+  // Check if already linked — skip straight to dashboard
   useEffect(() => {
-    if (family && role === 'young_adult') navigate('/status', { replace: true });
-  }, [family, role]);
+    const check = async () => {
+      const user = await base44.auth.me();
+      if (!user) return;
+      const joined = await base44.entities.Family.filter({ young_adult_id: user.id });
+      if (joined.length > 0) navigate('/status', { replace: true });
+    };
+    check();
+  }, []);
 
   const handleJoin = async () => {
     if (code.trim().length < 6) { setError('Please enter the full 6-character code.'); return; }
@@ -38,7 +42,6 @@ export default function ChildJoin() {
       young_adult_id: currentUser.id,
       young_adult_name: currentUser.full_name || currentUser.email,
     });
-    await reload();
     navigate('/status', { replace: true });
   };
 
