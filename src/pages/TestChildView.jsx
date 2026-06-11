@@ -133,9 +133,9 @@ export default function TestChildView() {
   return (
     <div className="min-h-screen bg-background px-5 pt-10 pb-24 max-w-md mx-auto">
       {/* Dev banner */}
-      <div className="bg-yellow-500/15 border border-yellow-500/40 rounded-xl px-4 py-2.5 mb-6 flex items-center gap-2 hidden">
-        <span className="text-yellow-400 text-xs font-bold uppercase tracking-wider">🧪 Test Mode — Child View</span>
-      </div>
+      
+
+      
 
       {/* Family selector */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-6">
