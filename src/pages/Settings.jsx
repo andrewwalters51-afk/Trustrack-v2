@@ -2,12 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Moon, Sun, Monitor, User, Trash2, Lock, ChevronRight, Copy, Check, Users, UserMinus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 
 export default function Settings({ currentUser }) {
+  const navigate = useNavigate();
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
   const [showPrivacy, setShowPrivacy] = useState(false);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [deleteLoading, setDeleteLoading] = useState(false);
   const [family, setFamily] = useState(null);
   const [copied, setCopied] = useState(false);
   const [removingId, setRemovingId] = useState(null);
@@ -58,15 +58,6 @@ export default function Settings({ currentUser }) {
     }
   };
 
-  const handleDeleteAccount = async () => {
-    setDeleteLoading(true);
-    try {
-      await base44.auth.logout('/login');
-    } catch {
-      setDeleteLoading(false);
-    }
-  };
-
   const themeOptions = [
     { value: 'dark', label: 'Dark', icon: Moon },
     { value: 'light', label: 'Light', icon: Sun },
@@ -77,16 +68,22 @@ export default function Settings({ currentUser }) {
     <div className="min-h-screen bg-background pb-24 pt-6 px-4 max-w-lg mx-auto">
       <h1 className="text-2xl font-bold font-heading text-foreground mb-6">Settings</h1>
 
-      {/* Account Info */}
-      <div className="bg-card border border-border rounded-2xl p-4 mb-4 flex items-center gap-4">
+      {/* Account Info — tappable, goes to Account page */}
+      <button
+        onClick={() => navigate('/account')}
+        className="w-full bg-card border border-border rounded-2xl p-4 mb-4 flex items-center gap-4 hover:bg-accent/40 transition-colors text-left"
+      >
         <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-          <User size={22} className="text-primary" />
+          <span className="text-xl font-bold text-primary">
+            {(currentUser?.full_name || currentUser?.email || '?')[0].toUpperCase()}
+          </span>
         </div>
-        <div className="overflow-hidden">
+        <div className="flex-1 overflow-hidden">
           <p className="font-semibold text-foreground truncate">{currentUser?.full_name || 'User'}</p>
           <p className="text-muted-foreground text-sm truncate">{currentUser?.email}</p>
         </div>
-      </div>
+        <ChevronRight size={16} className="text-muted-foreground flex-shrink-0" />
+      </button>
 
       {/* Family Invite Code */}
       {family && (
@@ -197,40 +194,7 @@ export default function Settings({ currentUser }) {
         </AnimatePresence>
       </div>
 
-      {/* Delete Account */}
-      <div className="bg-card border border-border rounded-2xl overflow-hidden">
-        <button
-          onClick={() => setShowDeleteConfirm(!showDeleteConfirm)}
-          className="w-full flex items-center justify-between p-4 hover:bg-destructive/5 transition-colors"
-        >
-          <div className="flex items-center gap-3">
-            <Trash2 size={18} className="text-destructive" />
-            <span className="font-medium text-destructive text-sm">Delete Account</span>
-          </div>
-          <ChevronRight size={16} className={`text-muted-foreground transition-transform ${showDeleteConfirm ? 'rotate-90' : ''}`} />
-        </button>
-        <AnimatePresence>
-          {showDeleteConfirm && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden"
-            >
-              <div className="px-4 pb-4 border-t border-border pt-3 space-y-3">
-                <p className="text-sm text-muted-foreground">This will permanently sign you out. To fully remove your data, please contact support after logging out.</p>
-                <button
-                  onClick={handleDeleteAccount}
-                  disabled={deleteLoading}
-                  className="w-full py-3 rounded-xl bg-destructive/10 border border-destructive/40 text-destructive font-semibold text-sm hover:bg-destructive/20 transition-all disabled:opacity-50"
-                >
-                  {deleteLoading ? 'Signing out...' : 'Confirm & Sign Out'}
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+
     </div>
   );
 }
