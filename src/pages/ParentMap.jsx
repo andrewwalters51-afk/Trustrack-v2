@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
 import MapView from '@/components/MapView';
-import { Eye, User, MapPin, Clock, X, Bell } from 'lucide-react';
+import { Eye, User, MapPin, Clock, X, Bell, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatDistanceToNow, format } from 'date-fns';
 
@@ -97,6 +97,23 @@ export default function ParentMap({ currentUser }) {
     setTimeout(() => setShowMap(false), 5 * 60 * 1000);
   };
 
+  const handleOpenInMaps = () => {
+    if (!liveLocation) return;
+    const { latitude, longitude } = liveLocation;
+    // Use geo: URI scheme for mobile devices
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const isAndroid = /Android/.test(navigator.userAgent);
+    
+    if (isIOS) {
+      window.open(`http://maps.apple.com/?ll=${latitude},${longitude}`);
+    } else if (isAndroid) {
+      window.open(`geo:${latitude},${longitude}`);
+    } else {
+      // Desktop fallback - Google Maps
+      window.open(`https://www.google.com/maps?q=${latitude},${longitude}`);
+    }
+  };
+
   const hasYoungAdult = youngAdults.length > 0;
 
   if (!hasYoungAdult) {
@@ -187,6 +204,13 @@ export default function ParentMap({ currentUser }) {
               className="absolute top-2 right-2 z-50 w-7 h-7 rounded-full bg-card/90 backdrop-blur border border-border flex items-center justify-center text-muted-foreground hover:text-foreground"
             >
               <X size={13} />
+            </button>
+            <button
+              onClick={handleOpenInMaps}
+              className="absolute bottom-3 right-3 z-50 px-3 py-1.5 rounded-lg bg-card/90 backdrop-blur border border-border flex items-center gap-1.5 text-xs font-medium text-foreground hover:bg-accent/50 transition-all"
+            >
+              <ExternalLink size={12} />
+              Open in Maps
             </button>
           </motion.div>
         )}
