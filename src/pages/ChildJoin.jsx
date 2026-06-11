@@ -10,13 +10,20 @@ export default function ChildJoin() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Check if already linked — skip straight to dashboard
+  // Check if already linked as young adult — skip straight to dashboard
   useEffect(() => {
     const check = async () => {
-      const user = await base44.auth.me();
-      if (!user) return;
-      const joined = await base44.entities.Family.filter({ young_adult_id: user.id });
-      if (joined.length > 0) navigate('/status', { replace: true });
+      try {
+        const user = await base44.auth.me();
+        if (!user) return;
+        // Only redirect if linked as young adult (not as a parent)
+        const joined = await base44.entities.Family.filter({ young_adult_id: user.id });
+        if (joined.length > 0) {
+          window.location.href = '/status';
+        }
+      } catch (e) {
+        // stay on page if check fails
+      }
     };
     check();
   }, []);
@@ -42,7 +49,7 @@ export default function ChildJoin() {
       young_adult_id: currentUser.id,
       young_adult_name: currentUser.full_name || currentUser.email,
     });
-    navigate('/status', { replace: true });
+    window.location.href = '/status';
   };
 
   return (
