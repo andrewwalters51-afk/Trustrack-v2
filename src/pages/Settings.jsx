@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Moon, Sun, Monitor, User, Trash2, Lock, ChevronRight, Copy, Check, Users } from 'lucide-react';
+import { Moon, Sun, Monitor, User, Trash2, Lock, ChevronRight, Copy, Check, Users, UserMinus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Settings({ currentUser }) {
@@ -10,6 +10,25 @@ export default function Settings({ currentUser }) {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [family, setFamily] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [removingId, setRemovingId] = useState(null);
+
+  const isOwner = family && currentUser && family.parent_id === currentUser.id;
+
+  const handleRemoveMember = async (memberId) => {
+    if (!family || removingId) return;
+    setRemovingId(memberId);
+    const updatedMembers = family.members.filter(m => m.id !== memberId);
+    const updates = { members: updatedMembers };
+    // Clear legacy fields if the removed member was the legacy young_adult
+    if (family.young_adult_id === memberId) {
+      const nextYA = updatedMembers.find(m => m.role === 'young_adult');
+      updates.young_adult_id = nextYA?.id || null;
+      updates.young_adult_name = nextYA?.name || null;
+    }
+    const updated = await base44.entities.Family.update(family.id, updates);
+    setFamily(updated);
+    setRemovingId(null);
+  };
 
   useEffect(() => {
     if (!currentUser?.id) return;
@@ -108,6 +127,17 @@ export default function Settings({ currentUser }) {
                   }`}>
                     {m.role === 'parent' ? 'Parent' : 'Young Adult'}
                   </span>
+                  {/* Remove button — only owner can remove, can't remove themselves */}
+                  {isOwner && m.id !== currentUser.id && (
+                    <button
+                      onClick={() => handleRemoveMember(m.id)}
+                      disabled={removingId === m.id}
+                      className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-all flex-shrink-0 disabled:opacity-40"
+                      title="Remove member"
+                    >
+                      <UserMinus size={14} />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
