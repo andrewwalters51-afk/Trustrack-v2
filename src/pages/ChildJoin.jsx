@@ -1,0 +1,94 @@
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useFamily } from '@/lib/familyContext';
+import { Shield, Loader } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+
+export default function ChildJoin() {
+  const { family, role, reload } = useFamily();
+  const navigate = useNavigate();
+  const [code, setCode] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  // Already linked — skip straight to dashboard
+  useEffect(() => {
+    if (family && role === 'young_adult') navigate('/status', { replace: true });
+  }, [family, role]);
+
+  const handleJoin = async () => {
+    if (code.trim().length < 6) { setError('Please enter the full 6-character code.'); return; }
+    setLoading(true);
+    setError('');
+    const families = await base44.entities.Family.filter({ invite_code: code.trim().toUpperCase() });
+    if (families.length === 0) {
+      setError('Invalid invite code. Please check with your parent and try again.');
+      setLoading(false);
+      return;
+    }
+    const fam = families[0];
+    if (fam.young_adult_id) {
+      setError('This family is already linked to another account.');
+      setLoading(false);
+      return;
+    }
+    const currentUser = await base44.auth.me();
+    await base44.entities.Family.update(fam.id, {
+      young_adult_id: currentUser.id,
+      young_adult_name: currentUser.full_name || currentUser.email,
+    });
+    await reload();
+    navigate('/status', { replace: true });
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="w-full max-w-sm"
+      >
+        {/* Branding */}
+        <div className="text-center mb-10">
+          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4 teal-glow">
+            <Shield size={32} className="text-primary" />
+          </div>
+          <h1 className="text-3xl font-bold font-heading text-foreground">SafeTrace</h1>
+          <p className="text-muted-foreground mt-2 text-sm">Connected. Transparent. Safe.</p>
+        </div>
+
+        {/* Card */}
+        <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground mb-1">Join Your Family</h2>
+            <p className="text-muted-foreground text-sm">Enter the 6-character invite code your parent shared with you.</p>
+          </div>
+
+          <div>
+            <input
+              value={code}
+              onChange={e => { setCode(e.target.value.toUpperCase()); setError(''); }}
+              onKeyDown={e => e.key === 'Enter' && handleJoin()}
+              placeholder="XXXXXX"
+              maxLength={6}
+              autoCapitalize="characters"
+              className="w-full bg-input border border-border rounded-xl px-4 py-4 text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:ring-2 focus:ring-primary/50 text-2xl tracking-[0.4em] font-mono text-center uppercase"
+            />
+            {error && (
+              <p className="text-destructive text-sm mt-2">{error}</p>
+            )}
+          </div>
+
+          <button
+            onClick={handleJoin}
+            disabled={loading || code.length < 6}
+            className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+          >
+            {loading ? <><Loader size={16} className="animate-spin" /> Joining...</> : 'Join Family'}
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
