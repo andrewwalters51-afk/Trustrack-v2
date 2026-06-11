@@ -21,13 +21,13 @@ const tealIcon = new L.DivIcon({
 function FlyTo({ lat, lng }) {
   const map = useMap();
   useEffect(() => {
-    if (lat && lng) map.flyTo([lat, lng], 15, { duration: 1.5 });
+    if (isFinite(lat) && isFinite(lng)) map.flyTo([lat, lng], 15, { duration: 1.5 });
   }, [lat, lng]);
   return null;
 }
 
 export default function MapView({ latitude, longitude, name, timestamp }) {
-  if (!latitude || !longitude) {
+  if (!isFinite(latitude) || !isFinite(longitude)) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center bg-muted/30 rounded-xl">
         <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-3">
