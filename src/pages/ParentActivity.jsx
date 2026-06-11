@@ -4,6 +4,7 @@ import { useFamily } from '@/lib/familyContext';
 import { AlertTriangle, CheckCircle, MapPin, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { formatDistanceToNow } from 'date-fns';
+import SOSDashboard from '@/components/SOSDashboard';
 
 export default function ParentActivity({ currentUser }) {
   const { family } = useFamily();
@@ -42,7 +43,22 @@ export default function ParentActivity({ currentUser }) {
       <h1 className="text-xl font-bold font-heading text-foreground mb-1">Activity</h1>
       <p className="text-muted-foreground text-sm mb-6">SOS and check-in events from {family?.young_adult_name || 'young adult'}</p>
 
-      {events.length === 0 ? (
+      {/* SOS Dashboard — active/pending alerts at the top */}
+      <SOSDashboard
+        sosEvents={events.filter(e => e.type === 'sos')}
+        onAcknowledge={acknowledge}
+      />
+
+      {/* Divider if there are both SOS and check-in events */}
+      {events.some(e => e.type === 'sos') && events.some(e => e.type === 'checkin') && (
+        <div className="flex items-center gap-3 mb-4">
+          <div className="flex-1 h-px bg-border" />
+          <span className="text-xs text-muted-foreground">Check-ins</span>
+          <div className="flex-1 h-px bg-border" />
+        </div>
+      )}
+
+      {events.filter(e => e.type === 'checkin').length === 0 && events.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20">
           <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
             <Clock size={24} className="text-muted-foreground" />
@@ -52,41 +68,20 @@ export default function ParentActivity({ currentUser }) {
         </div>
       ) : (
         <div className="space-y-3">
-          {events.map((event, i) => (
+          {events.filter(e => e.type === 'checkin').map((event, i) => (
             <motion.div
               key={event.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04 }}
-              className={`p-4 rounded-2xl border transition-all ${
-                event.type === 'sos' && !event.acknowledged
-                  ? 'bg-destructive/10 border-destructive/50'
-                  : 'bg-card border-border'
-              }`}
+              className="p-4 rounded-2xl border bg-card border-border"
             >
               <div className="flex items-start gap-3">
-                <div className={`mt-0.5 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                  event.type === 'sos' ? 'bg-destructive/20' : 'bg-primary/10'
-                }`}>
-                  {event.type === 'sos'
-                    ? <AlertTriangle size={18} className="text-destructive" />
-                    : <CheckCircle size={18} className="text-primary" />
-                  }
+                <div className="mt-0.5 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary/10">
+                  <CheckCircle size={18} className="text-primary" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className={`font-semibold text-sm ${event.type === 'sos' ? 'text-destructive' : 'text-primary'}`}>
-                      {event.type === 'sos' ? '🚨 SOS Alert' : '✅ Check-In'}
-                    </p>
-                    {!event.acknowledged && event.type === 'sos' && (
-                      <button
-                        onClick={() => acknowledge(event.id)}
-                        className="text-xs text-muted-foreground border border-border rounded-lg px-2.5 py-1 hover:text-foreground hover:border-foreground/20 transition-colors"
-                      >
-                        Acknowledge
-                      </button>
-                    )}
-                  </div>
+                  <p className="font-semibold text-sm text-primary">✅ Check-In</p>
                   <p className="text-xs text-muted-foreground mt-0.5">{event.message}</p>
                   {event.latitude && (
                     <div className="flex items-center gap-1 mt-1.5">
