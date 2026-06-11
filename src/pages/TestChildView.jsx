@@ -233,7 +233,7 @@ export default function TestChildView() {
       {/* Buttons */}
       <div className="flex flex-col items-center gap-6 mb-8">
         <div className="text-center">
-          <p className="text-xs text-muted-foreground mb-4">Triggers SOS on parent's dashboard</p>
+          <p className="text-xs text-muted-foreground mb-4 hidden">Triggers SOS on parent's dashboard</p>
           <motion.button
             onClick={sendSOS}
             disabled={sosLoading || !selectedFamily}
@@ -246,7 +246,7 @@ export default function TestChildView() {
         </div>
 
         <div className="text-center w-full">
-          <p className="text-xs text-muted-foreground mb-4">Sends check-in to parent</p>
+          <p className="text-xs text-muted-foreground mb-4 hidden">Sends check-in to parent</p>
           <motion.button
             onClick={sendCheckIn}
             disabled={checkinLoading || !selectedFamily}
