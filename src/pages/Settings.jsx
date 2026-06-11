@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Moon, Sun, Monitor, User, Trash2, Lock, ChevronRight, Copy, Check, Users, UserMinus, ChevronDown } from 'lucide-react';
+import { Moon, Sun, Monitor, User, Trash2, Lock, ChevronRight, Copy, Check, Users, UserMinus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 
 export default function Settings({ currentUser }) {
   const navigate = useNavigate();
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
+  const [colorTheme, setColorTheme] = useState(() => localStorage.getItem('colorTheme') || 'teal');
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [family, setFamily] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -64,20 +65,54 @@ export default function Settings({ currentUser }) {
     }
   };
 
+  const colorThemes = {
+    teal: { primary: '#14b8a6', name: 'Teal' },
+    indigo: { primary: '#6366f1', name: 'Indigo' },
+    rose: { primary: '#f43f5e', name: 'Rose' },
+    amber: { primary: '#f59e0b', name: 'Amber' },
+  };
+
+  const applyColorTheme = (color) => {
+    setColorTheme(color);
+    localStorage.setItem('colorTheme', color);
+    const root = document.documentElement;
+    const hsl = hexToHSL(colorThemes[color].primary);
+    root.style.setProperty('--primary', hsl);
+  };
+
+  const hexToHSL = (hex) => {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    if (!result) return '170 100% 42%';
+    const r = parseInt(result[1], 16) / 255;
+    const g = parseInt(result[2], 16) / 255;
+    const b = parseInt(result[3], 16) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h, s, l = (max + min) / 2;
+    if (max === min) {
+      h = s = 0;
+    } else {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+        case g: h = ((b - r) / d + 2) / 6; break;
+        case b: h = ((r - g) / d + 4) / 6; break;
+      }
+    }
+    return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 50)}%`;
+  };
+
   // Apply theme on mount
   useEffect(() => {
     applyTheme(theme);
+    applyColorTheme(colorTheme);
   }, []);
 
   const themeOptions = [
     { value: 'dark', label: 'Dark', icon: Moon },
     { value: 'light', label: 'Light', icon: Sun },
     { value: 'system', label: 'System', icon: Monitor },
-    { value: 'midnight', label: 'Midnight', icon: Moon },
   ];
-
-  const [showThemeDropdown, setShowThemeDropdown] = useState(false);
-  const currentThemeLabel = themeOptions.find(t => t.value === theme)?.label || 'Theme';
 
   return (
     <div 
@@ -107,38 +142,60 @@ export default function Settings({ currentUser }) {
       {/* Theme */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-4">
         <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Appearance</p>
-        <div className="relative">
+        <div className="flex gap-2">
+          {themeOptions.map(({ value, label, icon: Icon }) => (
+            <button
+              key={value}
+              onClick={() => applyTheme(value)}
+              className={`flex-1 flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-all duration-150 select-none ${
+                theme === value
+                  ? 'bg-primary/10 border-primary/40 text-primary'
+                  : 'bg-input border-border text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Icon size={18} />
+              <span className="text-xs font-medium">{label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Color Themes */}
+      <div className="bg-card border border-border rounded-2xl p-4 mb-4">
+        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Color Theme</p>
+        <div className="flex gap-3">
           <button
-            onClick={() => setShowThemeDropdown(!showThemeDropdown)}
-            className="w-full bg-input border border-border rounded-xl px-4 py-3 text-sm text-foreground flex items-center justify-between hover:bg-accent/50 transition-colors select-none"
-          >
-            <span className="truncate">{currentThemeLabel} Theme</span>
-            <ChevronDown size={16} className={`text-muted-foreground transition-transform ${showThemeDropdown ? 'rotate-180' : ''}`} />
-          </button>
-          <AnimatePresence>
-            {showThemeDropdown && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="absolute top-full left-0 right-0 mt-2 bg-card border border-border rounded-xl overflow-hidden shadow-lg z-50"
-              >
-                {themeOptions.map(({ value, label, icon: Icon }) => (
-                  <button
-                    key={value}
-                    onClick={() => { applyTheme(value); setShowThemeDropdown(false); }}
-                    className={`w-full px-4 py-3 text-sm flex items-center gap-3 hover:bg-accent/50 transition-colors select-none ${
-                      theme === value ? 'bg-primary/10 text-primary' : 'text-foreground'
-                    }`}
-                  >
-                    <Icon size={16} />
-                    <span className="flex-1 text-left">{label}</span>
-                    {theme === value && <Check size={16} className="text-primary" />}
-                  </button>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
+            onClick={() => applyColorTheme('teal')}
+            className={`w-10 h-10 rounded-full border-2 shadow-md hover:scale-110 transition-transform ${
+              colorTheme === 'teal' ? 'border-primary scale-110' : 'border-white'
+            }`}
+            style={{ backgroundColor: colorThemes.teal.primary }}
+            title="Teal"
+          />
+          <button
+            onClick={() => applyColorTheme('indigo')}
+            className={`w-10 h-10 rounded-full border-2 shadow-md hover:scale-110 transition-transform ${
+              colorTheme === 'indigo' ? 'border-primary scale-110' : 'border-white'
+            }`}
+            style={{ backgroundColor: colorThemes.indigo.primary }}
+            title="Indigo"
+          />
+          <button
+            onClick={() => applyColorTheme('rose')}
+            className={`w-10 h-10 rounded-full border-2 shadow-md hover:scale-110 transition-transform ${
+              colorTheme === 'rose' ? 'border-primary scale-110' : 'border-white'
+            }`}
+            style={{ backgroundColor: colorThemes.rose.primary }}
+            title="Rose"
+          />
+          <button
+            onClick={() => applyColorTheme('amber')}
+            className={`w-10 h-10 rounded-full border-2 shadow-md hover:scale-110 transition-transform ${
+              colorTheme === 'amber' ? 'border-primary scale-110' : 'border-white'
+            }`}
+            style={{ backgroundColor: colorThemes.amber.primary }}
+            title="Amber"
+          />
         </div>
       </div>
 
