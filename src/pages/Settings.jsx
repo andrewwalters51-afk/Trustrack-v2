@@ -142,12 +142,12 @@ export default function Settings({ currentUser }) {
       {/* Color Themes */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-4">
         <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Color Theme</p>
-        <div className="flex gap-3 flex-wrap">
+        <div className="flex gap-2 justify-center">
           {Object.entries(colorThemes).map(([key, { primary, hex, name }]) => (
             <button
               key={key}
               onClick={() => applyColorTheme(key)}
-              className={`w-12 h-12 rounded-full border-2 shadow-lg hover:scale-110 transition-transform ${
+              className={`w-9 h-9 rounded-full border-2 shadow-md hover:scale-110 transition-transform ${
                 colorTheme === key ? 'border-foreground scale-110 ring-2 ring-primary/30' : 'border-white/30'
               }`}
               style={{ backgroundColor: hex }}
