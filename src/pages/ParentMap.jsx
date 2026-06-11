@@ -53,7 +53,7 @@ export default function ParentMap({ currentUser }) {
     const data = await base44.entities.LocationCheck.filter(
       { family_id: family.id },
       '-created_date',
-      30
+      3
     );
     setCheckins(data);
     setLoadingCheckins(false);
