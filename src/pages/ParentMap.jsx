@@ -220,7 +220,7 @@ export default function ParentMap({ currentUser }) {
           >
             <button
               onClick={handleOpenInMaps}
-              className="w-14 h-14 rounded-full bg-primary border-2 border-primary/50 flex items-center justify-center text-primary-foreground hover:bg-primary/90 transition-all teal-glow pulse-ring"
+              className="w-14 h-14 rounded-full bg-destructive/15 border-2 border-destructive/60 flex items-center justify-center text-destructive hover:bg-destructive/25 transition-all coral-glow pulse-ring"
             >
               <ExternalLink size={20} />
             </button>
