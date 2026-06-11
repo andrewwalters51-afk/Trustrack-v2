@@ -10,6 +10,8 @@ import TestChildView from './pages/TestChildView';
 import YoungAdultActivity from './pages/YoungAdultActivity';
 import ChildJoin from './pages/ChildJoin';
 import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -36,6 +38,8 @@ const AuthenticatedApp = () => {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/test-child" element={<TestChildView />} />
       <Route path="/child-activity" element={<YoungAdultActivity />} />
       <Route path="/join" element={<ChildJoin />} />
