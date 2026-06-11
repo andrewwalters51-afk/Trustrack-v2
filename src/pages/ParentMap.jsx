@@ -92,6 +92,9 @@ export default function ParentMap({ currentUser }) {
     setShowMap(true);
     setChecking(false);
     loadCheckins();
+
+    // Auto-hide map after 5 minutes
+    setTimeout(() => setShowMap(false), 5 * 60 * 1000);
   };
 
   const hasYoungAdult = youngAdults.length > 0;
