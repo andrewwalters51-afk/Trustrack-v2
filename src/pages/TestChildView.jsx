@@ -139,7 +139,7 @@ export default function TestChildView() {
 
       {/* Family selector */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-6">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-2">Simulating family</p>
+        <p className="text-xs text-muted-foreground font-medium tracking-wider mb-2 uppercase">SIMULATING FAMILY</p>
         {families.length === 0 ?
         <p className="text-muted-foreground text-sm">No families found — create one first.</p> :
 
