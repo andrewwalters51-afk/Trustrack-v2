@@ -83,16 +83,16 @@ export default function ParentActivity({ currentUser }) {
       {/* Divider if there are both SOS and check-in events */}
       {events.some(e => e.type === 'sos') && events.some(e => e.type === 'checkin') && (
         <div className="flex items-center gap-3 mb-4">
-          <div className="flex-1 h-px bg-border" />
-          <span className="text-xs text-muted-foreground">Check-ins</span>
-          <div className="flex-1 h-px bg-border" />
+          <div className="flex-1 h-px bg-primary/30" />
+          <span className="text-xs text-primary font-medium">Check-ins</span>
+          <div className="flex-1 h-px bg-primary/30" />
         </div>
       )}
 
       {events.filter(e => e.type === 'checkin').length === 0 && events.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20">
-          <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
-            <Clock size={24} className="text-muted-foreground" />
+          <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
+            <Clock size={24} className="text-primary" />
           </div>
           <p className="text-foreground font-medium">No events yet</p>
           <p className="text-muted-foreground text-sm mt-1">SOS and check-ins will appear here</p>
@@ -108,8 +108,8 @@ export default function ParentActivity({ currentUser }) {
               className="p-4 rounded-2xl border bg-card border-border"
             >
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary/10">
-                  <CheckCircle size={18} className="text-primary" />
+                <div className="mt-0.5 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary">
+                  <CheckCircle size={18} className="text-primary-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-sm text-primary">✅ Check-In</p>

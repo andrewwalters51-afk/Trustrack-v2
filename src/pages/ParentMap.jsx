@@ -151,13 +151,13 @@ export default function ParentMap({ currentUser }) {
           <button
             onClick={() => setShowMap(!showMap)}
             disabled={!liveLocation}
-            className="px-5 py-2.5 rounded-xl bg-card border border-border text-sm font-medium text-foreground hover:bg-accent/50 transition-all disabled:opacity-40"
+            className="px-5 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-sm font-medium text-primary hover:bg-primary/20 transition-all disabled:opacity-40"
           >
             View Map
           </button>
           <button
             onClick={() => document.querySelector('.activity-section')?.scrollIntoView({ behavior: 'smooth' })}
-            className="px-5 py-2.5 rounded-xl bg-card border border-border text-sm font-medium text-foreground hover:bg-accent/50 transition-all"
+            className="px-5 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-sm font-medium text-primary hover:bg-primary/20 transition-all"
           >
             History
           </button>
@@ -253,8 +253,8 @@ export default function ParentMap({ currentUser }) {
                 transition={{ delay: i * 0.03 }}
                 className="p-3 rounded-xl bg-card border border-border flex items-center gap-3"
               >
-                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <MapPin size={14} className="text-primary" />
+                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
+                  <MapPin size={14} className="text-primary-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-xs text-foreground">{selectedMember?.name || family?.young_adult_name || 'Young Adult'}</p>

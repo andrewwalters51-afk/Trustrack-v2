@@ -193,7 +193,7 @@ export default function YoungAdultStatus({ currentUser }) {
           <p className="text-destructive text-xs mb-3 bg-destructive/10 rounded-lg px-3 py-2">{locationError}</p>
         )}
 
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 text-xs text-primary/80">
           <Shield size={13} />
           <span>Your parent is notified every time they check your location</span>
         </div>
@@ -207,11 +207,11 @@ export default function YoungAdultStatus({ currentUser }) {
 
         <div className="mt-4 flex gap-2">
           {sharing ? (
-            <button onClick={stopSharing} className="text-xs text-muted-foreground hover:text-foreground border border-border rounded-lg px-3 py-1.5 transition-colors">
+            <button onClick={stopSharing} className="text-xs text-primary bg-primary/10 border border-primary/30 rounded-lg px-3 py-1.5 hover:bg-primary/20 transition-colors">
               Pause Sharing
             </button>
           ) : (
-            <button onClick={startSharing} className="text-xs text-primary border border-primary/30 rounded-lg px-3 py-1.5 hover:bg-primary/10 transition-colors">
+            <button onClick={startSharing} className="text-xs text-primary bg-primary/10 border border-primary/30 rounded-lg px-3 py-1.5 hover:bg-primary/20 transition-colors">
               Resume Sharing
             </button>
           )}
