@@ -59,15 +59,16 @@ export default function TestChildView() {
   // Listen for location_checked notifications
   useEffect(() => {
     if (!selectedFamily?.id) return;
+    const youngAdultId = selectedFamily.members?.find(m => m.role === 'young_adult')?.id || selectedFamily.young_adult_id || mockUser.id;
     const unsub = base44.entities.Notification.subscribe(async (event) => {
-      if (event.type === 'create' && event.data.recipient_id === (selectedFamily.young_adult_id || mockUser.id) && event.data.type === 'location_checked') {
+      if (event.type === 'create' && event.data.recipient_id === youngAdultId && event.data.type === 'location_checked') {
         playPingSound();
         setLocationCheckedBanner(event.data.message);
         setTimeout(() => setLocationCheckedBanner(null), 6000);
       }
     });
     return unsub;
-  }, [selectedFamily?.id, mockUser.id]);
+  }, [selectedFamily?.id, selectedFamily?.members, mockUser.id]);
 
   const getLocation = () =>
   new Promise((resolve, reject) => {
