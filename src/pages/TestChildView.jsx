@@ -224,14 +224,8 @@ export default function TestChildView() {
       </AnimatePresence>
 
       {/* Mock child name */}
-      <div className="bg-card border border-border rounded-2xl p-4 mb-6">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-2">Username</p>
-        <input
-          value={mockUser.full_name}
-          onChange={(e) => setMockUser((u) => ({ ...u, full_name: e.target.value }))}
-          className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-          placeholder="e.g. Alex" />
-        
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold text-foreground">Hi {mockUser.full_name || 'User'}</h2>
       </div>
 
       {/* Sharing status card */}
