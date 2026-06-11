@@ -6,6 +6,7 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import Home from './pages/Home';
+import TestChildView from './pages/TestChildView';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -30,6 +31,7 @@ const AuthenticatedApp = () => {
 
   return (
     <Routes>
+      <Route path="/test-child" element={<TestChildView />} />
       <Route path="/*" element={<Home />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
