@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Moon, Sun, Monitor, User, Trash2, Lock, ChevronRight, Copy, Check, Users, UserMinus } from 'lucide-react';
+import { Moon, Sun, Monitor, User, Trash2, Lock, ChevronRight, Copy, Check, Users, UserMinus, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 
@@ -73,7 +73,11 @@ export default function Settings({ currentUser }) {
     { value: 'dark', label: 'Dark', icon: Moon },
     { value: 'light', label: 'Light', icon: Sun },
     { value: 'system', label: 'System', icon: Monitor },
+    { value: 'midnight', label: 'Midnight', icon: Moon },
   ];
+
+  const [showThemeDropdown, setShowThemeDropdown] = useState(false);
+  const currentThemeLabel = themeOptions.find(t => t.value === theme)?.label || 'Theme';
 
   return (
     <div 
@@ -100,54 +104,90 @@ export default function Settings({ currentUser }) {
         <ChevronRight size={16} className="text-muted-foreground flex-shrink-0" />
       </button>
 
+      {/* Theme */}
+      <div className="bg-card border border-border rounded-2xl p-4 mb-4">
+        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Appearance</p>
+        <div className="relative">
+          <button
+            onClick={() => setShowThemeDropdown(!showThemeDropdown)}
+            className="w-full bg-input border border-border rounded-xl px-4 py-3 text-sm text-foreground flex items-center justify-between hover:bg-accent/50 transition-colors select-none"
+          >
+            <span className="truncate">{currentThemeLabel} Theme</span>
+            <ChevronDown size={16} className={`text-muted-foreground transition-transform ${showThemeDropdown ? 'rotate-180' : ''}`} />
+          </button>
+          <AnimatePresence>
+            {showThemeDropdown && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="absolute top-full left-0 right-0 mt-2 bg-card border border-border rounded-xl overflow-hidden shadow-lg z-50"
+              >
+                {themeOptions.map(({ value, label, icon: Icon }) => (
+                  <button
+                    key={value}
+                    onClick={() => { applyTheme(value); setShowThemeDropdown(false); }}
+                    className={`w-full px-4 py-3 text-sm flex items-center gap-3 hover:bg-accent/50 transition-colors select-none ${
+                      theme === value ? 'bg-primary/10 text-primary' : 'text-foreground'
+                    }`}
+                  >
+                    <Icon size={16} />
+                    <span className="flex-1 text-left">{label}</span>
+                    {theme === value && <Check size={16} className="text-primary" />}
+                  </button>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+
       {/* Family Invite Code */}
       {family && (
-        <div className="bg-card border border-border rounded-2xl p-4 mb-4">
-          <div className="flex items-center gap-2 mb-3">
-            <Users size={15} className="text-muted-foreground" />
-            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Family Group</p>
+        <div className="bg-card border border-border rounded-xl p-3 mb-4">
+          <div className="flex items-center gap-2 mb-2">
+            <Users size={13} className="text-muted-foreground" />
+            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Family Group</p>
           </div>
-          <p className="text-sm font-semibold text-foreground mb-1">{family.name}</p>
-          <p className="text-xs text-muted-foreground mb-3">Share this code so family members can join</p>
-          <div className="flex items-center gap-2 mb-4">
-            <div className="flex-1 bg-input border border-border rounded-xl px-4 py-2.5 font-mono text-base tracking-widest text-foreground text-center select-all">
+          <p className="text-xs font-semibold text-foreground mb-2">{family.name}</p>
+          <div className="flex items-center gap-2 mb-3">
+            <div className="flex-1 bg-input border border-border rounded-lg px-3 py-1.5 font-mono text-sm tracking-widest text-foreground text-center select-all">
               {family.invite_code}
             </div>
             <button
               onClick={copyCode}
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-all flex-shrink-0 select-none"
+              className="w-8 h-8 flex items-center justify-center rounded-lg bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-all flex-shrink-0 select-none"
             >
-              {copied ? <Check size={16} className="text-primary" /> : <Copy size={16} className="text-primary" />}
+              {copied ? <Check size={14} className="text-primary" /> : <Copy size={14} className="text-primary" />}
             </button>
           </div>
           {/* Members list */}
           {Array.isArray(family.members) && family.members.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-2">Members</p>
+            <div className="space-y-1.5">
+              <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mb-1">Members</p>
               {family.members.map((m, i) => (
-                <div key={m.id || i} className="flex items-center gap-3">
-                  <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold ${
+                <div key={m.id || i} className="flex items-center gap-2">
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${
                     m.role === 'parent' ? 'bg-primary/20 text-primary' : 'bg-secondary text-muted-foreground'
                   }`}>
                     {m.name?.[0]?.toUpperCase() || '?'}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-foreground truncate">{m.name}</p>
+                    <p className="text-xs text-foreground truncate">{m.name}</p>
                   </div>
-                  <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                  <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded-full ${
                     m.role === 'parent' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'
                   }`}>
                     {m.role === 'parent' ? 'Parent' : 'Young Adult'}
                   </span>
-                  {/* Remove button — only owner can remove, can't remove themselves */}
                   {isOwner && m.id !== currentUser.id && (
                     <button
                       onClick={() => handleRemoveMember(m.id)}
                       disabled={removingId === m.id}
-                      className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-all flex-shrink-0 disabled:opacity-40"
+                      className="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-all flex-shrink-0 disabled:opacity-40"
                       title="Remove member"
                     >
-                      <UserMinus size={14} />
+                      <UserMinus size={12} />
                     </button>
                   )}
                 </div>
@@ -156,27 +196,6 @@ export default function Settings({ currentUser }) {
           )}
         </div>
       )}
-
-      {/* Theme */}
-      <div className="bg-card border border-border rounded-2xl p-4 mb-4">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Appearance</p>
-        <div className="flex gap-2">
-          {themeOptions.map(({ value, label, icon: Icon }) => (
-            <button
-              key={value}
-              onClick={() => applyTheme(value)}
-              className={`flex-1 flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-all duration-150 select-none ${
-                theme === value
-                  ? 'bg-primary/10 border-primary/40 text-primary'
-                  : 'bg-input border-border text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <Icon size={18} />
-              <span className="text-xs font-medium">{label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
 
       {/* Data Privacy */}
       <div className="bg-card border border-border rounded-2xl mb-4 overflow-hidden">
