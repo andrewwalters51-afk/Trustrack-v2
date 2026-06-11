@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Map, Activity, Shield, Bell } from 'lucide-react';
+import { Map, Activity, Shield, Bell, Settings } from 'lucide-react';
 
 export default function BottomNav({ role, unreadCount = 0 }) {
   const location = useLocation();
@@ -8,11 +8,13 @@ export default function BottomNav({ role, unreadCount = 0 }) {
   const parentTabs = [
     { path: '/map', label: 'Map', icon: Map },
     { path: '/activity', label: 'Activity', icon: Activity },
+    { path: '/settings', label: 'Settings', icon: Settings },
   ];
 
   const youngAdultTabs = [
     { path: '/status', label: 'Status', icon: Shield },
     { path: '/activity', label: 'Activity', icon: Bell },
+    { path: '/settings', label: 'Settings', icon: Settings },
   ];
 
   const tabs = role === 'parent' ? parentTabs : youngAdultTabs;

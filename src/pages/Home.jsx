@@ -8,6 +8,7 @@ import YoungAdultStatus from './YoungAdultStatus';
 import YoungAdultActivity from './YoungAdultActivity';
 import BottomNav from '@/components/BottomNav';
 import NotificationToast from '@/components/NotificationToast';
+import Settings from './Settings';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
 function AppShell({ currentUser }) {
@@ -61,12 +62,14 @@ function AppShell({ currentUser }) {
           <>
             <Route path="/map" element={<ParentMap currentUser={currentUser} />} />
             <Route path="/activity" element={<ParentActivity currentUser={currentUser} />} />
+            <Route path="/settings" element={<Settings currentUser={currentUser} />} />
             <Route path="*" element={<Navigate to="/map" replace />} />
           </>
         ) : (
           <>
             <Route path="/status" element={<YoungAdultStatus currentUser={currentUser} />} />
             <Route path="/activity" element={<YoungAdultActivity currentUser={currentUser} />} />
+            <Route path="/settings" element={<Settings currentUser={currentUser} />} />
             <Route path="*" element={<Navigate to="/status" replace />} />
           </>
         )}
