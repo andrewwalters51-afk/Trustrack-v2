@@ -95,7 +95,7 @@ export default function ParentMap({ currentUser }) {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4 pb-24 relative">
       {/* Centered Check Now button */}
-      <div className="flex flex-col items-center">
+      <div className="flex flex-col items-center pt-[10vh]">
         <motion.button
           onClick={handleCheckNow}
           disabled={checking}
