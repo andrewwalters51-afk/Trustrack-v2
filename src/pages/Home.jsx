@@ -73,10 +73,9 @@ function AppShell({ currentUser }) {
           </>
         ) : (
           <>
-            <Route path="/status" element={<YoungAdultStatus currentUser={currentUser} />} />
             <Route path="/activity" element={<YoungAdultActivity currentUser={currentUser} />} />
             <Route path="/settings" element={<Settings currentUser={currentUser} />} />
-            <Route path="*" element={<Navigate to="/status" replace />} />
+            <Route path="*" element={<Navigate to="/test-child" replace />} />
           </>
         )}
       </Routes>

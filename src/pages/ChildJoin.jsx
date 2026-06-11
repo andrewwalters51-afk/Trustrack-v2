@@ -19,7 +19,7 @@ export default function ChildJoin() {
         // Only redirect if linked as young adult (not as a parent)
         const joined = await base44.entities.Family.filter({ young_adult_id: user.id });
         if (joined.length > 0) {
-          window.location.href = '/status';
+          window.location.href = '/test-child';
         }
       } catch (e) {
         // stay on page if check fails
@@ -49,7 +49,7 @@ export default function ChildJoin() {
       young_adult_id: currentUser.id,
       young_adult_name: currentUser.full_name || currentUser.email,
     });
-    window.location.href = '/status';
+    window.location.href = '/test-child';
   };
 
   return (

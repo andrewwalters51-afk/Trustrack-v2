@@ -76,11 +76,7 @@ export default function Login() {
     try {
       const res = await base44.auth.verifyOtp({ email: regEmail, otpCode });
       base44.auth.setToken(res.access_token);
-      if (role === 'child') {
-        window.location.href = '/join';
-      } else {
-        window.location.href = '/';
-      }
+      window.location.href = role === 'child' ? '/join' : '/';
     } catch (err) {
       setOtpError(err.message || 'Invalid code. Please try again.');
     } finally {

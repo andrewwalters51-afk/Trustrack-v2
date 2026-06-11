@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { AlertTriangle, CheckCircle, MapPin, Shield, Loader, RefreshCw, ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
+import BottomNav from '@/components/BottomNav';
 
 // Standalone test page — simulates the young adult view using a real family record.
 // Access at /test-child. No auth switch needed.
@@ -130,7 +131,7 @@ export default function TestChildView() {
   };
 
   return (
-    <div className="min-h-screen bg-background px-5 pt-10 pb-10 max-w-md mx-auto">
+    <div className="min-h-screen bg-background px-5 pt-10 pb-24 max-w-md mx-auto">
       {/* Dev banner */}
       <div className="bg-yellow-500/15 border border-yellow-500/40 rounded-xl px-4 py-2.5 mb-6 flex items-center gap-2">
         <span className="text-yellow-400 text-xs font-bold uppercase tracking-wider">🧪 Test Mode — Child View</span>
@@ -274,6 +275,7 @@ export default function TestChildView() {
           </div>
         </div>
       )}
+      <BottomNav role="young_adult" />
     </div>
   );
 }
