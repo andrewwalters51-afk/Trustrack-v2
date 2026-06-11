@@ -13,7 +13,7 @@ export default function BottomNav({ role, unreadCount = 0 }) {
 
   const youngAdultTabs = [
     { path: '/test-child', label: 'Home', icon: Home },
-    { path: '/activity', label: 'Activity', icon: Bell },
+    { path: '/child-activity', label: 'Activity', icon: Bell },
     { path: '/settings', label: 'Settings', icon: Settings },
   ];
 

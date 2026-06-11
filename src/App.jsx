@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import Home from './pages/Home';
 import TestChildView from './pages/TestChildView';
+import YoungAdultActivity from './pages/YoungAdultActivity';
 import ChildJoin from './pages/ChildJoin';
 import Login from './pages/Login';
 // Add page imports here
@@ -36,6 +37,7 @@ const AuthenticatedApp = () => {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Login />} />
       <Route path="/test-child" element={<TestChildView />} />
+      <Route path="/child-activity" element={<YoungAdultActivity />} />
       <Route path="/join" element={<ChildJoin />} />
       <Route path="/*" element={<Home />} />
       <Route path="*" element={<PageNotFound />} />

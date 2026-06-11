@@ -1,40 +1,47 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useFamily } from '@/lib/familyContext';
 import { Eye, Clock, Bell } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { formatDistanceToNow } from 'date-fns';
+import BottomNav from '@/components/BottomNav';
 
-export default function YoungAdultActivity({ currentUser }) {
-  const { family } = useFamily();
+export default function YoungAdultActivity() {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [family, setFamily] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!family?.id) return;
-    const load = async () => {
+    const init = async () => {
+      const user = await base44.auth.me();
+      if (!user) { base44.auth.redirectToLogin(); return; }
+      setCurrentUser(user);
+
+      const joined = await base44.entities.Family.filter({ young_adult_id: user.id });
+      if (joined.length > 0) setFamily(joined[0]);
+
       const data = await base44.entities.Notification.filter(
-        { recipient_id: currentUser.id },
+        { recipient_id: user.id },
         '-created_date',
         50
       );
       setNotifications(data);
-      // Mark all as read
       const unread = data.filter(n => !n.read);
       for (const n of unread) {
         await base44.entities.Notification.update(n.id, { read: true });
       }
       setLoading(false);
+
+      const unsub = base44.entities.Notification.subscribe((event) => {
+        if (event.type === 'create' && event.data.recipient_id === user.id) {
+          setNotifications(prev => [event.data, ...prev]);
+          base44.entities.Notification.update(event.data.id, { read: true });
+        }
+      });
+      return unsub;
     };
-    load();
-    const unsub = base44.entities.Notification.subscribe((event) => {
-      if (event.type === 'create' && event.data.recipient_id === currentUser.id) {
-        setNotifications(prev => [event.data, ...prev]);
-        base44.entities.Notification.update(event.data.id, { read: true });
-      }
-    });
-    return unsub;
-  }, [family?.id, currentUser?.id]);
+    init();
+  }, []);
 
   if (loading) return (
     <div className="min-h-screen bg-background flex items-center justify-center">
@@ -94,6 +101,7 @@ export default function YoungAdultActivity({ currentUser }) {
           ))}
         </div>
       )}
+      <BottomNav role="young_adult" />
     </div>
   );
 }
