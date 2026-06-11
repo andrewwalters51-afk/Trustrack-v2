@@ -192,7 +192,7 @@ export default function ParentMap({ currentUser }) {
                   </div>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground flex-shrink-0">
                     <Clock size={11} />
-                    {c.created_date ? formatDistanceToNow(new Date(c.created_date + 'Z'), { addSuffix: true }) : ''}
+                    {c.created_date ? formatDistanceToNow(new Date(c.created_date), { addSuffix: true }) : ''}
                   </div>
                 </motion.div>
               ))}

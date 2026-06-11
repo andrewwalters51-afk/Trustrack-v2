@@ -55,7 +55,7 @@ export default function MapView({ latitude, longitude, name, timestamp }) {
           <Popup>
             <div className="text-xs">
               <strong>{name}</strong>
-              {timestamp && <div className="text-gray-500 mt-1">{new Date(timestamp).toLocaleTimeString()}</div>}
+              {timestamp && <div className="text-gray-500 mt-1">{new Date(timestamp).toLocaleString()}</div>}
             </div>
           </Popup>
         </Marker>
