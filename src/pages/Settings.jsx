@@ -72,6 +72,7 @@ export default function Settings({ currentUser }) {
     amber: { primary: '35 90% 55%', hex: '#f59e0b', name: 'Amber' },
     emerald: { primary: '150 70% 45%', hex: '#10b981', name: 'Emerald' },
     violet: { primary: '270 75% 60%', hex: '#8b5cf6', name: 'Violet' },
+    blue: { primary: '210 100% 50%', hex: '#007fff', name: 'Blue' },
   };
 
   const applyColorTheme = (color) => {
