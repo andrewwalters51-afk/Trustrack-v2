@@ -29,7 +29,9 @@ export default function TestChildView() {
       setFamilies(data);
       if (data.length > 0) {
         setSelectedFamily(data[0]);
-        const firstName = data[0].young_adult_name?.split(' ')[0] || '';
+        // Use first young adult from members array, fall back to legacy field
+        const firstYA = data[0].members?.find(m => m.role === 'young_adult');
+        const firstName = (firstYA?.name || data[0].young_adult_name)?.split(' ')[0] || '';
         if (firstName) setMockUser(u => ({ ...u, full_name: firstName }));
       }
     });
@@ -153,7 +155,8 @@ export default function TestChildView() {
             onChange={(e) => {
               const fam = families.find((f) => f.id === e.target.value);
               setSelectedFamily(fam);
-              const firstName = fam?.young_adult_name?.split(' ')[0] || '';
+              const firstYA = fam?.members?.find(m => m.role === 'young_adult');
+              const firstName = (firstYA?.name || fam?.young_adult_name)?.split(' ')[0] || '';
               if (firstName) setMockUser(u => ({ ...u, full_name: firstName }));
             }}
             className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground appearance-none pr-8 focus:outline-none focus:ring-1 focus:ring-ring">

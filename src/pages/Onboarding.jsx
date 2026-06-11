@@ -24,11 +24,13 @@ export default function Onboarding({ currentUser }) {
     setLoading(true);
     setError('');
     const code = generateCode();
+    const memberName = currentUser.full_name || currentUser.email;
     const fam = await base44.entities.Family.create({
       name: familyName.trim(),
       invite_code: code,
       parent_id: currentUser.id,
-      parent_name: currentUser.full_name || currentUser.email,
+      parent_name: memberName,
+      members: [{ id: currentUser.id, name: memberName, role: 'parent' }],
     });
     setCreatedFamily(fam);
     setInviteCode(code);
@@ -43,11 +45,18 @@ export default function Onboarding({ currentUser }) {
     const families = await base44.entities.Family.filter({ invite_code: joinCode.trim().toUpperCase() });
     if (families.length === 0) { setError('Invalid invite code. Please check and try again.'); setLoading(false); return; }
     const fam = families[0];
-    if (fam.young_adult_id) { setError('This family already has a young adult linked.'); setLoading(false); return; }
-    await base44.entities.Family.update(fam.id, {
-      young_adult_id: currentUser.id,
-      young_adult_name: currentUser.full_name || currentUser.email,
-    });
+    const memberName = currentUser.full_name || currentUser.email;
+    const existingMembers = Array.isArray(fam.members) ? fam.members : [];
+    const alreadyMember = existingMembers.some(m => m.id === currentUser.id);
+    if (alreadyMember) { setError('You are already in this family.'); setLoading(false); return; }
+    const updatedMembers = [...existingMembers, { id: currentUser.id, name: memberName, role: 'young_adult' }];
+    // Keep legacy fields for first young adult for backward compat
+    const updateData = { members: updatedMembers };
+    if (!fam.young_adult_id) {
+      updateData.young_adult_id = currentUser.id;
+      updateData.young_adult_name = memberName;
+    }
+    await base44.entities.Family.update(fam.id, updateData);
     await reload();
     setLoading(false);
   };

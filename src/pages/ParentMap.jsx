@@ -13,11 +13,22 @@ export default function ParentMap({ currentUser }) {
   const [liveLocation, setLiveLocation] = useState(null);
   const [showMap, setShowMap] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [selectedMember, setSelectedMember] = useState(null);
+
+  // All young adult members
+  const youngAdults = family?.members?.filter(m => m.role === 'young_adult') || 
+    (family?.young_adult_id ? [{ id: family.young_adult_id, name: family.young_adult_name, role: 'young_adult' }] : []);
 
   useEffect(() => {
     if (!family?.id) return;
     loadCheckins();
   }, [family?.id]);
+
+  useEffect(() => {
+    if (youngAdults.length > 0 && !selectedMember) {
+      setSelectedMember(youngAdults[0]);
+    }
+  }, [youngAdults.length]);
 
   const loadCheckins = async () => {
     setLoadingCheckins(true);
@@ -31,10 +42,9 @@ export default function ParentMap({ currentUser }) {
   };
 
   const handleCheckNow = async () => {
-    if (!family?.young_adult_id || checking) return;
+    if (!selectedMember || checking) return;
     setChecking(true);
 
-    // Fetch latest location
     const updates = await base44.entities.LocationUpdate.filter(
       { family_id: family.id },
       '-created_date',
@@ -43,20 +53,18 @@ export default function ParentMap({ currentUser }) {
     const loc = updates[0] || null;
     setLiveLocation(loc);
 
-    // Record the check
     await base44.entities.LocationCheck.create({
       family_id: family.id,
       parent_id: currentUser.id,
       parent_name: currentUser.full_name || currentUser.email,
-      young_adult_id: family.young_adult_id,
+      young_adult_id: selectedMember.id,
       latitude: loc?.latitude,
       longitude: loc?.longitude,
     });
 
-    // Notify young adult
     await base44.entities.Notification.create({
       family_id: family.id,
-      recipient_id: family.young_adult_id,
+      recipient_id: selectedMember.id,
       type: 'location_checked',
       title: 'Location Checked',
       message: `${currentUser.full_name || 'Your parent'} just checked your location.`,
@@ -68,30 +76,45 @@ export default function ParentMap({ currentUser }) {
     loadCheckins();
   };
 
-  const hasYoungAdult = !!family?.young_adult_id;
+  const hasYoungAdult = youngAdults.length > 0;
 
   return (
     <div className="flex flex-col h-screen bg-background">
       {/* Header */}
-      <div className="px-5 pt-12 pb-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold font-heading text-foreground">Location</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">Check-in history</p>
+      <div className="px-5 pt-12 pb-4">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h1 className="text-xl font-bold font-heading text-foreground">Location</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">Check-in history</p>
+          </div>
+          {hasYoungAdult && (
+            <motion.button
+              onClick={handleCheckNow}
+              disabled={checking}
+              whileTap={{ scale: 0.95 }}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-all disabled:opacity-50 teal-glow"
+            >
+              <Eye size={15} className={checking ? 'animate-pulse' : ''} />
+              {checking ? 'Checking...' : 'Check Now'}
+            </motion.button>
+          )}
         </div>
-        {hasYoungAdult && (
-          <motion.button
-            onClick={handleCheckNow}
-            disabled={checking}
-            whileTap={{ scale: 0.95 }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-all disabled:opacity-50 teal-glow"
-          >
-            {checking ? (
-              <Eye size={15} className="animate-pulse" />
-            ) : (
-              <Eye size={15} />
-            )}
-            {checking ? 'Checking...' : 'Check Now'}
-          </motion.button>
+        {youngAdults.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {youngAdults.map(m => (
+              <button
+                key={m.id}
+                onClick={() => setSelectedMember(m)}
+                className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+                  selectedMember?.id === m.id
+                    ? 'bg-primary/20 border border-primary/40 text-primary'
+                    : 'bg-card border border-border text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {m.name}
+              </button>
+            ))}
+          </div>
         )}
       </div>
 
@@ -102,7 +125,7 @@ export default function ParentMap({ currentUser }) {
           </div>
           <p className="text-foreground font-semibold text-center">Waiting for young adult to join</p>
           <p className="text-muted-foreground text-sm text-center mt-2">
-            Share your invite code: <span className="font-mono font-bold text-primary">{family?.invite_code}</span>
+            Share your invite code from Settings so young adults can join
           </p>
         </div>
       ) : (
@@ -120,7 +143,7 @@ export default function ParentMap({ currentUser }) {
                 <MapView
                   latitude={liveLocation?.latitude}
                   longitude={liveLocation?.longitude}
-                  name={family?.young_adult_name}
+                  name={selectedMember?.name || family?.young_adult_name}
                   timestamp={liveLocation?.created_date}
                 />
                 <button
@@ -144,7 +167,7 @@ export default function ParentMap({ currentUser }) {
                 <MapPin size={24} className="text-muted-foreground" />
               </div>
               <p className="text-foreground font-medium">No check-ins yet</p>
-              <p className="text-muted-foreground text-sm mt-1 text-center">Press "Check Now" to see {family?.young_adult_name || 'their'} location</p>
+              <p className="text-muted-foreground text-sm mt-1 text-center">Press "Check Now" to see {selectedMember?.name || family?.young_adult_name || 'their'} location</p>
             </div>
           ) : (
             <div className="space-y-2">

@@ -41,7 +41,7 @@ export default function ParentActivity({ currentUser }) {
   return (
     <div className="min-h-screen bg-background px-5 pt-12 pb-28">
       <h1 className="text-xl font-bold font-heading text-foreground mb-1">Activity</h1>
-      <p className="text-muted-foreground text-sm mb-6">SOS and check-in events from {family?.young_adult_name || 'young adult'}</p>
+      <p className="text-muted-foreground text-sm mb-6">SOS and check-in events from your family</p>
 
       {/* SOS Dashboard — active/pending alerts at the top */}
       <SOSDashboard

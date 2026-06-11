@@ -19,6 +19,28 @@
     },
     "young_adult_name": {
       "type": "string"
+    },
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "parent",
+              "young_adult"
+            ]
+          }
+        }
+      },
+      "default": []
     }
   },
   "required": [

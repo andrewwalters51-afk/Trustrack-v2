@@ -39,16 +39,22 @@ export default function ChildJoin() {
       return;
     }
     const fam = families[0];
-    if (fam.young_adult_id) {
-      setError('This family is already linked to another account.');
+    const currentUser = await base44.auth.me();
+    const memberName = currentUser.full_name || currentUser.email;
+    const existingMembers = Array.isArray(fam.members) ? fam.members : [];
+    const alreadyMember = existingMembers.some(m => m.id === currentUser.id);
+    if (alreadyMember) {
+      setError('You are already in this family.');
       setLoading(false);
       return;
     }
-    const currentUser = await base44.auth.me();
-    await base44.entities.Family.update(fam.id, {
-      young_adult_id: currentUser.id,
-      young_adult_name: currentUser.full_name || currentUser.email,
-    });
+    const updatedMembers = [...existingMembers, { id: currentUser.id, name: memberName, role: 'young_adult' }];
+    const updateData = { members: updatedMembers };
+    if (!fam.young_adult_id) {
+      updateData.young_adult_id = currentUser.id;
+      updateData.young_adult_name = memberName;
+    }
+    await base44.entities.Family.update(fam.id, updateData);
     window.location.href = '/test-child';
   };
 

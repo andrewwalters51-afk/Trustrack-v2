@@ -78,7 +78,7 @@ export default function Settings({ currentUser }) {
           </div>
           <p className="text-sm font-semibold text-foreground mb-1">{family.name}</p>
           <p className="text-xs text-muted-foreground mb-3">Share this code so family members can join</p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 mb-4">
             <div className="flex-1 bg-input border border-border rounded-xl px-4 py-2.5 font-mono text-base tracking-widest text-foreground text-center select-all">
               {family.invite_code}
             </div>
@@ -89,6 +89,29 @@ export default function Settings({ currentUser }) {
               {copied ? <Check size={16} className="text-primary" /> : <Copy size={16} className="text-primary" />}
             </button>
           </div>
+          {/* Members list */}
+          {Array.isArray(family.members) && family.members.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-2">Members</p>
+              {family.members.map((m, i) => (
+                <div key={m.id || i} className="flex items-center gap-3">
+                  <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold ${
+                    m.role === 'parent' ? 'bg-primary/20 text-primary' : 'bg-secondary text-muted-foreground'
+                  }`}>
+                    {m.name?.[0]?.toUpperCase() || '?'}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-foreground truncate">{m.name}</p>
+                  </div>
+                  <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                    m.role === 'parent' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'
+                  }`}>
+                    {m.role === 'parent' ? 'Parent' : 'Young Adult'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
