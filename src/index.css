@@ -85,6 +85,12 @@
   body {
     @apply bg-background text-foreground font-body;
   }
+
+  button, a, nav, .select-none {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+  }
 }
 
 .teal-glow {

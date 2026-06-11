@@ -7,6 +7,7 @@ import ParentActivity from './ParentActivity';
 import YoungAdultStatus from './YoungAdultStatus';
 import YoungAdultActivity from './YoungAdultActivity';
 import BottomNav from '@/components/BottomNav';
+import MobileHeader from '@/components/MobileHeader';
 import NotificationToast from '@/components/NotificationToast';
 import Settings from './Settings';
 import Account from './Account';
@@ -25,7 +26,28 @@ function AppShell({ currentUser }) {
   const [toasts, setToasts] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [locationCheckedBanner, setLocationCheckedBanner] = useState(null);
+  const [scrollPositions, setScrollPositions] = useState({});
   const location = useLocation();
+
+  // Save scroll position before navigation
+  useEffect(() => {
+    const savePosition = () => {
+      setScrollPositions(prev => ({
+        ...prev,
+        [location.pathname]: window.scrollY
+      }));
+    };
+    window.addEventListener('beforeunload', savePosition);
+    return () => window.removeEventListener('beforeunload', savePosition);
+  }, [location.pathname]);
+
+  // Restore scroll position on mount
+  useEffect(() => {
+    const savedPosition = scrollPositions[location.pathname];
+    if (savedPosition !== undefined) {
+      window.scrollTo(0, savedPosition);
+    }
+  }, [location.pathname]);
 
   const playPingSound = () => {
     try {
@@ -81,8 +103,22 @@ function AppShell({ currentUser }) {
     </div>
   );
 
+  // Determine header props based on current route
+  const isRootRoute = role === 'parent' 
+    ? (location.pathname === '/map' || location.pathname === '/')
+    : (location.pathname === '/test-child' || location.pathname === '/');
+  const isSubPage = ['/settings', '/account'].includes(location.pathname);
+  
+  const headerTitle = isRootRoute 
+    ? (role === 'parent' ? 'SafeTrace' : 'Home')
+    : (location.pathname === '/settings' ? 'Settings' : 'Account');
+
   return (
     <div className="relative">
+      <MobileHeader 
+        title={headerTitle}
+        showBack={isSubPage}
+      />
       <motion.div
         initial="initial"
         animate="animate"

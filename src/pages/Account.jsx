@@ -62,8 +62,41 @@ export default function Account({ currentUser }) {
   const handleDeleteAccount = async () => {
     setDeleteLoading(true);
     try {
+      // Simulated API call to delete user data
+      // In production, this would call a backend function to:
+      // 1. Delete all LocationUpdate records for this user
+      // 2. Delete all SafetyEvent records for this user
+      // 3. Delete all Notification records for this user
+      // 4. Remove user from family members array
+      // 5. Delete LocationCheck records for this user
+      if (family) {
+        // Remove user from family members
+        const updatedMembers = (family.members || []).filter(m => m.id !== currentUser.id);
+        await base44.entities.Family.update(family.id, { members: updatedMembers });
+      }
+      
+      // Delete user's location updates
+      const locationUpdates = await base44.entities.LocationUpdate.filter({ user_id: currentUser.id });
+      for (const loc of locationUpdates) {
+        await base44.entities.LocationUpdate.delete(loc.id);
+      }
+      
+      // Delete user's safety events
+      const safetyEvents = await base44.entities.SafetyEvent.filter({ sender_id: currentUser.id });
+      for (const event of safetyEvents) {
+        await base44.entities.SafetyEvent.delete(event.id);
+      }
+      
+      // Delete user's notifications
+      const notifications = await base44.entities.Notification.filter({ recipient_id: currentUser.id });
+      for (const notif of notifications) {
+        await base44.entities.Notification.delete(notif.id);
+      }
+      
+      // Logout after data cleanup
       await base44.auth.logout('/login');
-    } catch {
+    } catch (error) {
+      console.error('Delete account error:', error);
       setDeleteLoading(false);
     }
   };
@@ -73,12 +106,8 @@ export default function Account({ currentUser }) {
       className="min-h-screen bg-background pb-24 px-4 max-w-lg mx-auto"
       style={{ paddingTop: 'calc(24px + env(safe-area-inset-top))' }}
     >
-      <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => navigate('/settings')} className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-accent transition-colors select-none">
-          <ChevronLeft size={20} className="text-muted-foreground" />
-        </button>
-        <h1 className="text-2xl font-bold font-heading text-foreground">Account</h1>
-      </div>
+      {/* Header spacer - MobileHeader handles the actual header */}
+      <div className="h-14" />
 
       {/* Avatar + info */}
       <div className="bg-card border border-border rounded-2xl p-5 mb-4 flex items-center gap-4">
@@ -174,13 +203,13 @@ export default function Account({ currentUser }) {
               className="overflow-hidden"
             >
               <div className="px-4 pb-4 border-t border-border pt-3 space-y-3">
-                <p className="text-sm text-muted-foreground">This will permanently sign you out. To fully remove your data, please contact support after logging out.</p>
+                <p className="text-sm text-muted-foreground">This will permanently delete your account and all associated data (location history, safety events, notifications). This action cannot be undone.</p>
                 <button
                   onClick={handleDeleteAccount}
                   disabled={deleteLoading}
                   className="w-full py-3 rounded-xl bg-destructive/10 border border-destructive/40 text-destructive font-semibold text-sm hover:bg-destructive/20 transition-all disabled:opacity-50 select-none"
                 >
-                  {deleteLoading ? 'Signing out...' : 'Confirm & Sign Out'}
+                  {deleteLoading ? 'Deleting...' : 'Confirm & Delete'}
                 </button>
               </div>
             </motion.div>

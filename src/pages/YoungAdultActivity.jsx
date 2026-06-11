@@ -77,7 +77,7 @@ export default function YoungAdultActivity() {
   return (
     <div 
       className="min-h-screen bg-background px-5 pb-28"
-      style={{ paddingTop: 'calc(12px + env(safe-area-inset-top))' }}
+      style={{ paddingTop: 'env(safe-area-inset-top)' }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}

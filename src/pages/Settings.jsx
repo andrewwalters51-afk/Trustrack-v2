@@ -78,9 +78,10 @@ export default function Settings({ currentUser }) {
   return (
     <div 
       className="min-h-screen bg-background pb-24 px-4 max-w-lg mx-auto"
-      style={{ paddingTop: 'calc(24px + env(safe-area-inset-top))' }}
+      style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
-      <h1 className="text-2xl font-bold font-heading text-foreground mb-6">Settings</h1>
+      {/* Header spacer - MobileHeader handles the actual header */}
+      <div className="h-14" />
 
       {/* Account Info — tappable, goes to Account page */}
       <button
