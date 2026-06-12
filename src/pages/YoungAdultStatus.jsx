@@ -106,18 +106,14 @@ export default function YoungAdultStatus({ currentUser }) {
       longitude: lng,
       message: 'NEEDS HELP',
     });
-    const sosParentIds = (family.members || []).filter(m => m.role === 'parent').map(m => m.id);
-    if (sosParentIds.length === 0 && family.parent_id) sosParentIds.push(family.parent_id);
-    for (const pid of sosParentIds) {
-      await base44.entities.Notification.create({
-        family_id: family.id,
-        recipient_id: pid,
-        type: 'sos',
-        title: '🚨 SOS Alert',
-        message: `${currentUser.full_name || 'Your young adult'} needs help! Check the app immediately.`,
-        read: false,
-      });
-    }
+    await base44.functions.invoke('sendNotification', {
+      type: 'sos',
+      family_id: family.id,
+      sender_id: currentUser.id,
+      sender_name: currentUser.full_name || currentUser.email,
+      latitude: lat,
+      longitude: lng,
+    });
     setRecentAction('sos');
     setTimeout(() => setRecentAction(null), 4000);
     setSosLoading(false);
@@ -139,18 +135,14 @@ export default function YoungAdultStatus({ currentUser }) {
       longitude: lng,
       message: "I'm safe",
     });
-    const checkinParentIds = (family.members || []).filter(m => m.role === 'parent').map(m => m.id);
-    if (checkinParentIds.length === 0 && family.parent_id) checkinParentIds.push(family.parent_id);
-    for (const pid of checkinParentIds) {
-      await base44.entities.Notification.create({
-        family_id: family.id,
-        recipient_id: pid,
-        type: 'checkin',
-        title: '✅ Check-In',
-        message: `${currentUser.full_name || 'Your young adult'} checked in — they're safe.`,
-        read: false,
-      });
-    }
+    await base44.functions.invoke('sendNotification', {
+      type: 'checkin',
+      family_id: family.id,
+      sender_id: currentUser.id,
+      sender_name: currentUser.full_name || currentUser.email,
+      latitude: lat,
+      longitude: lng,
+    });
     setRecentAction('checkin');
     setTimeout(() => setRecentAction(null), 4000);
     setCheckinLoading(false);

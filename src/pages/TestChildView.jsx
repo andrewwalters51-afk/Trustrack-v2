@@ -132,18 +132,14 @@ export default function TestChildView() {
       longitude: lng,
       message: 'NEEDS HELP'
     });
-    const parentIds = (selectedFamily.members || []).filter(m => m.role === 'parent').map(m => m.id);
-    if (parentIds.length === 0 && selectedFamily.parent_id) parentIds.push(selectedFamily.parent_id);
-    for (const pid of parentIds) {
-      await base44.entities.Notification.create({
-        family_id: selectedFamily.id,
-        recipient_id: pid,
-        type: 'sos',
-        title: '🚨 SOS Alert',
-        message: `${senderName} needs help! Check the app immediately.`,
-        read: false
-      });
-    }
+    await base44.functions.invoke('sendNotification', {
+      type: 'sos',
+      family_id: selectedFamily.id,
+      sender_id: senderId,
+      sender_name: senderName,
+      latitude: lat,
+      longitude: lng,
+    });
     addLog('🚨 SOS sent to parent', 'sos');
     setRecentAction('sos');
     setTimeout(() => setRecentAction(null), 4000);
@@ -166,18 +162,14 @@ export default function TestChildView() {
       longitude: lng,
       message: "I'm safe"
     });
-    const parentIds = (selectedFamily.members || []).filter(m => m.role === 'parent').map(m => m.id);
-    if (parentIds.length === 0 && selectedFamily.parent_id) parentIds.push(selectedFamily.parent_id);
-    for (const pid of parentIds) {
-      await base44.entities.Notification.create({
-        family_id: selectedFamily.id,
-        recipient_id: pid,
-        type: 'checkin',
-        title: '✅ Check-In',
-        message: `${senderName} checked in — they're safe.`,
-        read: false
-      });
-    }
+    await base44.functions.invoke('sendNotification', {
+      type: 'checkin',
+      family_id: selectedFamily.id,
+      sender_id: senderId,
+      sender_name: senderName,
+      latitude: lat,
+      longitude: lng,
+    });
     addLog("✅ Check-in sent to parent", 'success');
     setRecentAction('checkin');
     setTimeout(() => setRecentAction(null), 4000);
