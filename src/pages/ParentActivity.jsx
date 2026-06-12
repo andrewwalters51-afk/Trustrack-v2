@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
-import { AlertTriangle, CheckCircle, MapPin, Clock, RefreshCw } from 'lucide-react';
+import { AlertTriangle, CheckCircle, MapPin, Clock, RefreshCw, Trash2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -69,7 +69,21 @@ export default function ParentActivity({ currentUser }) {
     >
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-xl font-bold font-heading text-foreground">Activity</h1>
-        {refreshing && <RefreshCw size={18} className="text-primary animate-spin" />}
+        <div className="flex items-center gap-2">
+          {refreshing && <RefreshCw size={18} className="text-primary animate-spin" />}
+          {events.length > 0 && (
+            <button
+              onClick={async () => {
+                for (const e of events) await base44.entities.SafetyEvent.delete(e.id);
+                setEvents([]);
+              }}
+              className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive border border-border hover:border-destructive/40 rounded-lg px-2.5 py-1.5 transition-colors select-none"
+            >
+              <Trash2 size={13} />
+              Clear
+            </button>
+          )}
+        </div>
       </div>
       <p className="text-muted-foreground text-sm mb-6">SOS and check-in events from your family</p>
 
