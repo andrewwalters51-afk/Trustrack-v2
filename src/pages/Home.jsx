@@ -171,7 +171,10 @@ function AppShell({ currentUser }) {
   
   const headerTitle = isRootRoute 
     ? 'TrusTrack'
-    : (location.pathname === '/settings' ? 'Settings' : 'Account');
+    : location.pathname === '/settings' ? 'Settings'
+    : location.pathname === '/activity' ? 'Activity'
+    : location.pathname === '/account' ? 'Account'
+    : 'TrusTrack';
 
   return (
     <div className="relative">
