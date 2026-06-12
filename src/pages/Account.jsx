@@ -4,15 +4,25 @@ import { User, Trash2, ChevronLeft, Check, Pencil, LogOut } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 
-export default function Account({ currentUser }) {
+export default function Account({ currentUser: initialUser }) {
   const navigate = useNavigate();
+  const [currentUser, setCurrentUser] = useState(initialUser);
   const [family, setFamily] = useState(null);
   const [isOwner, setIsOwner] = useState(false);
 
+  // Re-fetch fresh user data to ensure full_name is accurate
+  useEffect(() => {
+    base44.auth.me().then(setCurrentUser).catch(() => {});
+  }, []);
+
   // Editable fields
-  const [displayName, setDisplayName] = useState(
-    currentUser?.display_name || (currentUser?.full_name || '').split(' ')[0]
-  );
+  const [displayName, setDisplayName] = useState('');
+
+  useEffect(() => {
+    if (currentUser) {
+      setDisplayName(currentUser.display_name || (currentUser.full_name || '').split(' ')[0]);
+    }
+  }, [currentUser?.id]);
   const [familyName, setFamilyName] = useState('');
   const [nameSaved, setNameSaved] = useState(false);
   const [familyNameSaved, setFamilyNameSaved] = useState(false);
