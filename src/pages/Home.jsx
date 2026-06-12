@@ -11,6 +11,7 @@ import MobileHeader from '@/components/MobileHeader';
 import CheckinBanner from '@/components/CheckinBanner';
 import SosBanner from '@/components/SosBanner';
 import LocationCheckBanner from '@/components/LocationCheckBanner';
+import NotificationManager from '@/components/NotificationManager';
 
 import Settings from './Settings';
 import Account from './Account';
@@ -32,7 +33,6 @@ function AppShell({ currentUser }) {
   const [sosBanner, setSosBanner] = useState(null);
   const [locationCheckBanner, setLocationCheckBanner] = useState(null);
   const location = useLocation();
-  const audioContextRef = useRef(null);
 
   // Debug: log banner state changes
   useEffect(() => {
@@ -63,147 +63,7 @@ function AppShell({ currentUser }) {
     }
   }, [location.pathname]);
 
-  // Play happy ascending chime (C-major arpeggio)
-  const playHappySound = () => {
-    try {
-      const ctx = audioContextRef.current || new (window.AudioContext || window.webkitAudioContext)();
-      audioContextRef.current = ctx;
-      const notes = [523.25, 659.25, 783.99, 1046.50];
-      const startTime = ctx.currentTime;
-      notes.forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        const noteStart = startTime + i * 0.1;
-        gain.gain.setValueAtTime(0, noteStart);
-        gain.gain.linearRampToValueAtTime(0.3, noteStart + 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.001, noteStart + 0.4);
-        osc.start(noteStart);
-        osc.stop(noteStart + 0.4);
-      });
-    } catch (e) {}
-  };
 
-  // Play warning sound (low descending tones)
-  const playWarningSound = () => {
-    try {
-      const ctx = audioContextRef.current || new (window.AudioContext || window.webkitAudioContext)();
-      audioContextRef.current = ctx;
-      const notes = [300, 250, 200, 150];
-      const startTime = ctx.currentTime;
-      notes.forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.type = 'sawtooth';
-        osc.frequency.value = freq;
-        const noteStart = startTime + i * 0.2;
-        gain.gain.setValueAtTime(0.4, noteStart);
-        gain.gain.exponentialRampToValueAtTime(0.001, noteStart + 0.5);
-        osc.start(noteStart);
-        osc.stop(noteStart + 0.5);
-      });
-    } catch (e) {}
-  };
-
-  // Play unhappy sound (dissonant low tones)
-  const playUnhappySound = () => {
-    try {
-      const ctx = audioContextRef.current || new (window.AudioContext || window.webkitAudioContext)();
-      audioContextRef.current = ctx;
-      const notes = [180, 170, 160];
-      const startTime = ctx.currentTime;
-      notes.forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.type = 'triangle';
-        osc.frequency.value = freq;
-        const noteStart = startTime + i * 0.3;
-        gain.gain.setValueAtTime(0.3, noteStart);
-        gain.gain.exponentialRampToValueAtTime(0.001, noteStart + 0.6);
-        osc.start(noteStart);
-        osc.stop(noteStart + 0.6);
-      });
-    } catch (e) {}
-  };
-
-
-
-  // Subscribe to notifications for parents (SOS and check-in alerts)
-  useEffect(() => {
-    if (role !== 'parent' || !currentUser?.id) {
-      console.log('⚠️ Not subscribing: role=', role, 'currentUser=', currentUser?.id);
-      return;
-    }
-
-    console.log('👂 Parent subscribing to notifications for user:', currentUser.id);
-    const unsubscribe = base44.entities.Notification.subscribe((event) => {
-      console.log('🔔 Notification event received:', JSON.stringify(event, null, 2));
-      console.log('🔔 Event type:', event.type);
-      console.log('🔔 Event data exists:', !!event.data);
-      if (event.type === 'create' && event.data) {
-        const notification = event.data;
-        console.log('📩 Notification object:', notification);
-        console.log('🔍 notification.recipient_id:', notification.recipient_id);
-        console.log('🔍 currentUser.id:', currentUser.id);
-        console.log('🔍 Match check (recipient):', notification.recipient_id === currentUser.id);
-        console.log('🔍 notification.read:', notification.read);
-        console.log('🔍 Match check (not read):', !notification.read);
-        console.log('🔍 notification.type:', notification.type);
-        if (notification.recipient_id === currentUser.id && !notification.read) {
-          console.log('✅ All checks passed! Type:', notification.type);
-          if (notification.type === 'sos') {
-            console.log('🚨🚨🚨 SETTING SOS BANNER 🚨🚨🚨');
-            setSosBanner(notification);
-            playWarningSound();
-          } else if (notification.type === 'checkin') {
-            console.log('✅ Setting checkin banner');
-            setCheckinBanner(notification);
-            playHappySound();
-          }
-        } else {
-          console.log('❌ Condition failed - recipient match:', notification.recipient_id === currentUser.id, 'read check:', !notification.read);
-        }
-      } else {
-        console.log('❌ Event type or data check failed');
-      }
-    });
-
-    return () => {
-      console.log('👋 Unsubscribing from notifications');
-      unsubscribe();
-    };
-  }, [role, currentUser?.id]);
-
-  // Subscribe to notifications for young adults (location check alerts)
-  useEffect(() => {
-    if (role !== 'young_adult' || !currentUser?.id) return;
-
-    const unsubscribe = base44.entities.Notification.subscribe((event) => {
-      console.log('🔔 YA Notification event:', event);
-      if (event.type === 'create' && event.data) {
-        const notification = event.data;
-        console.log('📩 YA Checking notification:', notification);
-        if (
-          notification.type === 'location_checked' &&
-          notification.recipient_id === currentUser.id &&
-          !notification.read
-        ) {
-          console.log('📍 Showing location check banner');
-          setLocationCheckBanner(notification);
-          playUnhappySound();
-        }
-      }
-    });
-
-    return () => unsubscribe();
-  }, [role, currentUser?.id]);
 
   const handleDismissCheckin = async () => {
     if (!checkinBanner) return;
@@ -241,11 +101,7 @@ function AppShell({ currentUser }) {
 
   if (!family) return <Onboarding currentUser={currentUser} />;
 
-  if (!role) return (
-    <div className="fixed inset-0 flex items-center justify-center bg-background">
-      <div className="w-8 h-8 border-4 border-border border-t-primary rounded-full animate-spin" />
-    </div>
-  );
+  if (!role) return null;
 
   // Determine header props based on current route
   const isRootRoute = role === 'parent' 
@@ -262,19 +118,28 @@ function AppShell({ currentUser }) {
 
   return (
     <div className="relative">
+      {/* Notification subscriptions - only renders after loading completes */}
+      <NotificationManager
+        currentUser={currentUser}
+        role={role}
+        onSosBanner={setSosBanner}
+        onCheckinBanner={setCheckinBanner}
+        onLocationCheckBanner={setLocationCheckBanner}
+      />
+
       <MobileHeader 
         title={headerTitle}
         showBack={isSubPage}
       />
       
       <AnimatePresence>
-        {sosBanner && role === 'parent' && (
+        {sosBanner && (
           <SosBanner key="sos-banner" notification={sosBanner} onDismiss={handleDismissSos} />
         )}
-        {checkinBanner && role === 'parent' && (
+        {checkinBanner && (
           <CheckinBanner key="checkin-banner" notification={checkinBanner} onDismiss={handleDismissCheckin} />
         )}
-        {locationCheckBanner && role === 'young_adult' && (
+        {locationCheckBanner && (
           <LocationCheckBanner key="location-banner" notification={locationCheckBanner} onDismiss={handleDismissLocationCheck} />
         )}
       </AnimatePresence>
