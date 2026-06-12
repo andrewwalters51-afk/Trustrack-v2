@@ -86,19 +86,38 @@ export default function YoungAdultStatus({ currentUser }) {
     }
     const parentIds = Array.from(allParentIds);
     console.log('📩 Creating SOS notifications for parents:', parentIds);
+    console.log('📝 Family data:', { 
+      members: family.members, 
+      parent_id: family.parent_id,
+      young_adult_id: family.young_adult_id
+    });
     if (parentIds.length > 0) {
-      await base44.entities.Notification.bulkCreate(
-        parentIds.map(parentId => ({
-          family_id: family.id,
-          recipient_id: parentId,
-          type: 'sos',
-          title: 'SOS Alert',
-          message: `${currentUser.full_name || currentUser.email} needs help`,
-          related_id: currentUser.id,
-          sender_name: currentUser.full_name || currentUser.email
-        }))
+      const notifications = parentIds.map(parentId => ({
+        family_id: family.id,
+        recipient_id: parentId,
+        type: 'sos',
+        title: 'SOS Alert',
+        message: `${currentUser.full_name || currentUser.email} needs help`,
+        related_id: currentUser.id,
+        sender_name: currentUser.full_name || currentUser.email,
+        read: false // Explicitly set to false
+      }));
+      console.log('📝 Notifications to create:', notifications);
+      await base44.entities.Notification.bulkCreate(notifications);
+      console.log('✅ SOS notifications created successfully');
+      
+      // Verify creation
+      const createdNotifications = await base44.entities.Notification.filter(
+        { family_id: family.id, type: 'sos' },
+        '-created_date',
+        10
       );
-      console.log('✅ SOS notifications created');
+      console.log('📋 Recently created SOS notifications:', createdNotifications.map(n => ({
+        id: n.id,
+        recipient_id: n.recipient_id,
+        read: n.read,
+        created_date: n.created_date
+      })));
     }
     
     setRecentAction('sos');
@@ -130,21 +149,38 @@ export default function YoungAdultStatus({ currentUser }) {
     }
     const parentIds = Array.from(allParentIds);
     console.log('📩 Creating checkin notifications for parents:', parentIds);
+    console.log('📝 Family data:', { 
+      members: family.members, 
+      parent_id: family.parent_id,
+      young_adult_id: family.young_adult_id
+    });
     if (parentIds.length > 0) {
-      await Promise.all(
-        parentIds.map(parentId =>
-          base44.entities.Notification.create({
-            family_id: family.id,
-            recipient_id: parentId,
-            type: 'checkin',
-            title: 'Check-in received',
-            message: `${currentUser.full_name || currentUser.email} is safe`,
-            related_id: currentUser.id,
-            sender_name: currentUser.full_name || currentUser.email
-          })
-        )
+      const notifications = parentIds.map(parentId => ({
+        family_id: family.id,
+        recipient_id: parentId,
+        type: 'checkin',
+        title: 'Check-in received',
+        message: `${currentUser.full_name || currentUser.email} is safe`,
+        related_id: currentUser.id,
+        sender_name: currentUser.full_name || currentUser.email,
+        read: false // Explicitly set to false
+      }));
+      console.log('📝 Notifications to create:', notifications);
+      await base44.entities.Notification.bulkCreate(notifications);
+      console.log('✅ Checkin notifications created successfully');
+      
+      // Verify creation
+      const createdNotifications = await base44.entities.Notification.filter(
+        { family_id: family.id, type: 'checkin' },
+        '-created_date',
+        10
       );
-      console.log('✅ Checkin notifications created');
+      console.log('📋 Recently created checkin notifications:', createdNotifications.map(n => ({
+        id: n.id,
+        recipient_id: n.recipient_id,
+        read: n.read,
+        created_date: n.created_date
+      })));
     }
     setRecentAction('checkin');
     setTimeout(() => setRecentAction(null), 4000);

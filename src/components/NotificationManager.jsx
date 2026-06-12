@@ -1,11 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 
 export default function NotificationManager({ currentUser, role, onSosBanner, onCheckinBanner, onLocationCheckBanner }) {
   const audioContextRef = useRef(null);
+  const processedNotificationIds = useRef(new Set());
 
   // Play happy ascending chime (C-major arpeggio)
-  const playHappySound = () => {
+  const playHappySound = useCallback(() => {
     try {
       const ctx = audioContextRef.current || new (window.AudioContext || window.webkitAudioContext)();
       audioContextRef.current = ctx;
@@ -25,11 +26,13 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
         osc.start(noteStart);
         osc.stop(noteStart + 0.4);
       });
-    } catch (e) {}
-  };
+    } catch (e) {
+      console.error('❌ playHappySound error:', e);
+    }
+  }, []);
 
   // Play warning sound (low descending tones)
-  const playWarningSound = () => {
+  const playWarningSound = useCallback(() => {
     try {
       const ctx = audioContextRef.current || new (window.AudioContext || window.webkitAudioContext)();
       audioContextRef.current = ctx;
@@ -48,11 +51,13 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
         osc.start(noteStart);
         osc.stop(noteStart + 0.5);
       });
-    } catch (e) {}
-  };
+    } catch (e) {
+      console.error('❌ playWarningSound error:', e);
+    }
+  }, []);
 
   // Play unhappy sound (dissonant low tones)
-  const playUnhappySound = () => {
+  const playUnhappySound = useCallback(() => {
     try {
       const ctx = audioContextRef.current || new (window.AudioContext || window.webkitAudioContext)();
       audioContextRef.current = ctx;
@@ -71,74 +76,101 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
         osc.start(noteStart);
         osc.stop(noteStart + 0.6);
       });
-    } catch (e) {}
-  };
+    } catch (e) {
+      console.error('❌ playUnhappySound error:', e);
+    }
+  }, []);
+
+  // Handle notification event
+  const handleNotificationEvent = useCallback((event) => {
+    console.log('🔔 [NotificationManager] Event received:', JSON.stringify(event, null, 2));
+    
+    if (event.type !== 'create' || !event.data) {
+      console.log('⚠️ [NotificationManager] Skipping - not a create event or no data');
+      return;
+    }
+
+    const notification = event.data;
+    console.log('📩 [NotificationManager] Processing notification:', {
+      id: notification.id,
+      type: notification.type,
+      recipient_id: notification.recipient_id,
+      read: notification.read,
+      currentUser: currentUser?.id
+    });
+
+    // Skip if already processed (prevent duplicates)
+    if (processedNotificationIds.current.has(notification.id)) {
+      console.log('⚠️ [NotificationManager] Already processed:', notification.id);
+      return;
+    }
+
+    // Check if this notification is for the current user
+    if (notification.recipient_id !== currentUser?.id) {
+      console.log('⚠️ [NotificationManager] Not for this user. Expected:', currentUser?.id, 'Got:', notification.recipient_id);
+      return;
+    }
+
+    // Skip if already read
+    if (notification.read === true) {
+      console.log('⚠️ [NotificationManager] Already read, skipping');
+      return;
+    }
+
+    // Mark as processed
+    processedNotificationIds.current.add(notification.id);
+
+    // Handle based on notification type
+    if (notification.type === 'sos') {
+      console.log('🚨 [NotificationManager] SOS ALERT - Triggering banner and sound');
+      onSosBanner(notification);
+      playWarningSound();
+    } else if (notification.type === 'checkin') {
+      console.log('✅ [NotificationManager] CHECK-IN - Triggering banner and sound');
+      onCheckinBanner(notification);
+      playHappySound();
+    } else if (notification.type === 'location_checked') {
+      console.log('📍 [NotificationManager] LOCATION CHECKED - Triggering banner and sound');
+      onLocationCheckBanner(notification);
+      playUnhappySound();
+    } else {
+      console.log('⚠️ [NotificationManager] Unknown notification type:', notification.type);
+    }
+  }, [currentUser?.id, onSosBanner, onCheckinBanner, onLocationCheckBanner, playWarningSound, playHappySound, playUnhappySound]);
 
   // Subscribe to notifications for parents (SOS and check-in alerts)
   useEffect(() => {
     if (role !== 'parent' || !currentUser?.id) {
-      console.log('⚠️ NotificationManager: Not subscribing for parent - role=', role, 'currentUser=', currentUser?.id);
+      console.log('⚠️ [NotificationManager] Parent subscription skipped - role:', role, 'currentUser:', currentUser?.id);
       return;
     }
 
-    console.log('👂 NotificationManager: Parent subscribing to notifications for user:', currentUser.id);
-    const unsubscribe = base44.entities.Notification.subscribe((event) => {
-      console.log('🔔 Notification event received:', JSON.stringify(event, null, 2));
-      if (event.type === 'create' && event.data) {
-        const notification = event.data;
-        console.log('📩 Notification object:', notification);
-        console.log('🔍 recipient_id:', notification.recipient_id, 'vs currentUser.id:', currentUser.id);
-        console.log('🔍 Match:', notification.recipient_id === currentUser.id, 'Read:', notification.read);
-        if (notification.recipient_id === currentUser.id && !notification.read) {
-          console.log('✅ Match! Type:', notification.type);
-          if (notification.type === 'sos') {
-            console.log('🚨🚨🚨 SETTING SOS BANNER 🚨🚨🚨');
-            onSosBanner(notification);
-            playWarningSound();
-          } else if (notification.type === 'checkin') {
-            console.log('✅ Setting checkin banner');
-            onCheckinBanner(notification);
-            playHappySound();
-          }
-        }
-      }
-    });
+    console.log('👂 [NotificationManager] Parent subscribing to notifications for user:', currentUser.id);
+    
+    const unsubscribe = base44.entities.Notification.subscribe(handleNotificationEvent);
 
     return () => {
-      console.log('👋 NotificationManager: Unsubscribing from notifications');
+      console.log('👋 [NotificationManager] Parent unsubscribing from notifications');
       unsubscribe();
     };
-  }, [role, currentUser?.id, onSosBanner, onCheckinBanner]);
+  }, [role, currentUser?.id, handleNotificationEvent]);
 
   // Subscribe to notifications for young adults (location check alerts)
   useEffect(() => {
     if (role !== 'young_adult' || !currentUser?.id) {
-      console.log('⚠️ NotificationManager: Not subscribing for YA - role=', role);
+      console.log('⚠️ [NotificationManager] YA subscription skipped - role:', role);
       return;
     }
 
-    console.log('👂 NotificationManager: Young adult subscribing to notifications for user:', currentUser.id);
-    const unsubscribe = base44.entities.Notification.subscribe((event) => {
-      console.log('🔔 YA Notification event:', event);
-      if (event.type === 'create' && event.data) {
-        const notification = event.data;
-        if (
-          notification.type === 'location_checked' &&
-          notification.recipient_id === currentUser.id &&
-          !notification.read
-        ) {
-          console.log('📍 Showing location check banner');
-          onLocationCheckBanner(notification);
-          playUnhappySound();
-        }
-      }
-    });
+    console.log('👂 [NotificationManager] Young adult subscribing to notifications for user:', currentUser.id);
+    
+    const unsubscribe = base44.entities.Notification.subscribe(handleNotificationEvent);
 
     return () => {
-      console.log('👋 NotificationManager: Unsubscribing YA notifications');
+      console.log('👋 [NotificationManager] YA unsubscribing from notifications');
       unsubscribe();
     };
-  }, [role, currentUser?.id, onLocationCheckBanner]);
+  }, [role, currentUser?.id, handleNotificationEvent]);
 
   return null; // This component only manages subscriptions, renders nothing
 }
