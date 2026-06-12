@@ -49,8 +49,13 @@ export default function ParentActivity({ currentUser }) {
   };
 
   const acknowledge = async (eventId) => {
-    await base44.entities.SafetyEvent.update(eventId, { acknowledged: true });
-    setEvents(prev => prev.map(e => e.id === eventId ? { ...e, acknowledged: true } : e));
+    try {
+      await base44.entities.SafetyEvent.update(eventId, { acknowledged: true });
+      setEvents(prev => prev.map(e => e.id === eventId ? { ...e, acknowledged: true } : e));
+    } catch (error) {
+      console.error('Failed to acknowledge event:', error.message);
+      setEvents(prev => prev.filter(e => e.id !== eventId));
+    }
   };
 
   if (loading) return (
