@@ -88,7 +88,7 @@ export default function TestChildView() {
       const { latitude, longitude, accuracy } = pos.coords;
       const update = await base44.entities.LocationUpdate.create({
         family_id: selectedFamily.id,
-        user_id: selectedFamily.young_adult_id || mockUser.id,
+        user_id: currentUser?.id || selectedFamily.young_adult_id || mockUser.id,
         latitude,
         longitude,
         accuracy
@@ -121,10 +121,11 @@ export default function TestChildView() {
     setSosLoading(true);
     let lat, lng;
     try {const pos = await getLocation();lat = pos.coords.latitude;lng = pos.coords.longitude;} catch (e) {}
-    const senderName = mockUser.full_name;
+    const senderId = currentUser?.id || selectedFamily.young_adult_id || mockUser.id;
+    const senderName = currentUser?.full_name || currentUser?.display_name || mockUser.full_name;
     await base44.entities.SafetyEvent.create({
       family_id: selectedFamily.id,
-      sender_id: selectedFamily.young_adult_id || mockUser.id,
+      sender_id: senderId,
       sender_name: senderName,
       type: 'sos',
       latitude: lat,
@@ -150,10 +151,11 @@ export default function TestChildView() {
     setCheckinLoading(true);
     let lat, lng;
     try {const pos = await getLocation();lat = pos.coords.latitude;lng = pos.coords.longitude;} catch (e) {}
-    const senderName = mockUser.full_name;
+    const senderId = currentUser?.id || selectedFamily.young_adult_id || mockUser.id;
+    const senderName = currentUser?.full_name || currentUser?.display_name || mockUser.full_name;
     await base44.entities.SafetyEvent.create({
       family_id: selectedFamily.id,
-      sender_id: selectedFamily.young_adult_id || mockUser.id,
+      sender_id: senderId,
       sender_name: senderName,
       type: 'checkin',
       latitude: lat,
