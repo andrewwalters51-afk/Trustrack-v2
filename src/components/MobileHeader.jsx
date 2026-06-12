@@ -9,8 +9,10 @@ export default function MobileHeader({ title, showBack, onBack }) {
   const handleBack = () => {
     if (onBack) {
       onBack();
-    } else {
+    } else if (window.history.length > 1) {
       navigate(-1);
+    } else {
+      navigate('/');
     }
   };
 
