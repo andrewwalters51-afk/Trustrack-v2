@@ -20,6 +20,7 @@ export default function Login() {
   // Register fields
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [regAge, setRegAge] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirm, setRegConfirm] = useState('');
@@ -50,6 +51,7 @@ export default function Login() {
     setRegError('');
     if (!firstName.trim()) { setRegError('First name is required.'); return; }
     if (!lastName.trim()) { setRegError('Last name is required.'); return; }
+    if (!regAge || isNaN(regAge) || Number(regAge) < 1 || Number(regAge) > 120) { setRegError('Please enter a valid age.'); return; }
     if (!/\S+@\S+\.\S+/.test(regEmail)) { setRegError('Please enter a valid email.'); return; }
     if (regPassword.length < 6) { setRegError('Password must be at least 6 characters.'); return; }
     if (regPassword !== regConfirm) { setRegError('Passwords do not match.'); return; }
@@ -226,6 +228,16 @@ export default function Login() {
                   className={inputClass}
                 />
               </div>
+              <input
+                type="number"
+                placeholder="Age"
+                value={regAge}
+                onChange={e => setRegAge(e.target.value)}
+                required
+                min={1}
+                max={120}
+                className={inputClass}
+              />
               <input
                 type="email"
                 placeholder="Email"
