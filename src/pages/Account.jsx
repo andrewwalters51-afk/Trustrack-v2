@@ -22,7 +22,7 @@ export default function Account({ currentUser: initialUser }) {
     if (currentUser) {
       const fullName = currentUser.full_name || '';
       const nameIsEmail = fullName.includes('@') || fullName === currentUser.email?.split('@')[0];
-      setDisplayName(currentUser.display_name || (nameIsEmail ? '' : fullName));
+      setDisplayName(currentUser.display_name || (nameIsEmail ? '' : fullName) || '');
     }
   }, [currentUser?.id]);
   const [familyName, setFamilyName] = useState('');
@@ -143,24 +143,16 @@ export default function Account({ currentUser: initialUser }) {
         </div>
       </div>
 
-      {/* Full name — read only, only show if it's not an email */}
-      {currentUser?.full_name && !currentUser.full_name.includes('@') && (
-        <div className="bg-card border border-border rounded-2xl p-4 mb-4">
-          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Full Name</p>
-          <p className="px-3 py-2.5 text-sm text-foreground bg-input border border-border rounded-xl">{currentUser.full_name}</p>
-        </div>
-      )}
-
-      {/* Display name — all users */}
+      {/* Name — editable first + last name */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-4">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Display Name</p>
+        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Name</p>
         <div className="flex gap-2">
           <input
             value={displayName}
             onChange={e => setDisplayName(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && saveDisplayName()}
             className="flex-1 bg-input border border-border rounded-xl px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-            placeholder="Your name"
+            placeholder="First and last name"
           />
           <button
             onClick={saveDisplayName}
