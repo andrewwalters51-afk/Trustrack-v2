@@ -65,8 +65,11 @@ export default function ParentMap({ currentUser }) {
     setChecking(true);
 
     console.log('📍 [ParentMap CheckNow] Starting location check');
-    console.log('👤 [ParentMap CheckNow] Selected member:', selectedMember);
-    console.log('👨‍👩‍👧‍👦 [ParentMap CheckNow] Family:', family);
+    console.log('👤 [ParentMap CheckNow] Parent User ID:', currentUser.id);
+    console.log('👤 [ParentMap CheckNow] Parent Name:', currentUser.full_name || currentUser.email);
+    console.log('👤 [ParentMap CheckNow] Selected young adult ID:', selectedMember.id);
+    console.log('👤 [ParentMap CheckNow] Selected young adult name:', selectedMember.name);
+    console.log('👨‍👩‍👧‍👦 [ParentMap CheckNow] Family:', { id: family.id, name: family.name, young_adult_id: family.young_adult_id });
 
     const updates = await base44.entities.LocationUpdate.filter(
       { family_id: family.id },
@@ -87,28 +90,41 @@ export default function ParentMap({ currentUser }) {
     });
     console.log('✅ [ParentMap CheckNow] LocationCheck created');
     
-    // Create notification for the young adult whose location was checked (also check young_adult_id as fallback)
-    const youngAdultIds = new Set([selectedMember.id]);
-    if (family.young_adult_id && family.young_adult_id !== selectedMember.id) {
-      youngAdultIds.add(family.young_adult_id);
-    }
-    console.log('📩 [ParentMap CheckNow] Notifying young adults:', Array.from(youngAdultIds));
+    // Create notification ONLY for the selected young adult
+    // Do NOT use family.young_adult_id as it may be corrupted/incorrect
+    const youngAdultIds = [selectedMember.id];
+    console.log('📩 [ParentMap CheckNow] Notifying young adult:', {
+      youngAdultId: selectedMember.id,
+      youngAdultName: selectedMember.name,
+      parentUserId: currentUser.id,
+      parentUserName: currentUser.full_name || currentUser.email
+    });
     
-    await Promise.all(
-      Array.from(youngAdultIds).map(async (yaId) => {
-        const notification = await base44.entities.Notification.create({
-          family_id: family.id,
-          recipient_id: yaId,
-          type: 'location_checked',
-          title: 'Location checked',
-          message: `${currentUser.full_name || currentUser.email} checked your location`,
-          related_id: currentUser.id,
-          sender_name: currentUser.full_name || currentUser.email,
-          read: false
-        });
-        console.log('✅ [ParentMap CheckNow] Notification created:', notification);
-      })
-    );
+    const notificationPromises = youngAdultIds.map(async (yaId) => {
+      const notificationPayload = {
+        family_id: family.id,
+        recipient_id: yaId,
+        sender_id: currentUser.id,
+        type: 'location_checked',
+        title: 'Location checked',
+        message: `${currentUser.full_name || currentUser.email} checked your location`,
+        related_id: currentUser.id,
+        sender_name: currentUser.full_name || currentUser.email,
+        read: false
+      };
+      console.log('📝 [ParentMap CheckNow] Creating notification with payload:', JSON.stringify(notificationPayload, null, 2));
+      const notification = await base44.entities.Notification.create(notificationPayload);
+      console.log('✅ [ParentMap CheckNow] Notification created:', {
+        id: notification.id,
+        recipient_id: notification.recipient_id,
+        sender_id: notification.sender_id,
+        type: notification.type,
+        read: notification.read
+      });
+      return notification;
+    });
+    
+    await Promise.all(notificationPromises);
 
     setShowMap(true);
     setChecking(false);

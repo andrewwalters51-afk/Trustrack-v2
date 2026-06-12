@@ -100,7 +100,11 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
 
   // Handle notification event (Issue 4 fix - handle array events)
   const handleNotificationEvent = useCallback((event) => {
-    console.log('🔔 [NotificationManager] Event received:', JSON.stringify(event, null, 2));
+    console.log('🔔 [NotificationManager] Event received:', {
+      eventType: event.type,
+      hasData: !!event.data,
+      isArray: Array.isArray(event.data)
+    });
     
     if (event.type !== 'create' || !event.data) {
       console.log('⚠️ [NotificationManager] Skipping - not a create event or no data');
@@ -109,14 +113,21 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
 
     // Issue 4: Handle bulk events (array) by iterating
     const notifications = Array.isArray(event.data) ? event.data : [event.data];
+    console.log('📦 [NotificationManager] Processing %d notification(s)', notifications.length);
     
     for (const notification of notifications) {
       console.log('📩 [NotificationManager] Processing notification:', {
         id: notification.id,
         type: notification.type,
         recipient_id: notification.recipient_id,
+        sender_id: notification.sender_id,
+        sender_name: notification.sender_name,
         read: notification.read,
-        currentUser: currentUser?.id,
+        currentUser: {
+          id: currentUser?.id,
+          role: role,
+          full_name: currentUser?.full_name
+        },
         title: notification.title,
         message: notification.message
       });
@@ -128,8 +139,14 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
       }
 
       // Check if this notification is for the current user
-      console.log('🔍 [NotificationManager] Comparing recipient_id [%s] to currentUser.id [%s]', notification.recipient_id, currentUser?.id);
-      if (notification.recipient_id !== currentUser?.id) {
+      const isForCurrentUser = notification.recipient_id === currentUser?.id;
+      console.log('🔍 [NotificationManager] recipient_id check:', {
+        notification_recipient_id: notification.recipient_id,
+        currentUser_id: currentUser?.id,
+        isForCurrentUser
+      });
+      
+      if (!isForCurrentUser) {
         console.log('⚠️ [NotificationManager] Not for this user. Expected:', currentUser?.id, 'Got:', notification.recipient_id);
         continue;
       }
@@ -145,22 +162,28 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
 
       // Handle based on notification type
       if (notification.type === 'sos') {
-        console.log('🚨 [NotificationManager] SOS ALERT - Triggering banner and sound');
+        console.log('🚨 [NotificationManager] SOS ALERT - Triggering banner and sound for user:', currentUser?.id);
         callbackRefs.current.onSosBanner(notification);
         playWarningSound();
       } else if (notification.type === 'checkin') {
-        console.log('✅ [NotificationManager] CHECK-IN - Triggering banner and sound');
+        console.log('✅ [NotificationManager] CHECK-IN - Triggering banner and sound for user:', currentUser?.id);
         callbackRefs.current.onCheckinBanner(notification);
         playHappySound();
       } else if (notification.type === 'location_checked') {
-        console.log('📍 [NotificationManager] LOCATION CHECKED - Triggering banner and sound');
+        console.log('📍 [NotificationManager] LOCATION CHECKED - Triggering banner and sound for user:', currentUser?.id);
+        console.log('📍 [NotificationManager] Notification details:', {
+          recipient_id: notification.recipient_id,
+          sender_id: notification.sender_id,
+          sender_name: notification.sender_name,
+          message: notification.message
+        });
         callbackRefs.current.onLocationCheckBanner(notification);
         playUnhappySound();
       } else {
         console.log('⚠️ [NotificationManager] Unknown notification type:', notification.type);
       }
     }
-  }, [currentUser?.id]);
+  }, [currentUser?.id, role]);
 
   // Subscribe to notifications for parents (SOS and check-in alerts) - Issue 2 fix: stable subscription
   useEffect(() => {
