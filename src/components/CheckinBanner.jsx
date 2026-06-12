@@ -19,7 +19,7 @@ export default function CheckinBanner({ notification, onDismiss }) {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-foreground">
-              {notification?.sender_name || 'Your young adult'}
+              {notification?.sender_name || notification?.message?.split(' ')[0] || 'Your young adult'}
             </p>
             <p className="text-sm text-primary font-medium mt-0.5">
               I'm safe ✅

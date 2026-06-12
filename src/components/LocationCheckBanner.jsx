@@ -19,7 +19,7 @@ export default function LocationCheckBanner({ notification, onDismiss }) {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-foreground">
-              {notification?.sender_name || 'Your parent'}
+              {notification?.sender_name || notification?.message?.split(' ')[0] || 'Your parent'}
             </p>
             <p className="text-sm text-muted-foreground font-medium mt-0.5">
               checked your location

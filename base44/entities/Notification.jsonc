@@ -28,6 +28,9 @@
     },
     "related_id": {
       "type": "string"
+    },
+    "sender_name": {
+      "type": "string"
     }
   },
   "required": [
