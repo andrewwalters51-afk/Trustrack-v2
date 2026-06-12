@@ -85,26 +85,27 @@ export default function YoungAdultStatus({ currentUser }) {
       allParentIds.add(family.parent_id);
     }
     const parentIds = Array.from(allParentIds);
-    console.log('📩 Creating SOS notifications for parents:', parentIds);
-    console.log('📝 Family data:', { 
+    console.log('📩 [SOS] Creating SOS notifications for parents:', parentIds);
+    console.log('📝 [SOS] Family data:', { 
       members: family.members, 
       parent_id: family.parent_id,
       young_adult_id: family.young_adult_id
     });
     if (parentIds.length > 0) {
-      const notifications = parentIds.map(parentId => ({
-        family_id: family.id,
-        recipient_id: parentId,
-        type: 'sos',
-        title: 'SOS Alert',
-        message: `${currentUser.full_name || currentUser.email} needs help`,
-        related_id: currentUser.id,
-        sender_name: currentUser.full_name || currentUser.email,
-        read: false // Explicitly set to false
-      }));
-      console.log('📝 Notifications to create:', notifications);
-      await base44.entities.Notification.bulkCreate(notifications);
-      console.log('✅ SOS notifications created successfully');
+      for (const parentId of parentIds) {
+        const payload = {
+          family_id: family.id,
+          recipient_id: parentId,
+          type: 'sos',
+          title: 'SOS Alert',
+          message: `${currentUser.full_name || currentUser.email} needs help`,
+          related_id: currentUser.id,
+          sender_name: currentUser.full_name || currentUser.email,
+          read: false
+        };
+        const created = await base44.entities.Notification.create(payload);
+        console.log('✅ [SOS] Notification created:', { id: created.id, recipient_id: created.recipient_id, type: created.type, read: created.read });
+      }
       
       // Verify creation
       const createdNotifications = await base44.entities.Notification.filter(
@@ -112,7 +113,7 @@ export default function YoungAdultStatus({ currentUser }) {
         '-created_date',
         10
       );
-      console.log('📋 Recently created SOS notifications:', createdNotifications.map(n => ({
+      console.log('📋 [SOS] Recently created SOS notifications:', createdNotifications.map(n => ({
         id: n.id,
         recipient_id: n.recipient_id,
         read: n.read,
@@ -165,20 +166,20 @@ export default function YoungAdultStatus({ currentUser }) {
     console.log('📩 [CheckIn] Creating checkin notifications for parents:', parentIds);
     
     if (parentIds.length > 0) {
-      const notifications = parentIds.map(parentId => ({
-        family_id: family.id,
-        recipient_id: parentId,
-        type: 'checkin',
-        title: 'Check-in received',
-        message: `${currentUser.full_name || currentUser.email} is safe`,
-        related_id: currentUser.id,
-        sender_name: currentUser.full_name || currentUser.email,
-        read: false
-      }));
-      console.log('📝 [CheckIn] Notifications payload:', JSON.stringify(notifications, null, 2));
-      
-      const result = await base44.entities.Notification.bulkCreate(notifications);
-      console.log('✅ [CheckIn] bulkCreate result:', result);
+      for (const parentId of parentIds) {
+        const payload = {
+          family_id: family.id,
+          recipient_id: parentId,
+          type: 'checkin',
+          title: 'Check-in received',
+          message: `${currentUser.full_name || currentUser.email} is safe`,
+          related_id: currentUser.id,
+          sender_name: currentUser.full_name || currentUser.email,
+          read: false
+        };
+        const created = await base44.entities.Notification.create(payload);
+        console.log('✅ [CheckIn] Notification created:', { id: created.id, recipient_id: created.recipient_id, type: created.type, read: created.read });
+      }
       
       // Verify creation immediately
       const createdNotifications = await base44.entities.Notification.filter(
@@ -279,7 +280,7 @@ export default function YoungAdultStatus({ currentUser }) {
           <p className="text-xs text-muted-foreground mb-4">Tap if you need help immediately</p>
           <motion.button
             onClick={sendSOS}
-            disabled={sosLoading || !family?.parent_id}
+            disabled={sosLoading || (!family?.parent_id && !(family?.members?.some(m => m.role === 'parent')))}
             whileTap={{ scale: 0.95 }}
             className="w-36 h-36 rounded-full bg-destructive/15 border-2 border-destructive/60 flex flex-col items-center justify-center gap-2 hover:bg-destructive/25 transition-all coral-glow pulse-ring disabled:opacity-50"
           >
@@ -297,7 +298,7 @@ export default function YoungAdultStatus({ currentUser }) {
           <p className="text-xs text-muted-foreground mb-4">Tap to let your parent know you're safe</p>
           <motion.button
             onClick={sendCheckIn}
-            disabled={checkinLoading || !family?.parent_id}
+            disabled={checkinLoading || (!family?.parent_id && !(family?.members?.some(m => m.role === 'parent')))}
             whileTap={{ scale: 0.95 }}
             className="w-full max-w-xs py-4 rounded-2xl bg-primary/10 border border-primary/40 flex items-center justify-center gap-3 hover:bg-primary/20 transition-all teal-glow disabled:opacity-50"
           >

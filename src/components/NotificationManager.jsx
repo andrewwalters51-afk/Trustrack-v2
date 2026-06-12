@@ -4,6 +4,23 @@ import { base44 } from '@/api/base44Client';
 export default function NotificationManager({ currentUser, role, onSosBanner, onCheckinBanner, onLocationCheckBanner }) {
   const audioContextRef = useRef(null);
   const processedNotificationIds = useRef(new Set());
+  
+  // Store callbacks in refs for stable subscription (Issue 2 fix)
+  const callbackRefs = useRef({
+    onSosBanner,
+    onCheckinBanner,
+    onLocationCheckBanner,
+    playWarningSound: null,
+    playHappySound: null,
+    playUnhappySound: null
+  });
+  
+  // Update refs when callbacks change
+  useEffect(() => {
+    callbackRefs.current.onSosBanner = onSosBanner;
+    callbackRefs.current.onCheckinBanner = onCheckinBanner;
+    callbackRefs.current.onLocationCheckBanner = onLocationCheckBanner;
+  }, [onSosBanner, onCheckinBanner, onLocationCheckBanner]);
 
   // Play happy ascending chime (C-major arpeggio)
   const playHappySound = useCallback(() => {
@@ -30,6 +47,13 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
       console.error('❌ playHappySound error:', e);
     }
   }, []);
+  
+  // Store sound functions in refs
+  useEffect(() => {
+    callbackRefs.current.playHappySound = playHappySound;
+    callbackRefs.current.playWarningSound = playWarningSound;
+    callbackRefs.current.playUnhappySound = playUnhappySound;
+  }, [playHappySound, playWarningSound, playUnhappySound]);
 
   // Play warning sound (low descending tones)
   const playWarningSound = useCallback(() => {
@@ -81,7 +105,7 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
     }
   }, []);
 
-  // Handle notification event
+  // Handle notification event (Issue 4 fix - handle array events)
   const handleNotificationEvent = useCallback((event) => {
     console.log('🔔 [NotificationManager] Event received:', JSON.stringify(event, null, 2));
     
@@ -90,64 +114,70 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
       return;
     }
 
-    const notification = event.data;
-    console.log('📩 [NotificationManager] Processing notification:', {
-      id: notification.id,
-      type: notification.type,
-      recipient_id: notification.recipient_id,
-      read: notification.read,
-      currentUser: currentUser?.id,
-      title: notification.title,
-      message: notification.message
-    });
+    // Issue 4: Handle bulk events (array) by iterating
+    const notifications = Array.isArray(event.data) ? event.data : [event.data];
+    
+    for (const notification of notifications) {
+      console.log('📩 [NotificationManager] Processing notification:', {
+        id: notification.id,
+        type: notification.type,
+        recipient_id: notification.recipient_id,
+        read: notification.read,
+        currentUser: currentUser?.id,
+        title: notification.title,
+        message: notification.message
+      });
 
-    // Skip if already processed (prevent duplicates)
-    if (processedNotificationIds.current.has(notification.id)) {
-      console.log('⚠️ [NotificationManager] Already processed:', notification.id);
-      return;
+      // Skip if already processed (prevent duplicates)
+      if (processedNotificationIds.current.has(notification.id)) {
+        console.log('⚠️ [NotificationManager] Already processed:', notification.id);
+        continue;
+      }
+
+      // Check if this notification is for the current user
+      console.log('🔍 [NotificationManager] Comparing recipient_id [%s] to currentUser.id [%s]', notification.recipient_id, currentUser?.id);
+      if (notification.recipient_id !== currentUser?.id) {
+        console.log('⚠️ [NotificationManager] Not for this user. Expected:', currentUser?.id, 'Got:', notification.recipient_id);
+        continue;
+      }
+
+      // Skip if already read
+      if (notification.read === true) {
+        console.log('⚠️ [NotificationManager] Already read, skipping');
+        continue;
+      }
+
+      // Mark as processed
+      processedNotificationIds.current.add(notification.id);
+
+      // Handle based on notification type (read from refs for stability)
+      if (notification.type === 'sos') {
+        console.log('🚨 [NotificationManager] SOS ALERT - Triggering banner and sound');
+        callbackRefs.current.onSosBanner(notification);
+        callbackRefs.current.playWarningSound();
+      } else if (notification.type === 'checkin') {
+        console.log('✅ [NotificationManager] CHECK-IN - Triggering banner and sound');
+        callbackRefs.current.onCheckinBanner(notification);
+        callbackRefs.current.playHappySound();
+      } else if (notification.type === 'location_checked') {
+        console.log('📍 [NotificationManager] LOCATION CHECKED - Triggering banner and sound');
+        callbackRefs.current.onLocationCheckBanner(notification);
+        callbackRefs.current.playUnhappySound();
+      } else {
+        console.log('⚠️ [NotificationManager] Unknown notification type:', notification.type);
+      }
     }
+  }, [currentUser?.id]);
 
-    // Check if this notification is for the current user
-    if (notification.recipient_id !== currentUser?.id) {
-      console.log('⚠️ [NotificationManager] Not for this user. Expected:', currentUser?.id, 'Got:', notification.recipient_id);
-      return;
-    }
-
-    // Skip if already read
-    if (notification.read === true) {
-      console.log('⚠️ [NotificationManager] Already read, skipping');
-      return;
-    }
-
-    // Mark as processed
-    processedNotificationIds.current.add(notification.id);
-
-    // Handle based on notification type
-    if (notification.type === 'sos') {
-      console.log('🚨 [NotificationManager] SOS ALERT - Triggering banner and sound');
-      onSosBanner(notification);
-      playWarningSound();
-    } else if (notification.type === 'checkin') {
-      console.log('✅ [NotificationManager] CHECK-IN - Triggering banner and sound');
-      onCheckinBanner(notification);
-      playHappySound();
-    } else if (notification.type === 'location_checked') {
-      console.log('📍 [NotificationManager] LOCATION CHECKED - Triggering banner and sound');
-      onLocationCheckBanner(notification);
-      playUnhappySound();
-    } else {
-      console.log('⚠️ [NotificationManager] Unknown notification type:', notification.type);
-    }
-  }, [currentUser?.id, onSosBanner, onCheckinBanner, onLocationCheckBanner, playWarningSound, playHappySound, playUnhappySound]);
-
-  // Subscribe to notifications for parents (SOS and check-in alerts)
+  // Subscribe to notifications for parents (SOS and check-in alerts) - Issue 2 fix: stable subscription
   useEffect(() => {
     if (role !== 'parent' || !currentUser?.id) {
       console.log('⚠️ [NotificationManager] Parent subscription skipped - role:', role, 'currentUser:', currentUser?.id);
       return;
     }
 
-    console.log('👂 [NotificationManager] Parent subscribing to notifications for user:', currentUser.id);
+    console.log('🔒 [NotificationManager] Parent subscription established — stable, will not re-subscribe until role/user changes');
+    console.log('👂 [NotificationManager] Subscribing for user:', currentUser.id);
     
     const unsubscribe = base44.entities.Notification.subscribe(handleNotificationEvent);
 
@@ -155,16 +185,17 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
       console.log('👋 [NotificationManager] Parent unsubscribing from notifications');
       unsubscribe();
     };
-  }, [role, currentUser?.id, handleNotificationEvent]);
+  }, [role, currentUser?.id]);
 
-  // Subscribe to notifications for young adults (location check alerts)
+  // Subscribe to notifications for young adults (location check alerts) - Issue 2 fix: stable subscription
   useEffect(() => {
     if (role !== 'young_adult' || !currentUser?.id) {
       console.log('⚠️ [NotificationManager] YA subscription skipped - role:', role);
       return;
     }
 
-    console.log('👂 [NotificationManager] Young adult subscribing to notifications for user:', currentUser.id);
+    console.log('🔒 [NotificationManager] YA subscription established — stable, will not re-subscribe until role/user changes');
+    console.log('👂 [NotificationManager] Subscribing for user:', currentUser.id);
     
     const unsubscribe = base44.entities.Notification.subscribe(handleNotificationEvent);
 
@@ -172,7 +203,7 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
       console.log('👋 [NotificationManager] YA unsubscribing from notifications');
       unsubscribe();
     };
-  }, [role, currentUser?.id, handleNotificationEvent]);
+  }, [role, currentUser?.id]);
 
   return null; // This component only manages subscriptions, renders nothing
 }

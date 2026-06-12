@@ -120,19 +120,20 @@ export default function TestChildView() {
       young_adult_id: selectedFamily.young_adult_id
     });
     if (parentIds.length > 0) {
-      const notifications = parentIds.map(parentId => ({
-        family_id: selectedFamily.id,
-        recipient_id: parentId,
-        type: 'sos',
-        title: 'SOS Alert',
-        message: `${senderName} needs help`,
-        related_id: senderId,
-        sender_name: senderName,
-        read: false // Explicitly set to false
-      }));
-      console.log('📝 Notifications to create:', notifications);
-      await base44.entities.Notification.bulkCreate(notifications);
-      console.log('✅ SOS notifications created successfully');
+      for (const parentId of parentIds) {
+        const payload = {
+          family_id: selectedFamily.id,
+          recipient_id: parentId,
+          type: 'sos',
+          title: 'SOS Alert',
+          message: `${senderName} needs help`,
+          related_id: senderId,
+          sender_name: senderName,
+          read: false
+        };
+        const created = await base44.entities.Notification.create(payload);
+        console.log('✅ [SOS] Notification created:', { id: created.id, recipient_id: created.recipient_id, type: created.type, read: created.read });
+      }
       
       // Verify creation
       const createdNotifications = await base44.entities.Notification.filter(
@@ -140,14 +141,14 @@ export default function TestChildView() {
         '-created_date',
         10
       );
-      console.log('📋 Recently created SOS notifications:', createdNotifications.map(n => ({
+      console.log('📋 [SOS] Recently created SOS notifications:', createdNotifications.map(n => ({
         id: n.id,
         recipient_id: n.recipient_id,
         read: n.read,
         created_date: n.created_date
       })));
     } else {
-      console.log('⚠️ No parent members found in family');
+      console.log('⚠️ [SOS] No parent members found in family');
     }
     
     addLog('🚨 SOS sent to parent', 'sos');
@@ -193,20 +194,20 @@ export default function TestChildView() {
     console.log('📩 [CheckIn] Creating checkin notifications for parents:', parentIds);
     
     if (parentIds.length > 0) {
-      const notifications = parentIds.map(parentId => ({
-        family_id: selectedFamily.id,
-        recipient_id: parentId,
-        type: 'checkin',
-        title: 'Check-in received',
-        message: `${senderName} is safe`,
-        related_id: senderId,
-        sender_name: senderName,
-        read: false
-      }));
-      console.log('📝 [CheckIn] Notifications payload:', JSON.stringify(notifications, null, 2));
-      
-      const result = await base44.entities.Notification.bulkCreate(notifications);
-      console.log('✅ [CheckIn] bulkCreate result:', result);
+      for (const parentId of parentIds) {
+        const payload = {
+          family_id: selectedFamily.id,
+          recipient_id: parentId,
+          type: 'checkin',
+          title: 'Check-in received',
+          message: `${senderName} is safe`,
+          related_id: senderId,
+          sender_name: senderName,
+          read: false
+        };
+        const created = await base44.entities.Notification.create(payload);
+        console.log('✅ [CheckIn] Notification created:', { id: created.id, recipient_id: created.recipient_id, type: created.type, read: created.read });
+      }
       
       // Verify creation immediately
       const createdNotifications = await base44.entities.Notification.filter(
