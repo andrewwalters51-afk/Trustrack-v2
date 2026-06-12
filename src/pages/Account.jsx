@@ -10,7 +10,9 @@ export default function Account({ currentUser }) {
   const [isOwner, setIsOwner] = useState(false);
 
   // Editable fields
-  const [displayName, setDisplayName] = useState((currentUser?.full_name || '').split(' ')[0]);
+  const [displayName, setDisplayName] = useState(
+    currentUser?.display_name || (currentUser?.full_name || '').split(' ')[0]
+  );
   const [familyName, setFamilyName] = useState('');
   const [nameSaved, setNameSaved] = useState(false);
   const [familyNameSaved, setFamilyNameSaved] = useState(false);
@@ -38,7 +40,7 @@ export default function Account({ currentUser }) {
 
   const saveDisplayName = async () => {
     if (!displayName.trim()) return;
-    await base44.auth.updateMe({ full_name: displayName.trim() });
+    await base44.auth.updateMe({ display_name: displayName.trim() });
     // Also update name in family members array
     if (family) {
       const updatedMembers = (family.members || []).map(m =>
