@@ -47,13 +47,6 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
       console.error('❌ playHappySound error:', e);
     }
   }, []);
-  
-  // Store sound functions in refs
-  useEffect(() => {
-    callbackRefs.current.playHappySound = playHappySound;
-    callbackRefs.current.playWarningSound = playWarningSound;
-    callbackRefs.current.playUnhappySound = playUnhappySound;
-  }, [playHappySound, playWarningSound, playUnhappySound]);
 
   // Play warning sound (low descending tones)
   const playWarningSound = useCallback(() => {
@@ -150,19 +143,19 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
       // Mark as processed
       processedNotificationIds.current.add(notification.id);
 
-      // Handle based on notification type (read from refs for stability)
+      // Handle based on notification type
       if (notification.type === 'sos') {
         console.log('🚨 [NotificationManager] SOS ALERT - Triggering banner and sound');
         callbackRefs.current.onSosBanner(notification);
-        callbackRefs.current.playWarningSound();
+        playWarningSound();
       } else if (notification.type === 'checkin') {
         console.log('✅ [NotificationManager] CHECK-IN - Triggering banner and sound');
         callbackRefs.current.onCheckinBanner(notification);
-        callbackRefs.current.playHappySound();
+        playHappySound();
       } else if (notification.type === 'location_checked') {
         console.log('📍 [NotificationManager] LOCATION CHECKED - Triggering banner and sound');
         callbackRefs.current.onLocationCheckBanner(notification);
-        callbackRefs.current.playUnhappySound();
+        playUnhappySound();
       } else {
         console.log('⚠️ [NotificationManager] Unknown notification type:', notification.type);
       }
