@@ -104,7 +104,7 @@ export default function Onboarding({ currentUser }) {
         className="w-full max-w-sm"
       >
         <div className="text-center mb-10">
-          <h1 className="text-4xl font-bold font-heading text-primary tracking-tight mb-2">TrusTrack</h1>
+          <h1 className="text-4xl font-bold font-heading text-primary tracking-tight mb-2">Trustrack</h1>
           <p className="text-muted-foreground mt-2 text-sm">Connected. Transparent. Safe.</p>
         </div>
 
@@ -208,7 +208,7 @@ export default function Onboarding({ currentUser }) {
                 {copied ? 'Copied!' : 'Copy code'}
               </button>
             </div>
-            <p className="text-xs text-muted-foreground">Once they join, you'll both be connected and can start using TrusTrack.</p>
+            <p className="text-xs text-muted-foreground">Once they join, you'll both be connected and can start using Trustrack.</p>
             <button
               onClick={reload}
               className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all"

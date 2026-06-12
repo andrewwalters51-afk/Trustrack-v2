@@ -170,11 +170,11 @@ function AppShell({ currentUser }) {
   const isSubPage = ['/settings', '/account'].includes(location.pathname);
   
   const headerTitle = isRootRoute 
-    ? 'TrusTrack'
+    ? 'Trustrack'
     : location.pathname === '/settings' ? 'Settings'
     : location.pathname === '/activity' ? 'Activity'
     : location.pathname === '/account' ? 'Account'
-    : 'TrusTrack';
+    : 'Trustrack';
 
   return (
     <div className="relative">
