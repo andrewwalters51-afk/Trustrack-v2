@@ -29,7 +29,10 @@ const AuthenticatedApp = () => {
     if (authError.type === 'user_not_registered') {
       return <UserNotRegisteredError />;
     } else if (authError.type === 'auth_required') {
-      navigateToLogin();
+      const isAlreadyOnAuth = ['/login', '/register', '/forgot-password', '/reset-password'].some(p => window.location.pathname.startsWith(p));
+      if (!isAlreadyOnAuth) {
+        navigateToLogin();
+      }
       return null;
     }
   }

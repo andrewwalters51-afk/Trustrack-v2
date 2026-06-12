@@ -128,8 +128,8 @@ export const AuthProvider = ({ children }) => {
   };
 
   const navigateToLogin = () => {
-    // Use the SDK's redirectToLogin method
-    base44.auth.redirectToLogin(window.location.href);
+    const isAuthPage = ['/login', '/register', '/forgot-password', '/reset-password'].some(p => window.location.pathname.startsWith(p));
+    base44.auth.redirectToLogin(isAuthPage ? '/' : window.location.href);
   };
 
   return (
