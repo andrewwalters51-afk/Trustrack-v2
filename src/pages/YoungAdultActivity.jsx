@@ -128,7 +128,7 @@ export default function YoungAdultActivity() {
                   <p className="text-xs text-muted-foreground mt-0.5">{notif.message}</p>
                   <p className="text-xs text-muted-foreground/50 mt-1.5 flex items-center gap-1">
                     <Clock size={10} />
-                    <Timestamp utcTimestamp={notif.created_date} />
+                    <Timestamp utcTimestamp={notif.created_date} label={`Notification ${notif.id}`} />
                   </p>
                 </div>
               </div>

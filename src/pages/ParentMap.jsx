@@ -286,7 +286,7 @@ export default function ParentMap({ currentUser }) {
                 </div>
                 <div className="flex items-center gap-1 text-[10px] text-muted-foreground flex-shrink-0">
                   <Clock size={9} />
-                  <Timestamp utcTimestamp={c.created_date} />
+                  <Timestamp utcTimestamp={c.created_date} label={`LocationCheck ${c.id}`} />
                 </div>
               </motion.div>
             ))}

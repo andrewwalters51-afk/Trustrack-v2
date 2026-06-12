@@ -13,6 +13,7 @@ import ChildJoin from './pages/ChildJoin';
 import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import TimestampDebug from './pages/TimestampDebug';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -50,6 +51,7 @@ const AuthenticatedApp = () => {
         <Route path="/child-activity" element={<YoungAdultActivity />} />
         <Route path="/join" element={<ChildJoin />} />
         <Route path="/home/*" element={<Home />} />
+        <Route path="/timestamp-debug" element={<TimestampDebug />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>

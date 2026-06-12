@@ -143,7 +143,7 @@ export default function ParentActivity({ currentUser }) {
                     </div>
                   )}
                   <p className="text-xs text-muted-foreground/50 mt-1.5">
-                    <Timestamp utcTimestamp={event.created_date} />
+                    <Timestamp utcTimestamp={event.created_date} label={`SafetyEvent ${event.id}`} />
                   </p>
                 </div>
               </div>
