@@ -32,8 +32,8 @@ const AuthenticatedApp = () => {
       const isAlreadyOnAuth = ['/login', '/register', '/forgot-password', '/reset-password'].some(p => window.location.pathname.startsWith(p));
       if (!isAlreadyOnAuth) {
         navigateToLogin();
+        return null;
       }
-      return null;
     }
   }
 
