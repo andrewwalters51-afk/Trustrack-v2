@@ -137,7 +137,19 @@ export default function ParentActivity({ currentUser }) {
                     </div>
                   )}
                   <p className="text-xs text-muted-foreground/50 mt-1.5">
-                    {event.created_date ? formatDistanceToNow(new Date(event.created_date), { addSuffix: true }) : ''}
+                    {event.created_date ? (() => {
+                      const date = new Date(event.created_date);
+                      const now = new Date();
+                      const diffMs = now - date;
+                      const diffMins = Math.floor(diffMs / 60000);
+                      const diffHours = Math.floor(diffMins / 60);
+                      const diffDays = Math.floor(diffHours / 24);
+                      
+                      if (diffMins < 1) return 'just now';
+                      if (diffMins < 60) return `${diffMins}m ago`;
+                      if (diffHours < 24) return `${diffHours}h ago`;
+                      return `${diffDays}d ago`;
+                    })() : ''}
                   </p>
                 </div>
               </div>

@@ -3,6 +3,23 @@ import { base44 } from '@/api/base44Client';
 import { Eye, Clock, Bell, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { formatDistanceToNow, format } from 'date-fns';
+
+// Helper to format time ago correctly
+const timeAgo = (dateString) => {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now - date;
+  const diffSeconds = Math.floor(diffMs / 1000);
+  const diffMinutes = Math.floor(diffSeconds / 60);
+  const diffHours = Math.floor(diffMinutes / 60);
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffSeconds < 60) return 'just now';
+  if (diffMinutes < 60) return `${diffMinutes}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  return `${diffDays}d ago`;
+};
 import BottomNav from '@/components/BottomNav';
 
 export default function YoungAdultActivity() {
@@ -127,7 +144,7 @@ export default function YoungAdultActivity() {
                   <p className="text-xs text-muted-foreground mt-0.5">{notif.message}</p>
                   <p className="text-xs text-muted-foreground/50 mt-1.5 flex items-center gap-1">
                     <Clock size={10} />
-                    {notif.created_date ? formatDistanceToNow(new Date(notif.created_date), { addSuffix: true }) : ''}
+                    {timeAgo(notif.created_date)}
                   </p>
                 </div>
               </div>
