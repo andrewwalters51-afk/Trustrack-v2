@@ -98,6 +98,22 @@ export default function YoungAdultStatus({ currentUser }) {
       longitude: lng,
       message: "I'm safe",
     });
+    // Create notifications for all parents
+    const parentMembers = family.members?.filter(m => m.role === 'parent') || [];
+    if (parentMembers.length > 0) {
+      await Promise.all(
+        parentMembers.map(parent =>
+          base44.entities.Notification.create({
+            family_id: family.id,
+            recipient_id: parent.id,
+            type: 'checkin',
+            title: 'Check-in received',
+            message: `${currentUser.full_name || currentUser.email} is safe`,
+            related_id: currentUser.id
+          })
+        )
+      );
+    }
     setRecentAction('checkin');
     setTimeout(() => setRecentAction(null), 4000);
     setCheckinLoading(false);

@@ -127,6 +127,22 @@ export default function TestChildView() {
       longitude: lng,
       message: "I'm safe"
     });
+    // Create notifications for all parents
+    const parentMembers = selectedFamily.members?.filter(m => m.role === 'parent') || [];
+    if (parentMembers.length > 0) {
+      await Promise.all(
+        parentMembers.map(parent =>
+          base44.entities.Notification.create({
+            family_id: selectedFamily.id,
+            recipient_id: parent.id,
+            type: 'checkin',
+            title: 'Check-in received',
+            message: `${senderName} is safe`,
+            related_id: senderId
+          })
+        )
+      );
+    }
     addLog("✅ Check-in sent to parent", 'success');
     setRecentAction('checkin');
     setTimeout(() => setRecentAction(null), 4000);

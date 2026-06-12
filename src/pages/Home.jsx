@@ -8,6 +8,7 @@ import YoungAdultStatus from './YoungAdultStatus';
 import YoungAdultActivity from './YoungAdultActivity';
 import BottomNav from '@/components/BottomNav';
 import MobileHeader from '@/components/MobileHeader';
+import CheckinBanner from '@/components/CheckinBanner';
 
 import Settings from './Settings';
 import Account from './Account';
@@ -25,7 +26,9 @@ function AppShell({ currentUser }) {
   const { family, role, loading } = useFamily();
 
   const [scrollPositions, setScrollPositions] = useState({});
+  const [checkinBanner, setCheckinBanner] = useState(null);
   const location = useLocation();
+  const audioContextRef = useRef(null);
 
   // Save scroll position before navigation
   useEffect(() => {
@@ -46,6 +49,57 @@ function AppShell({ currentUser }) {
       window.scrollTo(0, savedPosition);
     }
   }, [location.pathname]);
+
+  // Play happy ascending chime (C-major arpeggio)
+  const playHappySound = () => {
+    try {
+      const ctx = audioContextRef.current || new (window.AudioContext || window.webkitAudioContext)();
+      audioContextRef.current = ctx;
+      
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+      const startTime = ctx.currentTime;
+      
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        
+        const noteStart = startTime + i * 0.1;
+        gain.gain.setValueAtTime(0, noteStart);
+        gain.gain.linearRampToValueAtTime(0.3, noteStart + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, noteStart + 0.4);
+        
+        osc.start(noteStart);
+        osc.stop(noteStart + 0.4);
+      });
+    } catch (e) {}
+  };
+
+  // Subscribe to notifications for parents
+  useEffect(() => {
+    if (role !== 'parent' || !currentUser?.id) return;
+
+    const unsubscribe = base44.entities.Notification.subscribe((event) => {
+      if (event.type === 'create' && event.data) {
+        const notification = event.data;
+        if (notification.type === 'checkin' && notification.recipient_id === currentUser.id && !notification.read) {
+          setCheckinBanner(notification);
+          playHappySound();
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, [role, currentUser?.id]);
+
+  const handleDismissBanner = async () => {
+    if (!checkinBanner) return;
+    await base44.entities.Notification.update(checkinBanner.id, { read: true });
+    setCheckinBanner(null);
+  };
 
 
 
@@ -86,6 +140,13 @@ function AppShell({ currentUser }) {
         title={headerTitle}
         showBack={isSubPage}
       />
+      
+      <AnimatePresence>
+        {checkinBanner && role === 'parent' && (
+          <CheckinBanner notification={checkinBanner} onDismiss={handleDismissBanner} />
+        )}
+      </AnimatePresence>
+      
       <motion.div
         initial="initial"
         animate="animate"
