@@ -131,13 +131,18 @@ function AppShell({ currentUser }) {
     if (role !== 'parent' || !currentUser?.id) return;
 
     const unsubscribe = base44.entities.Notification.subscribe((event) => {
+      console.log('🔔 Notification event:', event);
       if (event.type === 'create' && event.data) {
         const notification = event.data;
+        console.log('📩 Checking notification:', notification);
         if (notification.recipient_id === currentUser.id && !notification.read) {
+          console.log('✅ Match! Type:', notification.type);
           if (notification.type === 'sos') {
+            console.log('🚨 Showing SOS banner');
             setSosBanner(notification);
             playWarningSound();
           } else if (notification.type === 'checkin') {
+            console.log('✅ Showing checkin banner');
             setCheckinBanner(notification);
             playHappySound();
           }
@@ -153,13 +158,16 @@ function AppShell({ currentUser }) {
     if (role !== 'young_adult' || !currentUser?.id) return;
 
     const unsubscribe = base44.entities.Notification.subscribe((event) => {
+      console.log('🔔 YA Notification event:', event);
       if (event.type === 'create' && event.data) {
         const notification = event.data;
+        console.log('📩 YA Checking notification:', notification);
         if (
           notification.type === 'location_checked' &&
           notification.recipient_id === currentUser.id &&
           !notification.read
         ) {
+          console.log('📍 Showing location check banner');
           setLocationCheckBanner(notification);
           playUnhappySound();
         }

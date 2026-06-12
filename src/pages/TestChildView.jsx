@@ -108,6 +108,7 @@ export default function TestChildView() {
     
     // Create SOS notifications for all parents
     const parentMembers = selectedFamily.members?.filter(m => m.role === 'parent') || [];
+    console.log('📩 Creating SOS notifications for parents:', parentMembers);
     if (parentMembers.length > 0) {
       await base44.entities.Notification.bulkCreate(
         parentMembers.map(parent => ({
@@ -116,9 +117,13 @@ export default function TestChildView() {
           type: 'sos',
           title: 'SOS Alert',
           message: `${senderName} needs help`,
-          related_id: senderId
+          related_id: senderId,
+          sender_name: senderName
         }))
       );
+      console.log('✅ SOS notifications created');
+    } else {
+      console.log('⚠️ No parent members found in family');
     }
     
     addLog('🚨 SOS sent to parent', 'sos');
@@ -145,6 +150,7 @@ export default function TestChildView() {
     });
     // Create notifications for all parents
     const parentMembers = selectedFamily.members?.filter(m => m.role === 'parent') || [];
+    console.log('📩 Creating checkin notifications for parents:', parentMembers);
     if (parentMembers.length > 0) {
       await Promise.all(
         parentMembers.map(parent =>
@@ -154,10 +160,14 @@ export default function TestChildView() {
             type: 'checkin',
             title: 'Check-in received',
             message: `${senderName} is safe`,
-            related_id: senderId
+            related_id: senderId,
+            sender_name: senderName
           })
         )
       );
+      console.log('✅ Checkin notifications created');
+    } else {
+      console.log('⚠️ No parent members found in family');
     }
     addLog("✅ Check-in sent to parent", 'success');
     setRecentAction('checkin');

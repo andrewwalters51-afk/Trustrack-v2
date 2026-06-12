@@ -80,6 +80,7 @@ export default function YoungAdultStatus({ currentUser }) {
     
     // Create SOS notifications for all parents
     const parentMembers = family.members?.filter(m => m.role === 'parent') || [];
+    console.log('📩 Creating SOS notifications:', parentMembers);
     if (parentMembers.length > 0) {
       await base44.entities.Notification.bulkCreate(
         parentMembers.map(parent => ({
@@ -88,9 +89,11 @@ export default function YoungAdultStatus({ currentUser }) {
           type: 'sos',
           title: 'SOS Alert',
           message: `${currentUser.full_name || currentUser.email} needs help`,
-          related_id: currentUser.id
+          related_id: currentUser.id,
+          sender_name: currentUser.full_name || currentUser.email
         }))
       );
+      console.log('✅ SOS notifications created');
     }
     
     setRecentAction('sos');
@@ -116,6 +119,7 @@ export default function YoungAdultStatus({ currentUser }) {
     });
     // Create notifications for all parents
     const parentMembers = family.members?.filter(m => m.role === 'parent') || [];
+    console.log('📩 Creating checkin notifications:', parentMembers);
     if (parentMembers.length > 0) {
       await Promise.all(
         parentMembers.map(parent =>
@@ -125,10 +129,12 @@ export default function YoungAdultStatus({ currentUser }) {
             type: 'checkin',
             title: 'Check-in received',
             message: `${currentUser.full_name || currentUser.email} is safe`,
-            related_id: currentUser.id
+            related_id: currentUser.id,
+            sender_name: currentUser.full_name || currentUser.email
           })
         )
       );
+      console.log('✅ Checkin notifications created');
     }
     setRecentAction('checkin');
     setTimeout(() => setRecentAction(null), 4000);
