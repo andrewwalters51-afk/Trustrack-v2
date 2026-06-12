@@ -4,6 +4,7 @@ import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
+import ProtectedRoute from '@/components/ProtectedRoute';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import Home from './pages/Home';
 import TestChildView from './pages/TestChildView';
@@ -46,7 +47,9 @@ const AuthenticatedApp = () => {
       <Route path="/test-child" element={<TestChildView />} />
       <Route path="/child-activity" element={<YoungAdultActivity />} />
       <Route path="/join" element={<ChildJoin />} />
-      <Route path="/*" element={<Home />} />
+      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+        <Route path="/*" element={<Home />} />
+      </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
