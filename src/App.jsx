@@ -44,10 +44,10 @@ const AuthenticatedApp = () => {
       <Route path="/register" element={<Login />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/test-child" element={<TestChildView />} />
-      <Route path="/child-activity" element={<YoungAdultActivity />} />
-      <Route path="/join" element={<ChildJoin />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+        <Route path="/test-child" element={<TestChildView />} />
+        <Route path="/child-activity" element={<YoungAdultActivity />} />
+        <Route path="/join" element={<ChildJoin />} />
         <Route path="/*" element={<Home />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
