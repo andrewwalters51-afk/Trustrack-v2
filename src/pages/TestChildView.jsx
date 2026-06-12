@@ -10,6 +10,7 @@ import BottomNav from '@/components/BottomNav';
 export default function TestChildView() {
   const [families, setFamilies] = useState([]);
   const [selectedFamily, setSelectedFamily] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
   const [mockUser, setMockUser] = useState({ id: 'test-child-001', full_name: 'Test Child', email: 'child@test.com' });
   const [sharing, setSharing] = useState(false);
   const [lastUpdate, setLastUpdate] = useState(null);
@@ -42,6 +43,10 @@ export default function TestChildView() {
       osc.stop(ctx.currentTime + 0.5);
     } catch (e) {}
   };
+
+  useEffect(() => {
+    base44.auth.me().then(user => setCurrentUser(user)).catch(() => {});
+  }, []);
 
   useEffect(() => {
     base44.entities.Family.list().then((data) => {
@@ -275,7 +280,7 @@ export default function TestChildView() {
 
       {/* Mock child name */}
       <div className="mb-6 text-center">
-        <h2 className="text-3xl font-bold text-foreground">Hi {mockUser.full_name || 'User'}</h2>
+        <h2 className="text-3xl font-bold text-foreground">Hi {(currentUser?.display_name || currentUser?.full_name || mockUser.full_name || 'there').split(' ')[0]}</h2>
       </div>
 
       {/* Sharing status card */}
