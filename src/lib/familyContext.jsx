@@ -50,6 +50,17 @@ export function FamilyProvider({ children, currentUser }) {
 
   useEffect(() => { loadFamily(); }, [currentUser?.id]);
 
+  // Keep family data in sync when members are added/removed
+  useEffect(() => {
+    if (!family?.id) return;
+    const unsub = base44.entities.Family.subscribe((event) => {
+      if (event.data?.id === family.id && (event.type === 'update' || event.type === 'create')) {
+        setFamily(event.data);
+      }
+    });
+    return unsub;
+  }, [family?.id]);
+
   return (
     <FamilyContext.Provider value={{ family, role, loading, reload: loadFamily, setFamily, setRole }}>
       {children}
