@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
 import { AlertTriangle, CheckCircle, MapPin, Clock, RefreshCw, Trash2 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import Timestamp from '@/components/Timestamp';
 
 
 export default function ParentActivity({ currentUser }) {
@@ -142,19 +143,7 @@ export default function ParentActivity({ currentUser }) {
                     </div>
                   )}
                   <p className="text-xs text-muted-foreground/50 mt-1.5">
-                    {event.created_date ? (() => {
-                      const date = new Date(event.created_date);
-                      const now = new Date();
-                      const diffMs = now.getTime() - date.getTime();
-                      const diffMins = Math.floor(diffMs / 60000);
-                      const diffHours = Math.floor(diffMins / 60);
-                      const diffDays = Math.floor(diffHours / 24);
-                      
-                      if (diffMins < 1) return 'just now';
-                      if (diffMins < 60) return `${diffMins}m ago`;
-                      if (diffHours < 24) return `${diffHours}h ago`;
-                      return `${diffDays}d ago`;
-                    })() : ''}
+                    <Timestamp utcTimestamp={event.created_date} />
                   </p>
                 </div>
               </div>

@@ -4,6 +4,7 @@ import { useFamily } from '@/lib/familyContext';
 import MapView from '@/components/MapView';
 import { Eye, User, MapPin, Clock, X, Bell, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Timestamp from '@/components/Timestamp';
 
 
 export default function ParentMap({ currentUser }) {
@@ -269,19 +270,7 @@ export default function ParentMap({ currentUser }) {
                 </div>
                 <div className="flex items-center gap-1 text-[10px] text-muted-foreground flex-shrink-0">
                   <Clock size={9} />
-                  {c.created_date ? (() => {
-                    const date = new Date(c.created_date);
-                    const now = new Date();
-                    const diffMs = now.getTime() - date.getTime();
-                    const diffMins = Math.floor(diffMs / 60000);
-                    const diffHours = Math.floor(diffMins / 60);
-                    const diffDays = Math.floor(diffHours / 24);
-                    
-                    if (diffMins < 1) return 'just now';
-                    if (diffMins < 60) return `${diffMins}m ago`;
-                    if (diffHours < 24) return `${diffHours}h ago`;
-                    return `${diffDays}d ago`;
-                  })() : ''}
+                  <Timestamp utcTimestamp={c.created_date} />
                 </div>
               </motion.div>
             ))}
