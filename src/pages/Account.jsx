@@ -10,7 +10,7 @@ export default function Account({ currentUser }) {
   const [isOwner, setIsOwner] = useState(false);
 
   // Editable fields
-  const [displayName, setDisplayName] = useState((currentUser?.full_name || '').split(' ')[0]);
+  const [displayName, setDisplayName] = useState(currentUser?.full_name || '');
   const [familyName, setFamilyName] = useState('');
   const [nameSaved, setNameSaved] = useState(false);
   const [familyNameSaved, setFamilyNameSaved] = useState(false);
