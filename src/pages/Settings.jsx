@@ -113,7 +113,14 @@ export default function Settings({ currentUser }) {
           </span>
         </div>
         <div className="flex-1 overflow-hidden">
-          <p className="font-semibold text-foreground truncate">{currentUser?.full_name || 'User'}</p>
+          <p className="font-semibold text-foreground truncate">
+            {(() => {
+              const full = currentUser?.full_name || '';
+              const emailPrefix = currentUser?.email?.split('@')[0] || '';
+              const nameIsEmail = full.includes('@') || full === emailPrefix;
+              return currentUser?.display_name || (nameIsEmail ? (currentUser?.email || 'User') : full) || 'User';
+            })()}
+          </p>
           <p className="text-muted-foreground text-sm truncate">{currentUser?.email}</p>
         </div>
         <ChevronRight size={16} className="text-muted-foreground flex-shrink-0" />

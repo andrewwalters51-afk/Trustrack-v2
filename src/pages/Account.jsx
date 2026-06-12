@@ -20,7 +20,9 @@ export default function Account({ currentUser: initialUser }) {
 
   useEffect(() => {
     if (currentUser) {
-      setDisplayName(currentUser.display_name || (currentUser.full_name || '').split(' ')[0]);
+      const fullName = currentUser.full_name || '';
+      const nameIsEmail = fullName.includes('@') || fullName === currentUser.email?.split('@')[0];
+      setDisplayName(currentUser.display_name || (nameIsEmail ? '' : fullName));
     }
   }, [currentUser?.id]);
   const [familyName, setFamilyName] = useState('');
