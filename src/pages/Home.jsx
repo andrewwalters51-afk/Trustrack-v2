@@ -34,6 +34,15 @@ function AppShell({ currentUser }) {
   const location = useLocation();
   const audioContextRef = useRef(null);
 
+  // Debug: log banner state changes
+  useEffect(() => {
+    console.log('🚨 SOS Banner state changed:', sosBanner ? 'SHOWING' : 'HIDDEN');
+  }, [sosBanner]);
+
+  useEffect(() => {
+    console.log('✅ Checkin Banner state changed:', checkinBanner ? 'SHOWING' : 'HIDDEN');
+  }, [checkinBanner]);
+
   // Save scroll position before navigation
   useEffect(() => {
     const savePosition = () => {
@@ -128,17 +137,23 @@ function AppShell({ currentUser }) {
 
   // Subscribe to notifications for parents (SOS and check-in alerts)
   useEffect(() => {
-    if (role !== 'parent' || !currentUser?.id) return;
+    if (role !== 'parent' || !currentUser?.id) {
+      console.log('⚠️ Not subscribing: role=', role, 'currentUser=', currentUser?.id);
+      return;
+    }
 
+    console.log('👂 Parent subscribing to notifications for user:', currentUser.id);
     const unsubscribe = base44.entities.Notification.subscribe((event) => {
       console.log('🔔 Notification event:', event);
       if (event.type === 'create' && event.data) {
         const notification = event.data;
         console.log('📩 Checking notification:', notification);
+        console.log('🔍 Comparing recipient_id:', notification.recipient_id, 'vs', currentUser.id);
+        console.log('🔍 Read status:', notification.read);
         if (notification.recipient_id === currentUser.id && !notification.read) {
           console.log('✅ Match! Type:', notification.type);
           if (notification.type === 'sos') {
-            console.log('🚨 Showing SOS banner');
+            console.log('🚨 Showing SOS banner for notification:', notification.id);
             setSosBanner(notification);
             playWarningSound();
           } else if (notification.type === 'checkin') {
@@ -146,11 +161,16 @@ function AppShell({ currentUser }) {
             setCheckinBanner(notification);
             playHappySound();
           }
+        } else {
+          console.log('❌ No match - recipient or read check failed');
         }
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      console.log('👋 Unsubscribing from notifications');
+      unsubscribe();
+    };
   }, [role, currentUser?.id]);
 
   // Subscribe to notifications for young adults (location check alerts)
@@ -184,7 +204,11 @@ function AppShell({ currentUser }) {
   };
 
   const handleDismissSos = async () => {
-    if (!sosBanner) return;
+    if (!sosBanner) {
+      console.log('⚠️ No SOS banner to dismiss');
+      return;
+    }
+    console.log('✅ Dismissing SOS banner:', sosBanner.id);
     await base44.entities.Notification.update(sosBanner.id, { read: true });
     setSosBanner(null);
   };
@@ -237,13 +261,13 @@ function AppShell({ currentUser }) {
       
       <AnimatePresence>
         {sosBanner && role === 'parent' && (
-          <SosBanner notification={sosBanner} onDismiss={handleDismissSos} />
+          <SosBanner key="sos-banner" notification={sosBanner} onDismiss={handleDismissSos} />
         )}
         {checkinBanner && role === 'parent' && (
-          <CheckinBanner notification={checkinBanner} onDismiss={handleDismissCheckin} />
+          <CheckinBanner key="checkin-banner" notification={checkinBanner} onDismiss={handleDismissCheckin} />
         )}
         {locationCheckBanner && role === 'young_adult' && (
-          <LocationCheckBanner notification={locationCheckBanner} onDismiss={handleDismissLocationCheck} />
+          <LocationCheckBanner key="location-banner" notification={locationCheckBanner} onDismiss={handleDismissLocationCheck} />
         )}
       </AnimatePresence>
       
