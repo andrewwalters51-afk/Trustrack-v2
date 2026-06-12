@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
 import { AlertTriangle, CheckCircle, MapPin, Clock, RefreshCw, Trash2 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { formatDistanceToNow } from 'date-fns';
+
 
 export default function ParentActivity({ currentUser }) {
   const { family } = useFamily();

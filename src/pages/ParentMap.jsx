@@ -4,7 +4,7 @@ import { useFamily } from '@/lib/familyContext';
 import MapView from '@/components/MapView';
 import { Eye, User, MapPin, Clock, X, Bell, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { format } from 'date-fns';
+
 
 export default function ParentMap({ currentUser }) {
   const { family } = useFamily();
