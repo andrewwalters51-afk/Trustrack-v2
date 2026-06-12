@@ -8,12 +8,16 @@ function generateCode() {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
 }
 
+const inputClass = 'w-full bg-input border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/50 text-base';
+
 export default function Onboarding({ currentUser }) {
   const { reload } = useFamily();
-  const [step, setStep] = useState('choose'); // choose | create | join
+  const [step, setStep] = useState('choose'); // choose | parent-choose | create | created | join | parent-join | parent-join-confirm
   const [familyName, setFamilyName] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   const [joinCode, setJoinCode] = useState('');
+  const [parentJoinCode, setParentJoinCode] = useState('');
+  const [foundFamily, setFoundFamily] = useState(null);
   const [createdFamily, setCreatedFamily] = useState(null);
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -38,6 +42,31 @@ export default function Onboarding({ currentUser }) {
     setStep('created');
   };
 
+  const handleParentJoinLookup = async () => {
+    if (!parentJoinCode.trim()) { setError('Please enter the invite code'); return; }
+    setLoading(true);
+    setError('');
+    const families = await base44.entities.Family.filter({ invite_code: parentJoinCode.trim().toUpperCase() });
+    if (families.length === 0) { setError('No family found with that code. Please check and try again.'); setLoading(false); return; }
+    setFoundFamily(families[0]);
+    setLoading(false);
+    setStep('parent-join-confirm');
+  };
+
+  const handleParentJoinConfirm = async () => {
+    setLoading(true);
+    setError('');
+    const fam = foundFamily;
+    const memberName = currentUser.full_name || currentUser.email;
+    const existingMembers = Array.isArray(fam.members) ? fam.members : [];
+    const alreadyMember = existingMembers.some(m => m.id === currentUser.id);
+    if (alreadyMember) { setError('You are already in this family.'); setLoading(false); return; }
+    const updatedMembers = [...existingMembers, { id: currentUser.id, name: memberName, role: 'parent' }];
+    await base44.entities.Family.update(fam.id, { members: updatedMembers });
+    await reload();
+    setLoading(false);
+  };
+
   const handleJoin = async () => {
     if (!joinCode.trim()) { setError('Please enter the invite code'); return; }
     setLoading(true);
@@ -50,7 +79,6 @@ export default function Onboarding({ currentUser }) {
     const alreadyMember = existingMembers.some(m => m.id === currentUser.id);
     if (alreadyMember) { setError('You are already in this family.'); setLoading(false); return; }
     const updatedMembers = [...existingMembers, { id: currentUser.id, name: memberName, role: 'young_adult' }];
-    // Keep legacy fields for first young adult for backward compat
     const updateData = { members: updatedMembers };
     if (!fam.young_adult_id) {
       updateData.young_adult_id = currentUser.id;
@@ -70,6 +98,7 @@ export default function Onboarding({ currentUser }) {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
       <motion.div
+        key={step}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-sm"
@@ -79,22 +108,23 @@ export default function Onboarding({ currentUser }) {
           <p className="text-muted-foreground mt-2 text-sm">Connected. Transparent. Safe.</p>
         </div>
 
+        {/* Step 1: Choose role */}
         {step === 'choose' && (
           <div className="space-y-3">
             <button
-              onClick={() => setStep('create')}
+              onClick={() => { setError(''); setStep('parent-choose'); }}
               className="w-full p-5 rounded-2xl bg-primary/10 border border-primary/30 hover:bg-primary/15 transition-all duration-200 text-left group"
             >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-semibold text-foreground text-base">I'm the Parent</p>
-                  <p className="text-muted-foreground text-sm mt-1">Create a family & generate invite code</p>
+                  <p className="text-muted-foreground text-sm mt-1">Create or join a family group</p>
                 </div>
                 <ArrowRight size={18} className="text-primary group-hover:translate-x-1 transition-transform" />
               </div>
             </button>
             <button
-              onClick={() => setStep('join')}
+              onClick={() => { setError(''); setStep('join'); }}
               className="w-full p-5 rounded-2xl bg-secondary/50 border border-border hover:bg-secondary transition-all duration-200 text-left group"
             >
               <div className="flex items-center justify-between">
@@ -108,9 +138,43 @@ export default function Onboarding({ currentUser }) {
           </div>
         )}
 
+        {/* Step 2 (parent): Create or join */}
+        {step === 'parent-choose' && (
+          <div className="space-y-3">
+            <button onClick={() => setStep('choose')} className="text-muted-foreground text-sm hover:text-foreground mb-1 flex items-center gap-1">
+              ← Back
+            </button>
+            <button
+              onClick={() => { setError(''); setStep('create'); }}
+              className="w-full p-5 rounded-2xl bg-primary/10 border border-primary/30 hover:bg-primary/15 transition-all duration-200 text-left group"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-semibold text-foreground text-base">Start a new family group</p>
+                  <p className="text-muted-foreground text-sm mt-1">Create a group and invite your child</p>
+                </div>
+                <ArrowRight size={18} className="text-primary group-hover:translate-x-1 transition-transform" />
+              </div>
+            </button>
+            <button
+              onClick={() => { setError(''); setStep('parent-join'); }}
+              className="w-full p-5 rounded-2xl bg-secondary/50 border border-border hover:bg-secondary transition-all duration-200 text-left group"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-semibold text-foreground text-base">Join an existing family group</p>
+                  <p className="text-muted-foreground text-sm mt-1">Enter the family group invite code</p>
+                </div>
+                <ArrowRight size={18} className="text-muted-foreground group-hover:translate-x-1 transition-transform" />
+              </div>
+            </button>
+          </div>
+        )}
+
+        {/* Create family */}
         {step === 'create' && (
           <div className="space-y-4">
-            <button onClick={() => setStep('choose')} className="text-muted-foreground text-sm hover:text-foreground flex items-center gap-1">
+            <button onClick={() => setStep('parent-choose')} className="text-muted-foreground text-sm hover:text-foreground flex items-center gap-1">
               ← Back
             </button>
             <div>
@@ -119,7 +183,7 @@ export default function Onboarding({ currentUser }) {
                 value={familyName}
                 onChange={e => setFamilyName(e.target.value)}
                 placeholder="e.g. The Johnsons"
-                className="w-full bg-input border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/50 text-base"
+                className={inputClass}
               />
             </div>
             {error && <p className="text-destructive text-sm">{error}</p>}
@@ -133,6 +197,7 @@ export default function Onboarding({ currentUser }) {
           </div>
         )}
 
+        {/* Created — show invite code */}
         {step === 'created' && (
           <div className="space-y-4 text-center">
             <div className="p-6 rounded-2xl bg-card border border-border">
@@ -143,7 +208,7 @@ export default function Onboarding({ currentUser }) {
                 {copied ? 'Copied!' : 'Copy code'}
               </button>
             </div>
-            <p className="text-xs text-muted-foreground">Once they join, you'll both be connected and can start using SafeTrace.</p>
+            <p className="text-xs text-muted-foreground">Once they join, you'll both be connected and can start using TrusTrack.</p>
             <button
               onClick={reload}
               className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all"
@@ -153,9 +218,65 @@ export default function Onboarding({ currentUser }) {
           </div>
         )}
 
+        {/* Parent join — enter code */}
+        {step === 'parent-join' && (
+          <div className="space-y-4">
+            <button onClick={() => { setError(''); setStep('parent-choose'); }} className="text-muted-foreground text-sm hover:text-foreground flex items-center gap-1">
+              ← Back
+            </button>
+            <div>
+              <label className="text-sm font-medium text-muted-foreground block mb-2">Family Group Code</label>
+              <input
+                value={parentJoinCode}
+                onChange={e => setParentJoinCode(e.target.value.toUpperCase())}
+                placeholder="Enter 6-character code"
+                maxLength={6}
+                className={`${inputClass} tracking-widest font-mono text-center text-xl`}
+              />
+            </div>
+            {error && <p className="text-destructive text-sm">{error}</p>}
+            <button
+              onClick={handleParentJoinLookup}
+              disabled={loading}
+              className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all disabled:opacity-50"
+            >
+              {loading ? 'Looking up...' : 'Find Family'}
+            </button>
+          </div>
+        )}
+
+        {/* Parent join — confirm */}
+        {step === 'parent-join-confirm' && foundFamily && (
+          <div className="space-y-4">
+            <button onClick={() => { setError(''); setStep('parent-join'); }} className="text-muted-foreground text-sm hover:text-foreground flex items-center gap-1">
+              ← Back
+            </button>
+            <div className="p-5 rounded-2xl bg-card border border-primary/30 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
+                <Users size={22} className="text-primary" />
+              </div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Family found</p>
+              <p className="text-xl font-bold text-foreground">{foundFamily.name}</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                {(foundFamily.members || []).length} member{(foundFamily.members || []).length !== 1 ? 's' : ''}
+              </p>
+            </div>
+            <p className="text-sm text-muted-foreground text-center">Would you like to join <span className="text-foreground font-medium">{foundFamily.name}</span>?</p>
+            {error && <p className="text-destructive text-sm text-center">{error}</p>}
+            <button
+              onClick={handleParentJoinConfirm}
+              disabled={loading}
+              className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all disabled:opacity-50"
+            >
+              {loading ? 'Joining...' : 'Yes, Join Family'}
+            </button>
+          </div>
+        )}
+
+        {/* Young adult join */}
         {step === 'join' && (
           <div className="space-y-4">
-            <button onClick={() => setStep('choose')} className="text-muted-foreground text-sm hover:text-foreground flex items-center gap-1">
+            <button onClick={() => { setError(''); setStep('choose'); }} className="text-muted-foreground text-sm hover:text-foreground flex items-center gap-1">
               ← Back
             </button>
             <div>
@@ -165,7 +286,7 @@ export default function Onboarding({ currentUser }) {
                 onChange={e => setJoinCode(e.target.value.toUpperCase())}
                 placeholder="Enter 6-character code"
                 maxLength={6}
-                className="w-full bg-input border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/50 text-base tracking-widest font-mono text-center text-xl"
+                className={`${inputClass} tracking-widest font-mono text-center text-xl`}
               />
             </div>
             {error && <p className="text-destructive text-sm">{error}</p>}
