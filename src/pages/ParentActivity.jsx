@@ -62,7 +62,7 @@ export default function ParentActivity({ currentUser }) {
   return (
     <div 
       className="min-h-screen bg-background px-5 pb-28" 
-      style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))' }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -71,18 +71,16 @@ export default function ParentActivity({ currentUser }) {
         <h1 className="text-xl font-bold font-heading text-foreground">Activity</h1>
         <div className="flex items-center gap-2">
           {refreshing && <RefreshCw size={18} className="text-primary animate-spin" />}
-          {events.length > 0 && (
-            <button
-              onClick={async () => {
-                for (const e of events) await base44.entities.SafetyEvent.delete(e.id);
-                setEvents([]);
-              }}
-              className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive border border-border hover:border-destructive/40 rounded-lg px-2.5 py-1.5 transition-colors select-none"
-            >
-              <Trash2 size={13} />
-              Clear
-            </button>
-          )}
+          <button
+            onClick={async () => {
+              for (const e of events) await base44.entities.SafetyEvent.delete(e.id);
+              setEvents([]);
+            }}
+            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive border border-border hover:border-destructive/40 rounded-lg px-2.5 py-1.5 transition-colors select-none"
+          >
+            <Trash2 size={13} />
+            Clear
+          </button>
         </div>
       </div>
       <p className="text-muted-foreground text-sm mb-6">SOS and check-in events from your family</p>
