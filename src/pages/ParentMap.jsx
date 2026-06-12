@@ -146,23 +146,6 @@ export default function ParentMap({ currentUser }) {
           </span>
         </motion.button>
 
-        {/* Quick action buttons */}
-        <div className="flex gap-3 mb-8">
-          <button
-            onClick={() => setShowMap(!showMap)}
-            disabled={!liveLocation}
-            className="px-5 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-sm font-medium text-primary hover:bg-primary/20 transition-all disabled:opacity-40"
-          >
-            View Map
-          </button>
-          <button
-            onClick={() => document.querySelector('.activity-section')?.scrollIntoView({ behavior: 'smooth' })}
-            className="px-5 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-sm font-medium text-primary hover:bg-primary/20 transition-all"
-          >
-            History
-          </button>
-        </div>
-
         {/* Selected member pill */}
         {youngAdults.length > 1 && (
           <div className="flex gap-2 mb-4">
