@@ -144,7 +144,19 @@ export default function YoungAdultActivity() {
                   <p className="text-xs text-muted-foreground mt-0.5">{notif.message}</p>
                   <p className="text-xs text-muted-foreground/50 mt-1.5 flex items-center gap-1">
                     <Clock size={10} />
-                    {timeAgo(notif.created_date)}
+                    {notif.created_date ? (() => {
+                      const date = new Date(notif.created_date);
+                      const now = new Date();
+                      const diffMs = now - date;
+                      const diffMins = Math.floor(diffMs / 60000);
+                      const diffHours = Math.floor(diffMins / 60);
+                      const diffDays = Math.floor(diffHours / 24);
+                      
+                      if (diffMins < 1) return 'just now';
+                      if (diffMins < 60) return `${diffMins}m ago`;
+                      if (diffHours < 24) return `${diffHours}h ago`;
+                      return `${diffDays}d ago`;
+                    })() : ''}
                   </p>
                 </div>
               </div>
