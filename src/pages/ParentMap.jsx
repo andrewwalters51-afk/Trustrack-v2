@@ -79,6 +79,17 @@ export default function ParentMap({ currentUser }) {
       latitude: loc?.latitude,
       longitude: loc?.longitude,
     });
+    
+    // Create notification for the young adult whose location was checked
+    await base44.entities.Notification.create({
+      family_id: family.id,
+      recipient_id: selectedMember.id,
+      type: 'location_checked',
+      title: 'Location checked',
+      message: `${currentUser.full_name || currentUser.email} checked your location`,
+      related_id: currentUser.id,
+      sender_name: currentUser.full_name || currentUser.email
+    });
 
     setShowMap(true);
     setChecking(false);

@@ -9,6 +9,8 @@ import YoungAdultActivity from './YoungAdultActivity';
 import BottomNav from '@/components/BottomNav';
 import MobileHeader from '@/components/MobileHeader';
 import CheckinBanner from '@/components/CheckinBanner';
+import SosBanner from '@/components/SosBanner';
+import LocationCheckBanner from '@/components/LocationCheckBanner';
 
 import Settings from './Settings';
 import Account from './Account';
@@ -27,6 +29,8 @@ function AppShell({ currentUser }) {
 
   const [scrollPositions, setScrollPositions] = useState({});
   const [checkinBanner, setCheckinBanner] = useState(null);
+  const [sosBanner, setSosBanner] = useState(null);
+  const [locationCheckBanner, setLocationCheckBanner] = useState(null);
   const location = useLocation();
   const audioContextRef = useRef(null);
 
@@ -55,10 +59,8 @@ function AppShell({ currentUser }) {
     try {
       const ctx = audioContextRef.current || new (window.AudioContext || window.webkitAudioContext)();
       audioContextRef.current = ctx;
-      
-      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+      const notes = [523.25, 659.25, 783.99, 1046.50];
       const startTime = ctx.currentTime;
-      
       notes.forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -66,28 +68,79 @@ function AppShell({ currentUser }) {
         gain.connect(ctx.destination);
         osc.type = 'sine';
         osc.frequency.value = freq;
-        
         const noteStart = startTime + i * 0.1;
         gain.gain.setValueAtTime(0, noteStart);
         gain.gain.linearRampToValueAtTime(0.3, noteStart + 0.05);
         gain.gain.exponentialRampToValueAtTime(0.001, noteStart + 0.4);
-        
         osc.start(noteStart);
         osc.stop(noteStart + 0.4);
       });
     } catch (e) {}
   };
 
-  // Subscribe to notifications for parents
+  // Play warning sound (low descending tones)
+  const playWarningSound = () => {
+    try {
+      const ctx = audioContextRef.current || new (window.AudioContext || window.webkitAudioContext)();
+      audioContextRef.current = ctx;
+      const notes = [300, 250, 200, 150];
+      const startTime = ctx.currentTime;
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sawtooth';
+        osc.frequency.value = freq;
+        const noteStart = startTime + i * 0.2;
+        gain.gain.setValueAtTime(0.4, noteStart);
+        gain.gain.exponentialRampToValueAtTime(0.001, noteStart + 0.5);
+        osc.start(noteStart);
+        osc.stop(noteStart + 0.5);
+      });
+    } catch (e) {}
+  };
+
+  // Play unhappy sound (dissonant low tones)
+  const playUnhappySound = () => {
+    try {
+      const ctx = audioContextRef.current || new (window.AudioContext || window.webkitAudioContext)();
+      audioContextRef.current = ctx;
+      const notes = [180, 170, 160];
+      const startTime = ctx.currentTime;
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        const noteStart = startTime + i * 0.3;
+        gain.gain.setValueAtTime(0.3, noteStart);
+        gain.gain.exponentialRampToValueAtTime(0.001, noteStart + 0.6);
+        osc.start(noteStart);
+        osc.stop(noteStart + 0.6);
+      });
+    } catch (e) {}
+  };
+
+
+
+  // Subscribe to notifications for parents (SOS and check-in alerts)
   useEffect(() => {
     if (role !== 'parent' || !currentUser?.id) return;
 
     const unsubscribe = base44.entities.Notification.subscribe((event) => {
       if (event.type === 'create' && event.data) {
         const notification = event.data;
-        if (notification.type === 'checkin' && notification.recipient_id === currentUser.id && !notification.read) {
-          setCheckinBanner(notification);
-          playHappySound();
+        if (notification.recipient_id === currentUser.id && !notification.read) {
+          if (notification.type === 'sos') {
+            setSosBanner(notification);
+            playWarningSound();
+          } else if (notification.type === 'checkin') {
+            setCheckinBanner(notification);
+            playHappySound();
+          }
         }
       }
     });
@@ -95,10 +148,43 @@ function AppShell({ currentUser }) {
     return () => unsubscribe();
   }, [role, currentUser?.id]);
 
-  const handleDismissBanner = async () => {
+  // Subscribe to notifications for young adults (location check alerts)
+  useEffect(() => {
+    if (role !== 'young_adult' || !currentUser?.id) return;
+
+    const unsubscribe = base44.entities.Notification.subscribe((event) => {
+      if (event.type === 'create' && event.data) {
+        const notification = event.data;
+        if (
+          notification.type === 'location_checked' &&
+          notification.recipient_id === currentUser.id &&
+          !notification.read
+        ) {
+          setLocationCheckBanner(notification);
+          playUnhappySound();
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, [role, currentUser?.id]);
+
+  const handleDismissCheckin = async () => {
     if (!checkinBanner) return;
     await base44.entities.Notification.update(checkinBanner.id, { read: true });
     setCheckinBanner(null);
+  };
+
+  const handleDismissSos = async () => {
+    if (!sosBanner) return;
+    await base44.entities.Notification.update(sosBanner.id, { read: true });
+    setSosBanner(null);
+  };
+
+  const handleDismissLocationCheck = async () => {
+    if (!locationCheckBanner) return;
+    await base44.entities.Notification.update(locationCheckBanner.id, { read: true });
+    setLocationCheckBanner(null);
   };
 
 
@@ -142,8 +228,14 @@ function AppShell({ currentUser }) {
       />
       
       <AnimatePresence>
+        {sosBanner && role === 'parent' && (
+          <SosBanner notification={sosBanner} onDismiss={handleDismissSos} />
+        )}
         {checkinBanner && role === 'parent' && (
-          <CheckinBanner notification={checkinBanner} onDismiss={handleDismissBanner} />
+          <CheckinBanner notification={checkinBanner} onDismiss={handleDismissCheckin} />
+        )}
+        {locationCheckBanner && role === 'young_adult' && (
+          <LocationCheckBanner notification={locationCheckBanner} onDismiss={handleDismissLocationCheck} />
         )}
       </AnimatePresence>
       

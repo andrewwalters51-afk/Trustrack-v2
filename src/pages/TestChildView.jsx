@@ -105,6 +105,22 @@ export default function TestChildView() {
       longitude: lng,
       message: 'NEEDS HELP'
     });
+    
+    // Create SOS notifications for all parents
+    const parentMembers = selectedFamily.members?.filter(m => m.role === 'parent') || [];
+    if (parentMembers.length > 0) {
+      await base44.entities.Notification.bulkCreate(
+        parentMembers.map(parent => ({
+          family_id: selectedFamily.id,
+          recipient_id: parent.id,
+          type: 'sos',
+          title: 'SOS Alert',
+          message: `${senderName} needs help`,
+          related_id: senderId
+        }))
+      );
+    }
+    
     addLog('🚨 SOS sent to parent', 'sos');
     setRecentAction('sos');
     setTimeout(() => setRecentAction(null), 4000);

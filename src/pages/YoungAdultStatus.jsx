@@ -77,6 +77,22 @@ export default function YoungAdultStatus({ currentUser }) {
       longitude: lng,
       message: 'NEEDS HELP',
     });
+    
+    // Create SOS notifications for all parents
+    const parentMembers = family.members?.filter(m => m.role === 'parent') || [];
+    if (parentMembers.length > 0) {
+      await base44.entities.Notification.bulkCreate(
+        parentMembers.map(parent => ({
+          family_id: family.id,
+          recipient_id: parent.id,
+          type: 'sos',
+          title: 'SOS Alert',
+          message: `${currentUser.full_name || currentUser.email} needs help`,
+          related_id: currentUser.id
+        }))
+      );
+    }
+    
     setRecentAction('sos');
     setTimeout(() => setRecentAction(null), 4000);
     setSosLoading(false);
