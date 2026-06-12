@@ -144,26 +144,34 @@ function AppShell({ currentUser }) {
 
     console.log('👂 Parent subscribing to notifications for user:', currentUser.id);
     const unsubscribe = base44.entities.Notification.subscribe((event) => {
-      console.log('🔔 Notification event:', event);
+      console.log('🔔 Notification event received:', JSON.stringify(event, null, 2));
+      console.log('🔔 Event type:', event.type);
+      console.log('🔔 Event data exists:', !!event.data);
       if (event.type === 'create' && event.data) {
         const notification = event.data;
-        console.log('📩 Checking notification:', notification);
-        console.log('🔍 Comparing recipient_id:', notification.recipient_id, 'vs', currentUser.id);
-        console.log('🔍 Read status:', notification.read);
+        console.log('📩 Notification object:', notification);
+        console.log('🔍 notification.recipient_id:', notification.recipient_id);
+        console.log('🔍 currentUser.id:', currentUser.id);
+        console.log('🔍 Match check (recipient):', notification.recipient_id === currentUser.id);
+        console.log('🔍 notification.read:', notification.read);
+        console.log('🔍 Match check (not read):', !notification.read);
+        console.log('🔍 notification.type:', notification.type);
         if (notification.recipient_id === currentUser.id && !notification.read) {
-          console.log('✅ Match! Type:', notification.type);
+          console.log('✅ All checks passed! Type:', notification.type);
           if (notification.type === 'sos') {
-            console.log('🚨 Showing SOS banner for notification:', notification.id);
+            console.log('🚨🚨🚨 SETTING SOS BANNER 🚨🚨🚨');
             setSosBanner(notification);
             playWarningSound();
           } else if (notification.type === 'checkin') {
-            console.log('✅ Showing checkin banner');
+            console.log('✅ Setting checkin banner');
             setCheckinBanner(notification);
             playHappySound();
           }
         } else {
-          console.log('❌ No match - recipient or read check failed');
+          console.log('❌ Condition failed - recipient match:', notification.recipient_id === currentUser.id, 'read check:', !notification.read);
         }
+      } else {
+        console.log('❌ Event type or data check failed');
       }
     });
 
