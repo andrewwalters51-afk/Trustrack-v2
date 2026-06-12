@@ -4,7 +4,6 @@ import { useFamily } from '@/lib/familyContext';
 import { AlertTriangle, CheckCircle, MapPin, Clock, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { formatDistanceToNow } from 'date-fns';
-import SOSDashboard from '@/components/SOSDashboard';
 
 export default function ParentActivity({ currentUser }) {
   const { family } = useFamily();
@@ -74,22 +73,7 @@ export default function ParentActivity({ currentUser }) {
       </div>
       <p className="text-muted-foreground text-sm mb-6">SOS and check-in events from your family</p>
 
-      {/* SOS Dashboard — active/pending alerts at the top */}
-      <SOSDashboard
-        sosEvents={events.filter(e => e.type === 'sos')}
-        onAcknowledge={acknowledge}
-      />
-
-      {/* Divider if there are both SOS and check-in events */}
-      {events.some(e => e.type === 'sos') && events.some(e => e.type === 'checkin') && (
-        <div className="flex items-center gap-3 mb-4">
-          <div className="flex-1 h-px bg-primary/30" />
-          <span className="text-xs text-primary font-medium">Check-ins</span>
-          <div className="flex-1 h-px bg-primary/30" />
-        </div>
-      )}
-
-      {events.filter(e => e.type === 'checkin').length === 0 && events.length === 0 ? (
+      {events.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20">
           <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
             <Clock size={24} className="text-primary" />
@@ -99,20 +83,38 @@ export default function ParentActivity({ currentUser }) {
         </div>
       ) : (
         <div className="space-y-3">
-          {events.filter(e => e.type === 'checkin').map((event, i) => (
+          {events.map((event, i) => (
             <motion.div
               key={event.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04 }}
-              className="p-4 rounded-2xl border bg-card border-border"
+              className={`p-4 rounded-2xl border bg-card ${event.type === 'sos' ? 'border-destructive/40' : 'border-border'}`}
             >
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary">
-                  <CheckCircle size={18} className="text-primary-foreground" />
+                <div className={`mt-0.5 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${event.type === 'sos' ? 'bg-destructive/15' : 'bg-primary'}`}>
+                  {event.type === 'sos'
+                    ? <AlertTriangle size={18} className="text-destructive" />
+                    : <CheckCircle size={18} className="text-primary-foreground" />
+                  }
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm text-primary">✅ Check-In</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className={`font-semibold text-sm ${event.type === 'sos' ? 'text-destructive' : 'text-primary'}`}>
+                      {event.type === 'sos' ? '🚨 SOS Alert' : '✅ Check-In'}
+                    </p>
+                    {event.type === 'sos' && !event.acknowledged && (
+                      <button
+                        onClick={() => acknowledge(event.id)}
+                        className="text-xs text-destructive border border-destructive/40 rounded-lg px-2 py-0.5 hover:bg-destructive/10 transition-colors flex-shrink-0"
+                      >
+                        Acknowledge
+                      </button>
+                    )}
+                    {event.type === 'sos' && event.acknowledged && (
+                      <span className="text-xs text-muted-foreground">Acknowledged</span>
+                    )}
+                  </div>
                   <p className="text-xs text-muted-foreground mt-0.5">{event.message}</p>
                   {event.latitude && (
                     <div className="flex items-center gap-1 mt-1.5">
