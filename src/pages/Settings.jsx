@@ -104,7 +104,7 @@ export default function Settings({ currentUser }) {
 
       {/* Account Info — tappable, goes to Account page */}
       <button
-        onClick={() => navigate('/account')}
+        onClick={() => navigate('/home/account')}
         className="w-full bg-card border border-border rounded-2xl p-4 mb-4 flex items-center gap-4 hover:bg-accent/40 transition-colors text-left select-none"
       >
         <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">

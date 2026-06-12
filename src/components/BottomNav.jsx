@@ -6,15 +6,15 @@ export default function BottomNav({ role, unreadCount = 0 }) {
   const location = useLocation();
 
   const parentTabs = [
-    { path: '/map', label: 'Map', icon: Map },
-    { path: '/activity', label: 'Activity', icon: Activity },
-    { path: '/settings', label: 'Settings', icon: Settings },
+    { path: '/home/map', label: 'Map', icon: Map },
+    { path: '/home/activity', label: 'Activity', icon: Activity },
+    { path: '/home/settings', label: 'Settings', icon: Settings },
   ];
 
   const youngAdultTabs = [
     { path: '/test-child', label: 'Home', icon: Home },
     { path: '/child-activity', label: 'Activity', icon: Bell },
-    { path: '/settings', label: 'Settings', icon: Settings },
+    { path: '/home/settings', label: 'Settings', icon: Settings },
   ];
 
   const tabs = role === 'parent' ? parentTabs : youngAdultTabs;

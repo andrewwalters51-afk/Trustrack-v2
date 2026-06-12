@@ -137,7 +137,7 @@ function AppShell({ currentUser }) {
 
   // Reset unread count when visiting activity
   useEffect(() => {
-    if (location.pathname === '/activity') setUnreadCount(0);
+    if (location.pathname === '/home/activity') setUnreadCount(0);
   }, [location.pathname]);
 
   const handleSosDismiss = async () => {
@@ -146,7 +146,7 @@ function AppShell({ currentUser }) {
     await base44.entities.Notification.update(sosBanner.id, { read: true });
     setSosBanner(null);
     // Navigate to activity page
-    window.location.href = '/activity';
+    window.location.href = '/home/activity';
   };
 
   if (loading) return (
@@ -165,15 +165,15 @@ function AppShell({ currentUser }) {
 
   // Determine header props based on current route
   const isRootRoute = role === 'parent' 
-    ? (location.pathname === '/map' || location.pathname === '/')
-    : (location.pathname === '/test-child' || location.pathname === '/');
-  const isSubPage = ['/settings', '/account'].includes(location.pathname);
+    ? location.pathname === '/home/map'
+    : location.pathname === '/test-child';
+  const isSubPage = ['/home/settings', '/home/account'].includes(location.pathname);
   
   const headerTitle = isRootRoute 
     ? 'Trustrack'
-    : location.pathname === '/settings' ? 'Settings'
-    : location.pathname === '/activity' ? 'Activity'
-    : location.pathname === '/account' ? 'Account'
+    : location.pathname === '/home/settings' ? 'Settings'
+    : location.pathname === '/home/activity' ? 'Activity'
+    : location.pathname === '/home/account' ? 'Account'
     : 'Trustrack';
 
   return (
@@ -268,17 +268,17 @@ function AppShell({ currentUser }) {
         <Routes location={location} key={location.pathname}>
           {role === 'parent' ? (
             <>
-              <Route path="/map" element={<ParentMap currentUser={currentUser} />} />
-              <Route path="/activity" element={<ParentActivity currentUser={currentUser} />} />
-              <Route path="/settings" element={<Settings currentUser={currentUser} />} />
-              <Route path="/account" element={<Account currentUser={currentUser} />} />
-              <Route path="*" element={<Navigate to="/map" replace />} />
+              <Route path="map" element={<ParentMap currentUser={currentUser} />} />
+              <Route path="activity" element={<ParentActivity currentUser={currentUser} />} />
+              <Route path="settings" element={<Settings currentUser={currentUser} />} />
+              <Route path="account" element={<Account currentUser={currentUser} />} />
+              <Route path="*" element={<Navigate to="/home/map" replace />} />
             </>
           ) : (
             <>
-              <Route path="/activity" element={<YoungAdultActivity currentUser={currentUser} />} />
-              <Route path="/settings" element={<Settings currentUser={currentUser} />} />
-              <Route path="/account" element={<Account currentUser={currentUser} />} />
+              <Route path="activity" element={<YoungAdultActivity currentUser={currentUser} />} />
+              <Route path="settings" element={<Settings currentUser={currentUser} />} />
+              <Route path="account" element={<Account currentUser={currentUser} />} />
               <Route path="*" element={<Navigate to="/test-child" replace />} />
             </>
           )}
