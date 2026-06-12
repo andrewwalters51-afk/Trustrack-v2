@@ -111,7 +111,7 @@ export default function Login() {
           >
             <div className="text-center mb-12">
               <div className="mb-5">
-                <h1 className="text-5xl font-bold font-heading text-primary tracking-tight">TrusTrack</h1>
+                <h1 className="text-5xl font-bold font-heading text-primary tracking-tight">Trustrack</h1>
               </div>
               <p className="text-muted-foreground mt-2">Connected. Transparent. Safe.</p>
             </div>
@@ -154,7 +154,7 @@ export default function Login() {
             className="w-full max-w-sm"
           >
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold font-heading text-primary mb-2">TrusTrack</h2>
+              <h2 className="text-3xl font-bold font-heading text-primary mb-2">Trustrack</h2>
               <h2 className="text-2xl font-bold font-heading text-foreground">Welcome back</h2>
               <p className="text-muted-foreground text-sm mt-1">Log in to your account</p>
             </div>
@@ -205,7 +205,7 @@ export default function Login() {
             className="w-full max-w-sm"
           >
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold font-heading text-primary mb-2">TrusTrack</h2>
+              <h2 className="text-3xl font-bold font-heading text-primary mb-2">Trustrack</h2>
               <h2 className="text-2xl font-bold font-heading text-foreground">Create Account</h2>
               <p className="text-muted-foreground text-sm mt-1">Step 1 of 2 — Your details</p>
             </div>
@@ -286,7 +286,7 @@ export default function Login() {
             className="w-full max-w-sm"
           >
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold font-heading text-primary mb-2">TrusTrack</h2>
+              <h2 className="text-3xl font-bold font-heading text-primary mb-2">Trustrack</h2>
               <h2 className="text-2xl font-bold font-heading text-foreground">Who are you?</h2>
               <p className="text-muted-foreground text-sm mt-1">Step 2 of 2 — Choose your role</p>
             </div>
@@ -340,7 +340,7 @@ export default function Login() {
             className="w-full max-w-sm"
           >
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold font-heading text-primary mb-2">TrusTrack</h2>
+              <h2 className="text-3xl font-bold font-heading text-primary mb-2">Trustrack</h2>
               <h2 className="text-2xl font-bold font-heading text-foreground">Verify Email</h2>
               <p className="text-muted-foreground text-sm mt-1">We sent a code to <span className="text-foreground">{regEmail}</span></p>
             </div>
