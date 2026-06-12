@@ -3,6 +3,8 @@ import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
 import { AlertTriangle, CheckCircle, MapPin, Shield, Loader, Eye, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import NotificationManager from '@/components/NotificationManager';
+import LocationCheckBanner from '@/components/LocationCheckBanner';
 
 export default function YoungAdultStatus({ currentUser }) {
   const { family } = useFamily();
@@ -12,8 +14,15 @@ export default function YoungAdultStatus({ currentUser }) {
   const [checkinLoading, setCheckinLoading] = useState(false);
   const [recentAction, setRecentAction] = useState(null);
   const [locationError, setLocationError] = useState('');
+  const [locationCheckBanner, setLocationCheckBanner] = useState(null);
 
   const intervalRef = useRef(null);
+
+  const handleDismissLocationCheck = async () => {
+    if (!locationCheckBanner) return;
+    await base44.entities.Notification.update(locationCheckBanner.id, { read: true });
+    setLocationCheckBanner(null);
+  };
 
 
 
@@ -205,8 +214,22 @@ export default function YoungAdultStatus({ currentUser }) {
   const lastSeen = lastUpdate?.created_date ? new Date(lastUpdate.created_date) : null;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col px-5 pt-12 pb-28">
+    <div className="min-h-screen bg-background flex flex-col px-5 pt-12 pb-28 relative">
+      {/* Notification subscriptions */}
+      <NotificationManager
+        currentUser={currentUser}
+        role="young_adult"
+        onSosBanner={() => {}}
+        onCheckinBanner={() => {}}
+        onLocationCheckBanner={setLocationCheckBanner}
+      />
 
+      {/* Location check banner */}
+      <AnimatePresence>
+        {locationCheckBanner && (
+          <LocationCheckBanner notification={locationCheckBanner} onDismiss={handleDismissLocationCheck} />
+        )}
+      </AnimatePresence>
 
       {/* Header */}
       <div className="mb-8">

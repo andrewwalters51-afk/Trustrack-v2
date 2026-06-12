@@ -3,6 +3,8 @@ import { base44 } from '@/api/base44Client';
 import { AlertTriangle, CheckCircle, MapPin, Shield, Loader, RefreshCw, ChevronDown, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import BottomNav from '@/components/BottomNav';
+import NotificationManager from '@/components/NotificationManager';
+import LocationCheckBanner from '@/components/LocationCheckBanner';
 
 // Standalone test page — simulates the young adult view using a real family record.
 // Access at /test-child. No auth switch needed.
@@ -20,8 +22,15 @@ export default function TestChildView() {
   const [locationError, setLocationError] = useState('');
   const [log, setLog] = useState([]);
   const [showFamilySelector, setShowFamilySelector] = useState(false);
+  const [locationCheckBanner, setLocationCheckBanner] = useState(null);
 
   const intervalRef = useRef(null);
+
+  const handleDismissLocationCheck = async () => {
+    if (!locationCheckBanner) return;
+    await base44.entities.Notification.update(locationCheckBanner.id, { read: true });
+    setLocationCheckBanner(null);
+  };
 
   const addLog = (msg, type = 'info') => {
     setLog((prev) => [{ msg, type, time: new Date().toLocaleTimeString() }, ...prev].slice(0, 10));
@@ -235,9 +244,25 @@ export default function TestChildView() {
 
   return (
     <div 
-      className="min-h-screen bg-background px-5 pb-24 max-w-md mx-auto"
+      className="min-h-screen bg-background px-5 pb-24 max-w-md mx-auto relative"
       style={{ paddingTop: 'calc(40px + env(safe-area-inset-top))' }}
     >
+      {/* Notification subscriptions */}
+      <NotificationManager
+        currentUser={currentUser}
+        role="young_adult"
+        onSosBanner={() => {}}
+        onCheckinBanner={() => {}}
+        onLocationCheckBanner={setLocationCheckBanner}
+      />
+
+      {/* Location check banner */}
+      <AnimatePresence>
+        {locationCheckBanner && (
+          <LocationCheckBanner notification={locationCheckBanner} onDismiss={handleDismissLocationCheck} />
+        )}
+      </AnimatePresence>
+
       {/* Dev banner */}
       
 

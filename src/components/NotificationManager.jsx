@@ -5,6 +5,13 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
   const audioContextRef = useRef(null);
   const processedNotificationIds = useRef(new Set());
   
+  console.log('🔔 [NotificationManager] MOUNTED:', {
+    currentUserId: currentUser?.id,
+    role,
+    full_name: currentUser?.full_name,
+    email: currentUser?.email
+  });
+  
   // Store callbacks in refs for stable subscription (Issue 2 fix)
   const callbackRefs = useRef({
     onSosBanner,
@@ -100,14 +107,22 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
 
   // Handle notification event (Issue 4 fix - handle array events)
   const handleNotificationEvent = useCallback((event) => {
-    console.log('🔔 [NotificationManager] Event received:', {
+    console.log('🔔 [NotificationManager] NOTIFICATION EVENT RECEIVED:', JSON.stringify(event, null, 2));
+    
+    console.log('📊 [NotificationManager] Event structure:', {
       eventType: event.type,
       hasData: !!event.data,
-      isArray: Array.isArray(event.data)
+      isArray: Array.isArray(event.data),
+      dataKeys: event.data ? Object.keys(event.data) : []
     });
     
     if (event.type !== 'create' || !event.data) {
       console.log('⚠️ [NotificationManager] Skipping - not a create event or no data');
+      console.log('⚠️ [NotificationManager] Event type check:', { 
+        eventType: event.type, 
+        isCreate: event.type === 'create',
+        hasData: !!event.data 
+      });
       return;
     }
 
@@ -132,41 +147,53 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
         message: notification.message
       });
 
+      console.log('🔍 [NotificationManager] NOTIFICATION FILTER CHECK:', {
+        eventType: event.type,
+        notificationType: notification.type,
+        recipientId: notification.recipient_id,
+        currentUserId: currentUser?.id,
+        read: notification.read
+      });
+
       // Skip if already processed (prevent duplicates)
       if (processedNotificationIds.current.has(notification.id)) {
-        console.log('⚠️ [NotificationManager] Already processed:', notification.id);
+        console.log('⚠️ [NotificationManager] BLOCKED: Already processed:', notification.id);
         continue;
       }
 
       // Check if this notification is for the current user
       const isForCurrentUser = notification.recipient_id === currentUser?.id;
-      console.log('🔍 [NotificationManager] recipient_id check:', {
+      console.log('🔍 [NotificationManager] Recipient ID check:', {
         notification_recipient_id: notification.recipient_id,
         currentUser_id: currentUser?.id,
-        isForCurrentUser
+        isForCurrentUser,
+        match: notification.recipient_id === currentUser?.id
       });
       
       if (!isForCurrentUser) {
-        console.log('⚠️ [NotificationManager] Not for this user. Expected:', currentUser?.id, 'Got:', notification.recipient_id);
+        console.log('⚠️ [NotificationManager] BLOCKED: Not for this user. Expected:', currentUser?.id, 'Got:', notification.recipient_id);
         continue;
       }
 
       // Skip if already read
       if (notification.read === true) {
-        console.log('⚠️ [NotificationManager] Already read, skipping');
+        console.log('⚠️ [NotificationManager] BLOCKED: Already read');
         continue;
       }
 
       // Mark as processed
       processedNotificationIds.current.add(notification.id);
+      console.log('✅ [NotificationManager] Notification passed all filters, processing...');
 
       // Handle based on notification type
       if (notification.type === 'sos') {
         console.log('🚨 [NotificationManager] SOS ALERT - Triggering banner and sound for user:', currentUser?.id);
+        console.log('🚨 [NotificationManager] Calling onSosBanner with:', notification);
         callbackRefs.current.onSosBanner(notification);
         playWarningSound();
       } else if (notification.type === 'checkin') {
         console.log('✅ [NotificationManager] CHECK-IN - Triggering banner and sound for user:', currentUser?.id);
+        console.log('✅ [NotificationManager] Calling onCheckinBanner with:', notification);
         callbackRefs.current.onCheckinBanner(notification);
         playHappySound();
       } else if (notification.type === 'location_checked') {
@@ -177,7 +204,10 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
           sender_name: notification.sender_name,
           message: notification.message
         });
+        console.log('📍 [NotificationManager] Calling onLocationCheckBanner with:', notification);
+        console.log('📍 [NotificationManager] onLocationCheckBanner callback exists:', !!callbackRefs.current.onLocationCheckBanner);
         callbackRefs.current.onLocationCheckBanner(notification);
+        console.log('📍 [NotificationManager] Calling playUnhappySound');
         playUnhappySound();
       } else {
         console.log('⚠️ [NotificationManager] Unknown notification type:', notification.type);
@@ -187,6 +217,7 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
 
   // Subscribe to notifications for parents (SOS and check-in alerts) - Issue 2 fix: stable subscription
   useEffect(() => {
+    console.log('🔍 [NotificationManager] Checking parent subscription:', { role, userId: currentUser?.id });
     if (role !== 'parent' || !currentUser?.id) {
       console.log('⚠️ [NotificationManager] Parent subscription skipped - role:', role, 'currentUser:', currentUser?.id);
       return;
@@ -205,8 +236,9 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
 
   // Subscribe to notifications for young adults (location check alerts) - Issue 2 fix: stable subscription
   useEffect(() => {
+    console.log('🔍 [NotificationManager] Checking YA subscription:', { role, userId: currentUser?.id });
     if (role !== 'young_adult' || !currentUser?.id) {
-      console.log('⚠️ [NotificationManager] YA subscription skipped - role:', role);
+      console.log('⚠️ [NotificationManager] YA subscription skipped - role:', role, 'userId:', currentUser?.id);
       return;
     }
 
