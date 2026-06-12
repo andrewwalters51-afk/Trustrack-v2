@@ -22,7 +22,8 @@ export default function Account({ currentUser: initialUser }) {
     if (currentUser) {
       const fullName = currentUser.full_name || '';
       const nameIsEmail = fullName.includes('@') || fullName === currentUser.email?.split('@')[0];
-      setDisplayName(currentUser.display_name || (nameIsEmail ? '' : fullName) || '');
+      const resolvedName = currentUser.display_name || (nameIsEmail ? '' : fullName) || '';
+      setDisplayName(resolvedName.split(' ')[0] || '');
     }
   }, [currentUser?.id]);
   const [familyName, setFamilyName] = useState('');
