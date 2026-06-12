@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
+import LogoButton from '@/components/LogoButton';
 
 export default function MobileHeader({ title, showBack, onBack }) {
   const navigate = useNavigate();
@@ -22,10 +23,13 @@ export default function MobileHeader({ title, showBack, onBack }) {
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
       <div className="flex items-center justify-center px-4 py-3 max-w-lg mx-auto relative">
+        <div className="absolute left-4">
+          <LogoButton />
+        </div>
         {showBack && (
           <button 
             onClick={handleBack} 
-            className="absolute left-4 w-9 h-9 flex items-center justify-center rounded-xl hover:bg-accent/50 transition-colors select-none"
+            className="absolute left-16 w-9 h-9 flex items-center justify-center rounded-xl hover:bg-accent/50 transition-colors select-none"
           >
             <ChevronLeft size={20} className="text-muted-foreground" />
           </button>
