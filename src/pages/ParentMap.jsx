@@ -63,6 +63,10 @@ export default function ParentMap({ currentUser }) {
     if (!selectedMember || checking) return;
     setChecking(true);
 
+    console.log('📍 [ParentMap CheckNow] Starting location check');
+    console.log('👤 [ParentMap CheckNow] Selected member:', selectedMember);
+    console.log('👨‍👩‍👧‍👦 [ParentMap CheckNow] Family:', family);
+
     const updates = await base44.entities.LocationUpdate.filter(
       { family_id: family.id },
       '-created_date',
@@ -70,6 +74,7 @@ export default function ParentMap({ currentUser }) {
     );
     const loc = updates[0] || null;
     setLiveLocation(loc);
+    console.log('📍 [ParentMap CheckNow] Latest location:', loc);
 
     await base44.entities.LocationCheck.create({
       family_id: family.id,
@@ -79,24 +84,29 @@ export default function ParentMap({ currentUser }) {
       latitude: loc?.latitude,
       longitude: loc?.longitude,
     });
+    console.log('✅ [ParentMap CheckNow] LocationCheck created');
     
     // Create notification for the young adult whose location was checked (also check young_adult_id as fallback)
     const youngAdultIds = new Set([selectedMember.id]);
     if (family.young_adult_id && family.young_adult_id !== selectedMember.id) {
       youngAdultIds.add(family.young_adult_id);
     }
+    console.log('📩 [ParentMap CheckNow] Notifying young adults:', Array.from(youngAdultIds));
+    
     await Promise.all(
-      Array.from(youngAdultIds).map(yaId =>
-        base44.entities.Notification.create({
+      Array.from(youngAdultIds).map(async (yaId) => {
+        const notification = await base44.entities.Notification.create({
           family_id: family.id,
           recipient_id: yaId,
           type: 'location_checked',
           title: 'Location checked',
           message: `${currentUser.full_name || currentUser.email} checked your location`,
           related_id: currentUser.id,
-          sender_name: currentUser.full_name || currentUser.email
-        })
-      )
+          sender_name: currentUser.full_name || currentUser.email,
+          read: false
+        });
+        console.log('✅ [ParentMap CheckNow] Notification created:', notification);
+      })
     );
 
     setShowMap(true);

@@ -163,6 +163,15 @@ export default function TestChildView() {
     try {const pos = await getLocation();lat = pos.coords.latitude;lng = pos.coords.longitude;} catch (e) {}
     const senderId = currentUser?.id || selectedFamily.young_adult_id || mockUser.id;
     const senderName = currentUser?.full_name || currentUser?.display_name || mockUser.full_name;
+    
+    console.log('📍 [CheckIn] Starting check-in flow');
+    console.log('📝 [CheckIn] Sender info:', { senderId, senderName });
+    console.log('👨‍👩‍👧‍👦 [CheckIn] Family data:', { 
+      familyId: selectedFamily.id,
+      members: selectedFamily.members,
+      parent_id: selectedFamily.parent_id
+    });
+    
     await base44.entities.SafetyEvent.create({
       family_id: selectedFamily.id,
       sender_id: senderId,
@@ -172,6 +181,8 @@ export default function TestChildView() {
       longitude: lng,
       message: "I'm safe"
     });
+    console.log('✅ [CheckIn] SafetyEvent created');
+    
     // Create notifications for all parents (members array + fallback to parent_id)
     const parentMembers = selectedFamily.members?.filter(m => m.role === 'parent') || [];
     const allParentIds = new Set(parentMembers.map(p => p.id));
@@ -179,12 +190,8 @@ export default function TestChildView() {
       allParentIds.add(selectedFamily.parent_id);
     }
     const parentIds = Array.from(allParentIds);
-    console.log('📩 Creating checkin notifications for parents:', parentIds);
-    console.log('📝 Family data:', { 
-      members: selectedFamily.members, 
-      parent_id: selectedFamily.parent_id,
-      young_adult_id: selectedFamily.young_adult_id
-    });
+    console.log('📩 [CheckIn] Creating checkin notifications for parents:', parentIds);
+    
     if (parentIds.length > 0) {
       const notifications = parentIds.map(parentId => ({
         family_id: selectedFamily.id,
@@ -194,28 +201,32 @@ export default function TestChildView() {
         message: `${senderName} is safe`,
         related_id: senderId,
         sender_name: senderName,
-        read: false // Explicitly set to false
+        read: false
       }));
-      console.log('📝 Notifications to create:', notifications);
-      await base44.entities.Notification.bulkCreate(notifications);
-      console.log('✅ Checkin notifications created successfully');
+      console.log('📝 [CheckIn] Notifications payload:', JSON.stringify(notifications, null, 2));
       
-      // Verify creation
+      const result = await base44.entities.Notification.bulkCreate(notifications);
+      console.log('✅ [CheckIn] bulkCreate result:', result);
+      
+      // Verify creation immediately
       const createdNotifications = await base44.entities.Notification.filter(
         { family_id: selectedFamily.id, type: 'checkin' },
         '-created_date',
-        10
+        5
       );
-      console.log('📋 Recently created checkin notifications:', createdNotifications.map(n => ({
+      console.log('📋 [CheckIn] Verifying created notifications:', createdNotifications.map(n => ({
         id: n.id,
         recipient_id: n.recipient_id,
         read: n.read,
         created_date: n.created_date
       })));
+      
+      addLog(`✅ Check-in sent! Notified ${parentIds.length} parent(s)`, 'success');
     } else {
-      console.log('⚠️ No parent members found in family');
+      console.log('⚠️ [CheckIn] No parent members found in family');
+      addLog('⚠️ No parents found to notify', 'error');
     }
-    addLog("✅ Check-in sent to parent", 'success');
+    
     setRecentAction('checkin');
     setTimeout(() => setRecentAction(null), 4000);
     setCheckinLoading(false);

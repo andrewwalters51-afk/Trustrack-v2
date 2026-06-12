@@ -96,7 +96,9 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
       type: notification.type,
       recipient_id: notification.recipient_id,
       read: notification.read,
-      currentUser: currentUser?.id
+      currentUser: currentUser?.id,
+      title: notification.title,
+      message: notification.message
     });
 
     // Skip if already processed (prevent duplicates)
