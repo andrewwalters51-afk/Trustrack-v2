@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { ArrowRight, Users, Baby } from 'lucide-react';
@@ -8,6 +8,12 @@ const inputClass =
   'w-full bg-input border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/50 text-base';
 
 export default function Login() {
+  useEffect(() => {
+    base44.auth.isAuthenticated().then(authed => {
+      if (authed) window.location.href = '/home';
+    });
+  }, []);
+
   const [mode, setMode] = useState('landing'); // landing | login | register-info | register-role | otp
   const [role, setRole] = useState(null); // 'parent' | 'child'
 
@@ -38,7 +44,7 @@ export default function Login() {
     setLoginLoading(true);
     try {
       await base44.auth.loginViaEmailPassword(loginEmail, loginPassword);
-      window.location.href = '/';
+      window.location.href = '/home';
     } catch (err) {
       setLoginError(err.message || 'Invalid email or password');
     } finally {
@@ -80,7 +86,7 @@ export default function Login() {
     try {
       const res = await base44.auth.verifyOtp({ email: regEmail, otpCode });
       base44.auth.setToken(res.access_token);
-      window.location.href = role === 'child' ? '/join' : '/';
+      window.location.href = role === 'child' ? '/join' : '/home';
     } catch (err) {
       setOtpError(err.message || 'Invalid code. Please try again.');
     } finally {

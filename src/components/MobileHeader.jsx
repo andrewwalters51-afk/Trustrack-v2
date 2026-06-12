@@ -12,7 +12,7 @@ export default function MobileHeader({ title, showBack, onBack }) {
     } else if (window.history.length > 1) {
       navigate(-1);
     } else {
-      navigate('/');
+      navigate('/home');
     }
   };
 

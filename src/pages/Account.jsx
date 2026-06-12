@@ -196,6 +196,7 @@ export default function Account({ currentUser: initialUser }) {
         >
           <LogOut size={18} className="text-muted-foreground" />
           <span className="font-medium text-foreground text-sm">Log Out</span>
+
         </button>
       </div>
 
