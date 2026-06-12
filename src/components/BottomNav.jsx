@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Map, Activity, Home, Bell, Settings } from 'lucide-react';
 
-export default function BottomNav({ role, unreadCount = 0 }) {
+export default function BottomNav({ role }) {
   const location = useLocation();
 
   const parentTabs = [
@@ -24,7 +24,6 @@ export default function BottomNav({ role, unreadCount = 0 }) {
       <div className="flex max-w-lg mx-auto">
         {tabs.map(({ path, label, icon: Icon }) => {
           const active = location.pathname === path;
-          const showBadge = label === 'Activity' && unreadCount > 0;
           return (
             <Link
               key={path}
@@ -35,11 +34,6 @@ export default function BottomNav({ role, unreadCount = 0 }) {
             >
               <div className="relative select-none">
                 <Icon size={20} strokeWidth={active ? 2.5 : 1.8} className="select-none" />
-                {showBadge && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive rounded-full text-[10px] font-bold flex items-center justify-center text-white select-none">
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </span>
-                )}
               </div>
               <span className={`text-[11px] font-medium select-none ${active ? 'text-primary' : ''}`}>{label}</span>
               {active && <div className="absolute bottom-0 w-8 h-0.5 bg-primary rounded-full" />}

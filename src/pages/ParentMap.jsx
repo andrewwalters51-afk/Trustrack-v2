@@ -80,13 +80,6 @@ export default function ParentMap({ currentUser }) {
       longitude: loc?.longitude,
     });
 
-    await base44.functions.invoke('sendNotification', {
-      type: 'location_checked',
-      family_id: family.id,
-      young_adult_id: selectedMember.id,
-      parent_name: currentUser.full_name || currentUser.email,
-    });
-
     setShowMap(true);
     setChecking(false);
     loadCheckins();

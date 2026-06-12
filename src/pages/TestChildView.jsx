@@ -20,29 +20,14 @@ export default function TestChildView() {
   const [locationError, setLocationError] = useState('');
   const [log, setLog] = useState([]);
   const [showFamilySelector, setShowFamilySelector] = useState(false);
-  const [locationCheckedBanner, setLocationCheckedBanner] = useState(null);
+
   const intervalRef = useRef(null);
 
   const addLog = (msg, type = 'info') => {
     setLog((prev) => [{ msg, type, time: new Date().toLocaleTimeString() }, ...prev].slice(0, 10));
   };
 
-  const playPingSound = () => {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.3);
-      gain.gain.setValueAtTime(0.4, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + 0.5);
-    } catch (e) {}
-  };
+
 
   useEffect(() => {
     base44.auth.me().then(user => setCurrentUser(user)).catch(() => {});
@@ -61,19 +46,7 @@ export default function TestChildView() {
     });
   }, []);
 
-  // Listen for location_checked notifications
-  useEffect(() => {
-    if (!selectedFamily?.id) return;
-    const youngAdultId = selectedFamily.members?.find(m => m.role === 'young_adult')?.id || selectedFamily.young_adult_id || mockUser.id;
-    const unsub = base44.entities.Notification.subscribe(async (event) => {
-      if (event.type === 'create' && event.data.recipient_id === youngAdultId && event.data.type === 'location_checked') {
-        playPingSound();
-        setLocationCheckedBanner(event.data.message);
-        setTimeout(() => setLocationCheckedBanner(null), 6000);
-      }
-    });
-    return unsub;
-  }, [selectedFamily?.id, selectedFamily?.members, mockUser.id]);
+
 
   const getLocation = () =>
   new Promise((resolve, reject) => {
@@ -132,14 +105,6 @@ export default function TestChildView() {
       longitude: lng,
       message: 'NEEDS HELP'
     });
-    await base44.functions.invoke('sendNotification', {
-      type: 'sos',
-      family_id: selectedFamily.id,
-      sender_id: senderId,
-      sender_name: senderName,
-      latitude: lat,
-      longitude: lng,
-    });
     addLog('🚨 SOS sent to parent', 'sos');
     setRecentAction('sos');
     setTimeout(() => setRecentAction(null), 4000);
@@ -162,14 +127,6 @@ export default function TestChildView() {
       longitude: lng,
       message: "I'm safe"
     });
-    await base44.functions.invoke('sendNotification', {
-      type: 'checkin',
-      family_id: selectedFamily.id,
-      sender_id: senderId,
-      sender_name: senderName,
-      latitude: lat,
-      longitude: lng,
-    });
     addLog("✅ Check-in sent to parent", 'success');
     setRecentAction('checkin');
     setTimeout(() => setRecentAction(null), 4000);
@@ -184,25 +141,7 @@ export default function TestChildView() {
       {/* Dev banner */}
       
 
-      {/* Location checked banner */}
-      <AnimatePresence>
-        {locationCheckedBanner && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed top-4 left-4 right-4 z-[60] max-w-sm mx-auto bg-card border border-primary/40 rounded-2xl p-6 flex items-center gap-4 shadow-lg teal-glow"
-          >
-            <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-              <MapPin size={24} className="text-primary" />
-            </div>
-            <p className="flex-1 text-base font-semibold text-foreground">{locationCheckedBanner}</p>
-            <button onClick={() => setLocationCheckedBanner(null)} className="text-muted-foreground hover:text-foreground transition-colors">
-              <X size={24} />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
 
       {/* Family selector */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-6">
