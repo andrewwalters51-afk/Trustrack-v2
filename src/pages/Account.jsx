@@ -129,7 +129,7 @@ export default function Account({ currentUser }) {
 
       {/* Display name — all users */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-4">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Display Name</p>
+        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Full Name</p>
         <div className="flex gap-2">
           <input
             value={displayName}
