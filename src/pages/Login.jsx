@@ -85,7 +85,11 @@ export default function Login() {
   };
 
   const resendOtp = async () => {
-    await base44.auth.resendOtp(regEmail);
+    try {
+      await base44.auth.resendOtp(regEmail);
+    } catch (err) {
+      setOtpError(err.message || 'Failed to resend code. Please try again.');
+    }
   };
 
   return (
