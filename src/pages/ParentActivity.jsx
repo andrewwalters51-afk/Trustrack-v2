@@ -83,7 +83,7 @@ export default function ParentActivity({ currentUser }) {
           </button>
         </div>
       </div>
-      <p className="text-muted-foreground text-sm mb-6">SOS and check-in events from your family</p>
+
 
       {events.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20">
