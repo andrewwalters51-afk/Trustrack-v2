@@ -125,11 +125,13 @@ export default function Account({ currentUser: initialUser }) {
       <div className="bg-card border border-border rounded-2xl p-5 mb-4 flex items-center gap-4">
         <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
           <span className="text-2xl font-bold text-primary">
-            {(currentUser?.full_name || currentUser?.email || '?')[0].toUpperCase()}
+            {(currentUser?.display_name || (currentUser?.full_name?.includes('@') ? '' : currentUser?.full_name) || currentUser?.email || '?')[0].toUpperCase()}
           </span>
         </div>
         <div className="overflow-hidden">
-          <p className="font-semibold text-foreground truncate">{currentUser?.full_name || 'User'}</p>
+          <p className="font-semibold text-foreground truncate">
+            {currentUser?.full_name && !currentUser.full_name.includes('@') ? currentUser.full_name : (currentUser?.display_name || 'User')}
+          </p>
           <p className="text-muted-foreground text-sm truncate">{currentUser?.email}</p>
           {family && (
             <p className="text-xs text-muted-foreground mt-0.5 truncate">
@@ -139,11 +141,13 @@ export default function Account({ currentUser: initialUser }) {
         </div>
       </div>
 
-      {/* Full name — read only */}
-      <div className="bg-card border border-border rounded-2xl p-4 mb-4">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Full Name</p>
-        <p className="px-3 py-2.5 text-sm text-foreground bg-input border border-border rounded-xl">{currentUser?.full_name || '—'}</p>
-      </div>
+      {/* Full name — read only, only show if it's not an email */}
+      {currentUser?.full_name && !currentUser.full_name.includes('@') && (
+        <div className="bg-card border border-border rounded-2xl p-4 mb-4">
+          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Full Name</p>
+          <p className="px-3 py-2.5 text-sm text-foreground bg-input border border-border rounded-xl">{currentUser.full_name}</p>
+        </div>
+      )}
 
       {/* Display name — all users */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-4">
