@@ -10,7 +10,7 @@ export default function Account({ currentUser }) {
   const [isOwner, setIsOwner] = useState(false);
 
   // Editable fields
-  const [displayName, setDisplayName] = useState(currentUser?.full_name || '');
+  const [displayName, setDisplayName] = useState((currentUser?.full_name || '').split(' ')[0]);
   const [familyName, setFamilyName] = useState('');
   const [nameSaved, setNameSaved] = useState(false);
   const [familyNameSaved, setFamilyNameSaved] = useState(false);
@@ -127,9 +127,15 @@ export default function Account({ currentUser }) {
         </div>
       </div>
 
-      {/* Display name — all users */}
+      {/* Full name — read only */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-4">
         <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Full Name</p>
+        <p className="px-3 py-2.5 text-sm text-foreground bg-input border border-border rounded-xl">{currentUser?.full_name || '—'}</p>
+      </div>
+
+      {/* Display name — all users */}
+      <div className="bg-card border border-border rounded-2xl p-4 mb-4">
+        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Display Name</p>
         <div className="flex gap-2">
           <input
             value={displayName}
