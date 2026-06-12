@@ -130,7 +130,7 @@ export default function YoungAdultActivity() {
                     {notif.created_date ? (() => {
                       const date = new Date(notif.created_date);
                       const now = new Date();
-                      const diffMs = now - date;
+                      const diffMs = now.getTime() - date.getTime();
                       const diffMins = Math.floor(diffMs / 60000);
                       const diffHours = Math.floor(diffMins / 60);
                       const diffDays = Math.floor(diffHours / 24);
