@@ -100,7 +100,7 @@ export default function Settings({ currentUser }) {
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
       {/* Header spacer - MobileHeader handles the actual header */}
-      <div className="h-14" />
+      <div className="h-20" />
 
       {/* Account Info — tappable, goes to Account page */}
       <button
