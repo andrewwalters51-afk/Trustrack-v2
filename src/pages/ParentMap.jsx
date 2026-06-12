@@ -179,7 +179,7 @@ export default function ParentMap({ currentUser }) {
         >
           <Eye size={42} className={`text-primary ${checking ? 'animate-pulse' : ''}`} />
           <span className="text-primary font-bold text-lg tracking-wide">
-            {checking ? 'Checking...' : 'Check Now'}
+            {checking ? 'Checking...' : 'Check Location Now'}
           </span>
         </motion.button>
 
@@ -248,51 +248,7 @@ export default function ParentMap({ currentUser }) {
         )}
       </AnimatePresence>
 
-      {/* Activity section - directly below center */}
-      <div className="activity-section w-full max-w-md mt-4">
-        <div className="flex items-center gap-2 mb-3">
-          <MapPin size={14} className="text-muted-foreground" />
-          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Recent Check-ins</p>
-        </div>
 
-        {loadingCheckins ? (
-          <div className="flex justify-center py-8">
-            <div className="w-6 h-6 border-4 border-border border-t-primary rounded-full animate-spin" />
-          </div>
-        ) : checkins.length === 0 ? (
-          <div className="text-center py-6">
-            <p className="text-sm text-muted-foreground">No check-ins yet</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {checkins.map((c, i) => (
-              <motion.div
-                key={c.id}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.03 }}
-                className="p-3 rounded-xl bg-card border border-border flex items-center gap-3"
-              >
-                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
-                  <MapPin size={14} className="text-primary-foreground" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-xs text-foreground">{selectedMember?.name || family?.young_adult_name || 'Young Adult'}</p>
-                  {c.latitude && (
-                    <p className="text-[10px] text-muted-foreground/60 font-mono truncate">
-                      {c.latitude.toFixed(4)}, {c.longitude.toFixed(4)}
-                    </p>
-                  )}
-                </div>
-                <div className="flex items-center gap-1 text-[10px] text-muted-foreground flex-shrink-0">
-                  <Clock size={9} />
-                  <Timestamp utcTimestamp={c.created_date} label={`LocationCheck ${c.id}`} />
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        )}
-      </div>
     </div>
   );
 }
