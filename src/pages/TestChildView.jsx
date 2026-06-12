@@ -106,14 +106,19 @@ export default function TestChildView() {
       message: 'NEEDS HELP'
     });
     
-    // Create SOS notifications for all parents
+    // Create SOS notifications for all parents (members array + fallback to parent_id)
     const parentMembers = selectedFamily.members?.filter(m => m.role === 'parent') || [];
-    console.log('📩 Creating SOS notifications for parents:', parentMembers);
-    if (parentMembers.length > 0) {
+    const allParentIds = new Set(parentMembers.map(p => p.id));
+    if (selectedFamily.parent_id && !allParentIds.has(selectedFamily.parent_id)) {
+      allParentIds.add(selectedFamily.parent_id);
+    }
+    const parentIds = Array.from(allParentIds);
+    console.log('📩 Creating SOS notifications for parents:', parentIds);
+    if (parentIds.length > 0) {
       await base44.entities.Notification.bulkCreate(
-        parentMembers.map(parent => ({
+        parentIds.map(parentId => ({
           family_id: selectedFamily.id,
-          recipient_id: parent.id,
+          recipient_id: parentId,
           type: 'sos',
           title: 'SOS Alert',
           message: `${senderName} needs help`,
@@ -148,15 +153,20 @@ export default function TestChildView() {
       longitude: lng,
       message: "I'm safe"
     });
-    // Create notifications for all parents
+    // Create notifications for all parents (members array + fallback to parent_id)
     const parentMembers = selectedFamily.members?.filter(m => m.role === 'parent') || [];
-    console.log('📩 Creating checkin notifications for parents:', parentMembers);
-    if (parentMembers.length > 0) {
+    const allParentIds = new Set(parentMembers.map(p => p.id));
+    if (selectedFamily.parent_id && !allParentIds.has(selectedFamily.parent_id)) {
+      allParentIds.add(selectedFamily.parent_id);
+    }
+    const parentIds = Array.from(allParentIds);
+    console.log('📩 Creating checkin notifications for parents:', parentIds);
+    if (parentIds.length > 0) {
       await Promise.all(
-        parentMembers.map(parent =>
+        parentIds.map(parentId =>
           base44.entities.Notification.create({
             family_id: selectedFamily.id,
-            recipient_id: parent.id,
+            recipient_id: parentId,
             type: 'checkin',
             title: 'Check-in received',
             message: `${senderName} is safe`,

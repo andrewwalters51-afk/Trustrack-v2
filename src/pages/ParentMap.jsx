@@ -80,16 +80,24 @@ export default function ParentMap({ currentUser }) {
       longitude: loc?.longitude,
     });
     
-    // Create notification for the young adult whose location was checked
-    await base44.entities.Notification.create({
-      family_id: family.id,
-      recipient_id: selectedMember.id,
-      type: 'location_checked',
-      title: 'Location checked',
-      message: `${currentUser.full_name || currentUser.email} checked your location`,
-      related_id: currentUser.id,
-      sender_name: currentUser.full_name || currentUser.email
-    });
+    // Create notification for the young adult whose location was checked (also check young_adult_id as fallback)
+    const youngAdultIds = new Set([selectedMember.id]);
+    if (family.young_adult_id && family.young_adult_id !== selectedMember.id) {
+      youngAdultIds.add(family.young_adult_id);
+    }
+    await Promise.all(
+      Array.from(youngAdultIds).map(yaId =>
+        base44.entities.Notification.create({
+          family_id: family.id,
+          recipient_id: yaId,
+          type: 'location_checked',
+          title: 'Location checked',
+          message: `${currentUser.full_name || currentUser.email} checked your location`,
+          related_id: currentUser.id,
+          sender_name: currentUser.full_name || currentUser.email
+        })
+      )
+    );
 
     setShowMap(true);
     setChecking(false);
