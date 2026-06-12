@@ -18,7 +18,8 @@ export default function Login() {
   const [loginLoading, setLoginLoading] = useState(false);
 
   // Register fields
-  const [fullName, setFullName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirm, setRegConfirm] = useState('');
@@ -47,7 +48,8 @@ export default function Login() {
   const handleRegisterInfo = (e) => {
     e.preventDefault();
     setRegError('');
-    if (!fullName.trim()) { setRegError('Full name is required.'); return; }
+    if (!firstName.trim()) { setRegError('First name is required.'); return; }
+    if (!lastName.trim()) { setRegError('Last name is required.'); return; }
     if (!/\S+@\S+\.\S+/.test(regEmail)) { setRegError('Please enter a valid email.'); return; }
     if (regPassword.length < 6) { setRegError('Password must be at least 6 characters.'); return; }
     if (regPassword !== regConfirm) { setRegError('Passwords do not match.'); return; }
@@ -59,7 +61,7 @@ export default function Login() {
     setRegLoading(true);
     setRegError('');
     try {
-      await base44.auth.register({ email: regEmail, password: regPassword, full_name: fullName });
+      await base44.auth.register({ email: regEmail, password: regPassword, full_name: `${firstName.trim()} ${lastName.trim()}` });
       setMode('otp');
     } catch (err) {
       setRegError(err.message || 'Registration failed. Please try again.');
@@ -206,14 +208,24 @@ export default function Login() {
               <p className="text-muted-foreground text-sm mt-1">Step 1 of 2 — Your details</p>
             </div>
             <form onSubmit={handleRegisterInfo} className="space-y-4">
-              <input
-                type="text"
-                placeholder="Full Name"
-                value={fullName}
-                onChange={e => setFullName(e.target.value)}
-                required
-                className={inputClass}
-              />
+              <div className="flex gap-3">
+                <input
+                  type="text"
+                  placeholder="First Name"
+                  value={firstName}
+                  onChange={e => setFirstName(e.target.value)}
+                  required
+                  className={inputClass}
+                />
+                <input
+                  type="text"
+                  placeholder="Last Name"
+                  value={lastName}
+                  onChange={e => setLastName(e.target.value)}
+                  required
+                  className={inputClass}
+                />
+              </div>
               <input
                 type="email"
                 placeholder="Email"
