@@ -8,11 +8,7 @@ const inputClass =
   'w-full bg-input border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/50 text-base';
 
 export default function Login() {
-  useEffect(() => {
-    base44.auth.isAuthenticated().then(authed => {
-      if (authed) window.location.href = '/home';
-    });
-  }, []);
+
 
   const [mode, setMode] = useState('landing'); // landing | login | register-info | register-role | otp
   const [role, setRole] = useState(null); // 'parent' | 'child'
