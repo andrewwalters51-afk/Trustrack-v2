@@ -125,7 +125,7 @@ export default function Login() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-semibold text-foreground text-base">Create Account</p>
-                    <p className="text-muted-foreground text-sm mt-0.5">New to Trustr? Get started</p>
+                    <p className="text-muted-foreground text-sm mt-0.5">New to Trustrack? Get started</p>
                   </div>
                   <ArrowRight size={18} className="text-primary group-hover:translate-x-1 transition-transform" />
                 </div>
