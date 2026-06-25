@@ -39,7 +39,7 @@ export default function TestChildView() {
 
 
   useEffect(() => {
-    base44.auth.me().then(user => setCurrentUser(user)).catch(() => {});
+    base44.auth.me().then((user) => setCurrentUser(user)).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -48,9 +48,9 @@ export default function TestChildView() {
       if (data.length > 0) {
         setSelectedFamily(data[0]);
         // Use first young adult from members array, fall back to legacy field
-        const firstYA = data[0].members?.find(m => m.role === 'young_adult');
+        const firstYA = data[0].members?.find((m) => m.role === 'young_adult');
         const firstName = (firstYA?.name || data[0].young_adult_name)?.split(' ')[0] || '';
-        if (firstName) setMockUser(u => ({ ...u, full_name: firstName }));
+        if (firstName) setMockUser((u) => ({ ...u, full_name: firstName }));
       }
     });
   }, []);
@@ -114,17 +114,17 @@ export default function TestChildView() {
       longitude: lng,
       message: 'NEEDS HELP'
     });
-    
+
     // Create SOS notifications for all parents (members array + fallback to parent_id)
-    const parentMembers = selectedFamily.members?.filter(m => m.role === 'parent') || [];
-    const allParentIds = new Set(parentMembers.map(p => p.id));
+    const parentMembers = selectedFamily.members?.filter((m) => m.role === 'parent') || [];
+    const allParentIds = new Set(parentMembers.map((p) => p.id));
     if (selectedFamily.parent_id && !allParentIds.has(selectedFamily.parent_id)) {
       allParentIds.add(selectedFamily.parent_id);
     }
     const parentIds = Array.from(allParentIds);
     console.log('📩 Creating SOS notifications for parents:', parentIds);
-    console.log('📝 Family data:', { 
-      members: selectedFamily.members, 
+    console.log('📝 Family data:', {
+      members: selectedFamily.members,
       parent_id: selectedFamily.parent_id,
       young_adult_id: selectedFamily.young_adult_id
     });
@@ -143,14 +143,14 @@ export default function TestChildView() {
         const created = await base44.entities.Notification.create(payload);
         console.log('✅ [SOS] Notification created:', { id: created.id, recipient_id: created.recipient_id, type: created.type, read: created.read });
       }
-      
+
       // Verify creation
       const createdNotifications = await base44.entities.Notification.filter(
         { family_id: selectedFamily.id, type: 'sos' },
         '-created_date',
         10
       );
-      console.log('📋 [SOS] Recently created SOS notifications:', createdNotifications.map(n => ({
+      console.log('📋 [SOS] Recently created SOS notifications:', createdNotifications.map((n) => ({
         id: n.id,
         recipient_id: n.recipient_id,
         read: n.read,
@@ -159,7 +159,7 @@ export default function TestChildView() {
     } else {
       console.log('⚠️ [SOS] No parent members found in family');
     }
-    
+
     addLog('🚨 SOS sent to parent', 'sos');
     setRecentAction('sos');
     setTimeout(() => setRecentAction(null), 4000);
@@ -173,15 +173,15 @@ export default function TestChildView() {
     try {const pos = await getLocation();lat = pos.coords.latitude;lng = pos.coords.longitude;} catch (e) {}
     const senderId = currentUser?.id || selectedFamily.young_adult_id || mockUser.id;
     const senderName = currentUser?.full_name || currentUser?.display_name || mockUser.full_name;
-    
+
     console.log('📍 [CheckIn] Starting check-in flow');
     console.log('📝 [CheckIn] Sender info:', { senderId, senderName });
-    console.log('👨‍👩‍👧‍👦 [CheckIn] Family data:', { 
+    console.log('👨‍👩‍👧‍👦 [CheckIn] Family data:', {
       familyId: selectedFamily.id,
       members: selectedFamily.members,
       parent_id: selectedFamily.parent_id
     });
-    
+
     await base44.entities.SafetyEvent.create({
       family_id: selectedFamily.id,
       sender_id: senderId,
@@ -192,16 +192,16 @@ export default function TestChildView() {
       message: "I'm safe"
     });
     console.log('✅ [CheckIn] SafetyEvent created');
-    
+
     // Create notifications for all parents (members array + fallback to parent_id)
-    const parentMembers = selectedFamily.members?.filter(m => m.role === 'parent') || [];
-    const allParentIds = new Set(parentMembers.map(p => p.id));
+    const parentMembers = selectedFamily.members?.filter((m) => m.role === 'parent') || [];
+    const allParentIds = new Set(parentMembers.map((p) => p.id));
     if (selectedFamily.parent_id && !allParentIds.has(selectedFamily.parent_id)) {
       allParentIds.add(selectedFamily.parent_id);
     }
     const parentIds = Array.from(allParentIds);
     console.log('📩 [CheckIn] Creating checkin notifications for parents:', parentIds);
-    
+
     if (parentIds.length > 0) {
       for (const parentId of parentIds) {
         const payload = {
@@ -217,50 +217,50 @@ export default function TestChildView() {
         const created = await base44.entities.Notification.create(payload);
         console.log('✅ [CheckIn] Notification created:', { id: created.id, recipient_id: created.recipient_id, type: created.type, read: created.read });
       }
-      
+
       // Verify creation immediately
       const createdNotifications = await base44.entities.Notification.filter(
         { family_id: selectedFamily.id, type: 'checkin' },
         '-created_date',
         5
       );
-      console.log('📋 [CheckIn] Verifying created notifications:', createdNotifications.map(n => ({
+      console.log('📋 [CheckIn] Verifying created notifications:', createdNotifications.map((n) => ({
         id: n.id,
         recipient_id: n.recipient_id,
         read: n.read,
         created_date: n.created_date
       })));
-      
+
       addLog(`✅ Check-in sent! Notified ${parentIds.length} parent(s)`, 'success');
     } else {
       console.log('⚠️ [CheckIn] No parent members found in family');
       addLog('⚠️ No parents found to notify', 'error');
     }
-    
+
     setRecentAction('checkin');
     setTimeout(() => setRecentAction(null), 4000);
     setCheckinLoading(false);
   };
 
   return (
-    <div 
+    <div
       className="min-h-screen bg-background px-5 pb-24 max-w-md mx-auto relative"
-      style={{ paddingTop: 'calc(40px + env(safe-area-inset-top))' }}
-    >
+      style={{ paddingTop: 'calc(40px + env(safe-area-inset-top))' }}>
+      
       {/* Notification subscriptions */}
       <NotificationManager
         currentUser={currentUser}
         role="young_adult"
         onSosBanner={() => {}}
         onCheckinBanner={() => {}}
-        onLocationCheckBanner={setLocationCheckBanner}
-      />
+        onLocationCheckBanner={setLocationCheckBanner} />
+      
 
       {/* Location check banner */}
       <AnimatePresence>
-        {locationCheckBanner && (
-          <LocationCheckBanner notification={locationCheckBanner} onDismiss={handleDismissLocationCheck} />
-        )}
+        {locationCheckBanner &&
+        <LocationCheckBanner notification={locationCheckBanner} onDismiss={handleDismissLocationCheck} />
+        }
       </AnimatePresence>
 
       {/* Dev banner */}
@@ -271,77 +271,77 @@ export default function TestChildView() {
       {/* Family selector */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-6">
         <p className="text-xs text-muted-foreground font-medium tracking-wider mb-2 uppercase">Family Group Name</p>
-        {families.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No families found — create one first.</p>
-        ) : (
-          <button
-            onClick={() => setShowFamilySelector(true)}
-            className="w-full bg-input border border-border rounded-lg px-4 py-3 text-sm text-foreground flex items-center justify-between hover:bg-accent/50 transition-colors select-none"
-          >
+        {families.length === 0 ?
+        <p className="text-muted-foreground text-sm">No families found — create one first.</p> :
+
+        <button
+          onClick={() => setShowFamilySelector(true)}
+          className="w-full bg-input border border-border rounded-lg px-4 py-3 text-sm text-foreground flex items-center justify-between hover:bg-accent/50 transition-colors select-none">
+          
             <span className="truncate">
               {selectedFamily?.name || 'Select a family'}
             </span>
             <ChevronDown size={16} className="text-muted-foreground flex-shrink-0 ml-2" />
           </button>
-        )}
+        }
       </div>
 
       {/* Family selector modal */}
       <AnimatePresence>
-        {showFamilySelector && (
-          <>
+        {showFamilySelector &&
+        <>
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowFamilySelector(false)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60]"
-            />
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowFamilySelector(false)}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60]" />
+          
             <motion.div
-              initial={{ opacity: 0, y: 100 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 100 }}
-              className="fixed bottom-0 left-0 right-0 bg-card border-t border-border rounded-t-3xl z-[61] max-h-[70vh] overflow-hidden"
-            >
+            initial={{ opacity: 0, y: 100 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 100 }}
+            className="fixed bottom-0 left-0 right-0 bg-card border-t border-border rounded-t-3xl z-[61] max-h-[70vh] overflow-hidden">
+            
               <div className="flex items-center justify-between p-4 border-b border-border">
                 <p className="font-semibold text-foreground">Select Family</p>
                 <button
-                  onClick={() => setShowFamilySelector(false)}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-accent/50 transition-colors select-none"
-                >
+                onClick={() => setShowFamilySelector(false)}
+                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-accent/50 transition-colors select-none">
+                
                   <X size={18} className="text-muted-foreground" />
                 </button>
               </div>
               <div className="overflow-y-auto max-h-[50vh] p-4 space-y-2">
                 {families.map((f) => {
-                  const firstYA = f.members?.find(m => m.role === 'young_adult');
-                  const yaName = (firstYA?.name || f.young_adult_name)?.split(' ')[0] || '';
-                  return (
-                    <button
-                      key={f.id}
-                      onClick={() => {
-                        setSelectedFamily(f);
-                        if (yaName) setMockUser(u => ({ ...u, full_name: yaName }));
-                        setShowFamilySelector(false);
-                      }}
-                      className={`w-full p-4 rounded-xl border text-left transition-all select-none ${
-                        selectedFamily?.id === f.id
-                          ? 'bg-primary/10 border-primary/40'
-                          : 'bg-input border-border hover:bg-accent/50'
-                      }`}
-                    >
+                const firstYA = f.members?.find((m) => m.role === 'young_adult');
+                const yaName = (firstYA?.name || f.young_adult_name)?.split(' ')[0] || '';
+                return (
+                  <button
+                    key={f.id}
+                    onClick={() => {
+                      setSelectedFamily(f);
+                      if (yaName) setMockUser((u) => ({ ...u, full_name: yaName }));
+                      setShowFamilySelector(false);
+                    }}
+                    className={`w-full p-4 rounded-xl border text-left transition-all select-none ${
+                    selectedFamily?.id === f.id ?
+                    'bg-primary/10 border-primary/40' :
+                    'bg-input border-border hover:bg-accent/50'}`
+                    }>
+                    
                       <p className="font-medium text-sm text-foreground">{f.name}</p>
                       <p className="text-xs text-muted-foreground mt-1">
                         Parent: {f.parent_name || f.parent_id}
                         {yaName && ` · Young Adult: ${yaName}`}
                       </p>
-                    </button>
-                  );
-                })}
+                    </button>);
+
+              })}
               </div>
             </motion.div>
           </>
-        )}
+        }
       </AnimatePresence>
 
       {/* Mock child name */}
@@ -361,8 +361,8 @@ export default function TestChildView() {
         <p className="text-destructive text-xs mb-3 bg-destructive/10 rounded-lg px-3 py-2">{locationError}</p>
         }
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Shield size={13} />
-          <span>Sends real location data to the selected family</span>
+          <Shield size={13} className="hidden" />
+          <span className="hidden">Sends real location data to the selected family</span>
         </div>
         {lastUpdate &&
         <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
@@ -451,6 +451,6 @@ export default function TestChildView() {
         </div>
       }
       <BottomNav role="young_adult" />
-    </div>
-  );
+    </div>);
+
 }
