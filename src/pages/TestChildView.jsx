@@ -420,7 +420,7 @@ export default function TestChildView() {
           </motion.button>
         </div>
 
-        <div className="text-center w-full">
+        <div className="text-center w-full flex justify-center">
           <p className="text-xs text-muted-foreground mb-4 hidden">Sends check-in to parent</p>
           <motion.button
             onClick={sendCheckIn}
