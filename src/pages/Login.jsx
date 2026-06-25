@@ -55,7 +55,8 @@ export default function Login() {
     if (!lastName.trim()) {setRegError('Last name is required.');return;}
     if (!regAge || isNaN(regAge) || Number(regAge) < 1 || Number(regAge) > 120) {setRegError('Please enter a valid age.');return;}
     if (!/\S+@\S+\.\S+/.test(regEmail)) {setRegError('Please enter a valid email.');return;}
-    if (regPassword.length < 6) {setRegError('Password must be at least 6 characters.');return;}
+    const passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    if (!passwordRegex.test(regPassword)) {setRegError('Password must be at least 8 characters with 1 uppercase, 1 number, and 1 special character.');return;}
     if (regPassword !== regConfirm) {setRegError('Passwords do not match.');return;}
     setMode('register-role');
   };
@@ -255,6 +256,7 @@ export default function Login() {
               onChange={(e) => setRegPassword(e.target.value)}
               required
               className={inputClass} />
+              <p className="text-xs text-muted-foreground -mt-2">Min 8 characters · 1 uppercase · 1 number · 1 special character</p>
             
               <input
               type="password"
