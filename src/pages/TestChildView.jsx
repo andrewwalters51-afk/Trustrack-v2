@@ -361,8 +361,8 @@ export default function TestChildView() {
         <p className="text-destructive text-xs mb-3 bg-destructive/10 rounded-lg px-3 py-2">{locationError}</p>
         }
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Shield size={13} className="hidden" />
-          <span className="hidden">Sends real location data to the selected family</span>
+          
+          
         </div>
         {lastUpdate &&
         <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
