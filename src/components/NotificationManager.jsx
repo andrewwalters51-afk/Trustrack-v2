@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
+import { getLocationCheckSoundPreference, playLocationCheckSound } from '@/lib/locationCheckSounds';
 
 export default function NotificationManager({ currentUser, role, onSosBanner, onCheckinBanner, onLocationCheckBanner }) {
   const audioContextRef = useRef(null);
@@ -207,8 +208,9 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
         console.log('📍 [NotificationManager] Calling onLocationCheckBanner with:', notification);
         console.log('📍 [NotificationManager] onLocationCheckBanner callback exists:', !!callbackRefs.current.onLocationCheckBanner);
         callbackRefs.current.onLocationCheckBanner(notification);
-        console.log('📍 [NotificationManager] Calling playUnhappySound');
-        playUnhappySound();
+        const soundId = getLocationCheckSoundPreference();
+        console.log('📍 [NotificationManager] Playing location check sound:', soundId);
+        playLocationCheckSound(soundId);
       } else {
         console.log('⚠️ [NotificationManager] Unknown notification type:', notification.type);
       }

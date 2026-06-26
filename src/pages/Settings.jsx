@@ -3,9 +3,12 @@ import { base44 } from '@/api/base44Client';
 import { Moon, Sun, Monitor, User, Trash2, Lock, ChevronRight, Copy, Check, Users, UserMinus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { useFamily } from '@/lib/familyContext';
+import LocationCheckSoundPicker from '@/components/LocationCheckSoundPicker';
 
 export default function Settings({ currentUser }) {
   const navigate = useNavigate();
+  const { role } = useFamily();
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
   const [colorTheme, setColorTheme] = useState(() => localStorage.getItem('colorTheme') || 'teal');
   const [showPrivacy, setShowPrivacy] = useState(false);
@@ -146,6 +149,9 @@ export default function Settings({ currentUser }) {
           ))}
         </div>
       </div>
+
+      {/* Location Check Sound — young adults only */}
+      {role === 'young_adult' && <LocationCheckSoundPicker />}
 
       {/* Color Themes */}
       <div className="bg-card border border-border rounded-2xl p-4 mb-4">
