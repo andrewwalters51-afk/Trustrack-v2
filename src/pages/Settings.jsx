@@ -80,7 +80,7 @@ export default function Settings({ currentUser }) {
     setColorTheme(color);
     localStorage.setItem('colorTheme', color);
     const root = document.documentElement;
-    root.style.setProperty('--primary', colorThemes[color].primary);
+    root.style.setProperty('--primary', (colorThemes[color] || colorThemes.teal).primary);
   };
 
   // Apply theme on mount
