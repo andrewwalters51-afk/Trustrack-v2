@@ -316,9 +316,9 @@ export default function ParentMap({ currentUser }) {
           <button
             key={m.id}
             onClick={() => setSelectedMember(m)}
-            className={`px-8 py-3 rounded-full text-sm font-medium transition-all text-[#f2e3e3] bg-[#f9157c] ${
+            className={`px-8 py-3 rounded-full text-sm font-medium transition-all ${
             selectedMember?.id === m.id ?
-            "border border-primary/40" :
+            'bg-primary/20 border border-primary/40 text-primary' :
             'bg-card/65 border border-border text-muted-foreground hover:text-foreground'}`
             }>
             
