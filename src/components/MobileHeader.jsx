@@ -34,7 +34,7 @@ export default function MobileHeader({ title, showBack, onBack }) {
             <ChevronLeft size={28} className="text-muted-foreground" />
           </button>
         )}
-        <h1 className="text-2xl font-bold font-heading text-primary">{title}</h1>
+        <h1 className="text-2xl font-bold font-heading gradient-text">{title}</h1>
       </div>
     </header>
   );

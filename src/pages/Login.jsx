@@ -114,21 +114,21 @@ export default function Login() {
           
             <div className="text-center mb-12">
               <div className="mb-5">
-                <h1 className="text-5xl font-bold font-heading text-primary tracking-tight">Trustrack</h1>
+                <h1 className="text-5xl font-bold font-heading gradient-text tracking-tight">Trustrack</h1>
               </div>
               <p className="text-muted-foreground mt-2">Connected. Transparent. Safe.</p>
             </div>
             <div className="space-y-3">
               <button
               onClick={() => setMode('register-info')}
-              className="w-full p-5 rounded-2xl bg-primary/10 border border-primary/30 hover:bg-primary/15 transition-all duration-200 text-left group">
+              className="w-full p-5 rounded-2xl bg-accent-warm/10 border border-accent-warm/30 hover:bg-accent-warm/15 transition-all duration-200 text-left group">
               
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-semibold text-foreground text-base">Create Account</p>
                     <p className="text-muted-foreground text-sm mt-0.5">New to Trustrack? Get started</p>
                   </div>
-                  <ArrowRight size={18} className="text-primary group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight size={18} className="text-accent-warm group-hover:translate-x-1 transition-transform" />
                 </div>
               </button>
               <button
@@ -157,7 +157,7 @@ export default function Login() {
           className="w-full max-w-sm">
           
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold font-heading text-primary mb-2">Trustrack</h2>
+              <h2 className="text-3xl font-bold font-heading gradient-text mb-2">Trustrack</h2>
               <h2 className="text-2xl font-bold font-heading text-foreground">Welcome back</h2>
               <p className="text-muted-foreground text-sm mt-1">Log in to your account</p>
             </div>
@@ -187,7 +187,7 @@ export default function Login() {
                 {loginLoading ? 'Logging in...' : 'Log In'}
               </button>
               <div className="text-center">
-                <Link to="/forgot-password" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link to="/forgot-password" className="text-sm text-muted-foreground hover:text-accent-warm transition-colors">
                   Forgot password?
                 </Link>
               </div>
@@ -208,7 +208,7 @@ export default function Login() {
           className="w-full max-w-sm">
           
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold font-heading text-primary mb-2">Trustrack</h2>
+              <h2 className="text-3xl font-bold font-heading gradient-text mb-2">Trustrack</h2>
               <h2 className="text-2xl font-bold font-heading text-foreground">Create Account</h2>
               <p className="text-muted-foreground text-sm mt-1">Step 1 of 2 — Your details</p>
             </div>
@@ -290,7 +290,7 @@ export default function Login() {
           className="w-full max-w-sm">
           
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold font-heading text-primary mb-2">Trustrack</h2>
+              <h2 className="text-3xl font-bold font-heading gradient-text mb-2">Trustrack</h2>
               <h2 className="text-2xl font-bold font-heading text-foreground">Who are you?</h2>
               <p className="text-muted-foreground text-sm mt-1">Step 2 of 2 — Choose your role</p>
             </div>
@@ -298,11 +298,11 @@ export default function Login() {
               <button
               onClick={() => handleRegister('parent')}
               disabled={regLoading}
-              className="w-full p-5 rounded-2xl bg-primary/10 border border-primary/30 hover:bg-primary/15 transition-all duration-200 text-left group disabled:opacity-50">
+              className="w-full p-5 rounded-2xl bg-accent-warm/10 border border-accent-warm/30 hover:bg-accent-warm/15 transition-all duration-200 text-left group disabled:opacity-50">
               
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center flex-shrink-0">
-                    <Users size={20} className="text-primary" />
+                  <div className="w-10 h-10 rounded-xl bg-accent-warm/20 flex items-center justify-center flex-shrink-0">
+                    <Users size={20} className="text-accent-warm" />
                   </div>
                   <div>
                     <p className="font-semibold text-foreground text-base">I'm a Parent</p>
@@ -344,7 +344,7 @@ export default function Login() {
           className="w-full max-w-sm">
           
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold font-heading text-primary mb-2">Trustrack</h2>
+              <h2 className="text-3xl font-bold font-heading gradient-text mb-2">Trustrack</h2>
               <h2 className="text-2xl font-bold font-heading text-foreground">Verify Email</h2>
               <p className="text-muted-foreground text-sm mt-1">We sent a code to <span className="text-foreground">{regEmail}</span></p>
             </div>
@@ -367,7 +367,7 @@ export default function Login() {
               
                 {otpLoading ? 'Verifying...' : 'Verify & Continue'}
               </button>
-              <button type="button" onClick={resendOtp} className="w-full text-sm text-muted-foreground hover:text-primary transition-colors text-center">
+              <button type="button" onClick={resendOtp} className="w-full text-sm text-muted-foreground hover:text-accent-warm transition-colors text-center">
                 Resend code
               </button>
             </form>

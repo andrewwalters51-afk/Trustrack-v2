@@ -104,7 +104,7 @@ export default function Onboarding({ currentUser }) {
         className="w-full max-w-sm"
       >
         <div className="text-center mb-10">
-          <h1 className="text-4xl font-bold font-heading text-primary tracking-tight mb-2">Trustrack</h1>
+          <h1 className="text-4xl font-bold font-heading gradient-text tracking-tight mb-2">Trustrack</h1>
           <p className="text-muted-foreground mt-2 text-sm">Connected. Transparent. Safe.</p>
         </div>
 
@@ -113,14 +113,14 @@ export default function Onboarding({ currentUser }) {
           <div className="space-y-3">
             <button
               onClick={() => { setError(''); setStep('parent-choose'); }}
-              className="w-full p-5 rounded-2xl bg-primary/10 border border-primary/30 hover:bg-primary/15 transition-all duration-200 text-left group"
+              className="w-full p-5 rounded-2xl bg-accent-warm/10 border border-accent-warm/30 hover:bg-accent-warm/15 transition-all duration-200 text-left group"
             >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-semibold text-foreground text-base">I'm the Parent</p>
                   <p className="text-muted-foreground text-sm mt-1">Create or join a family group</p>
                 </div>
-                <ArrowRight size={18} className="text-primary group-hover:translate-x-1 transition-transform" />
+                <ArrowRight size={18} className="text-accent-warm group-hover:translate-x-1 transition-transform" />
               </div>
             </button>
             <button
@@ -146,14 +146,14 @@ export default function Onboarding({ currentUser }) {
             </button>
             <button
               onClick={() => { setError(''); setStep('create'); }}
-              className="w-full p-5 rounded-2xl bg-primary/10 border border-primary/30 hover:bg-primary/15 transition-all duration-200 text-left group"
+              className="w-full p-5 rounded-2xl bg-accent-warm/10 border border-accent-warm/30 hover:bg-accent-warm/15 transition-all duration-200 text-left group"
             >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-semibold text-foreground text-base">Start a new family group</p>
                   <p className="text-muted-foreground text-sm mt-1">Create a group and invite your child</p>
                 </div>
-                <ArrowRight size={18} className="text-primary group-hover:translate-x-1 transition-transform" />
+                <ArrowRight size={18} className="text-accent-warm group-hover:translate-x-1 transition-transform" />
               </div>
             </button>
             <button
@@ -202,9 +202,9 @@ export default function Onboarding({ currentUser }) {
           <div className="space-y-4 text-center">
             <div className="p-6 rounded-2xl bg-card border border-border">
               <p className="text-muted-foreground text-sm mb-3">Share this code with your young adult</p>
-              <div className="text-4xl font-bold font-mono text-primary tracking-widest mb-4">{inviteCode}</div>
+              <div className="text-4xl font-bold font-mono gradient-text tracking-widest mb-4">{inviteCode}</div>
               <button onClick={copyCode} className="flex items-center gap-2 mx-auto text-sm text-muted-foreground hover:text-foreground transition-colors">
-                {copied ? <Check size={14} className="text-primary" /> : <Copy size={14} />}
+                {copied ? <Check size={14} className="text-accent-warm" /> : <Copy size={14} />}
                 {copied ? 'Copied!' : 'Copy code'}
               </button>
             </div>
@@ -251,9 +251,9 @@ export default function Onboarding({ currentUser }) {
             <button onClick={() => { setError(''); setStep('parent-join'); }} className="text-muted-foreground text-sm hover:text-foreground flex items-center gap-1">
               ← Back
             </button>
-            <div className="p-5 rounded-2xl bg-card border border-primary/30 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
-                <Users size={22} className="text-primary" />
+            <div className="p-5 rounded-2xl bg-card border border-accent-warm/30 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-accent-warm/10 flex items-center justify-center mx-auto mb-3">
+                <Users size={22} className="text-accent-warm" />
               </div>
               <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Family found</p>
               <p className="text-xl font-bold text-foreground">{foundFamily.name}</p>

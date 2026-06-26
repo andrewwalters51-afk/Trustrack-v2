@@ -95,7 +95,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: radial-gradient(ellipse 700px 500px at 50% 0%, rgba(107, 33, 168, 0.18), rgba(190, 24, 93, 0.10), transparent 70%);
+    background: radial-gradient(circle 800px at 50% 35%, rgba(107, 33, 168, 0.45), rgba(190, 24, 93, 0.22), transparent 65%);
     pointer-events: none;
     z-index: 0;
   }
@@ -127,6 +127,14 @@
 
 .gradient-btn:disabled {
   opacity: 0.5;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #FF6B00, #E91E8C);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .teal-glow {

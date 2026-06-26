@@ -346,7 +346,7 @@ export default function TestChildView() {
 
       {/* Mock child name */}
       <div className="mb-6 text-center">
-        <h2 className="text-3xl font-bold text-foreground">Hi {(currentUser?.display_name || currentUser?.full_name || mockUser.full_name || 'there').split(' ')[0]}</h2>
+        <h2 className="text-3xl font-bold gradient-text">Hi {(currentUser?.display_name || currentUser?.full_name || mockUser.full_name || 'there').split(' ')[0]}</h2>
       </div>
 
       {/* Sharing status card */}
@@ -376,7 +376,7 @@ export default function TestChildView() {
               Pause Sharing
             </button> :
 
-          <button onClick={startSharing} disabled={!selectedFamily} className="text-xs text-primary border border-primary/30 rounded-lg px-3 py-1.5 hover:bg-primary/10 transition-colors disabled:opacity-40 select-none">
+          <button onClick={startSharing} disabled={!selectedFamily} className="text-xs text-accent-warm border border-accent-warm/30 rounded-lg px-3 py-1.5 hover:bg-accent-warm/10 transition-colors disabled:opacity-40 select-none">
               Start Sharing
             </button>
           }

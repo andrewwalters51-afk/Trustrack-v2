@@ -175,10 +175,10 @@ export default function ParentMap({ currentUser }) {
           onClick={handleCheckNow}
           disabled={checking}
           whileTap={{ scale: 0.95 }}
-          className="w-48 h-48 rounded-full bg-primary/15 border-2 border-primary/50 flex flex-col items-center justify-center gap-3 hover:bg-primary/25 transition-all teal-glow disabled:opacity-50 mb-6"
+          className="w-48 h-48 rounded-full gradient-btn flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all disabled:opacity-50 mb-6"
         >
-          <Eye size={42} className={`text-primary ${checking ? 'animate-pulse' : ''}`} />
-          <span className="text-primary font-bold text-lg tracking-wide">
+          <Eye size={42} className={`text-white ${checking ? 'animate-pulse' : ''}`} />
+          <span className="text-white font-bold text-lg tracking-wide">
             {checking ? 'Checking...' : 'Check Location Now'}
           </span>
         </motion.button>

@@ -67,10 +67,10 @@ export default function ChildJoin() {
       >
         {/* Branding */}
         <div className="text-center mb-10">
-          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4 teal-glow">
-            <Shield size={32} className="text-primary" />
+          <div className="w-16 h-16 rounded-2xl bg-accent-warm/10 flex items-center justify-center mx-auto mb-4 teal-glow">
+            <Shield size={32} className="text-accent-warm" />
           </div>
-          <h1 className="text-3xl font-bold font-heading text-foreground">SafeTrace</h1>
+          <h1 className="text-3xl font-bold font-heading gradient-text">SafeTrace</h1>
           <p className="text-muted-foreground mt-2 text-sm">Connected. Transparent. Safe.</p>
         </div>
 
