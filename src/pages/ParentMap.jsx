@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
 import MapView from '@/components/MapView';
-import { Eye, User, MapPin, Clock, X, Bell, ExternalLink, AlertTriangle } from 'lucide-react';
+import { Eye, EyeOff, User, MapPin, Clock, X, Bell, ExternalLink, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Timestamp from '@/components/Timestamp';
 
@@ -14,6 +14,7 @@ export default function ParentMap({ currentUser }) {
   const [liveLocation, setLiveLocation] = useState(null);
   const [showMap, setShowMap] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [isTracking, setIsTracking] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
   const [sosBanner, setSosBanner] = useState(null);
 
@@ -139,11 +140,33 @@ export default function ParentMap({ currentUser }) {
     await Promise.all(notificationPromises);
 
     setShowMap(true);
+    setIsTracking(true);
     setChecking(false);
     loadCheckins();
 
     // Auto-hide map after 5 minutes
-    setTimeout(() => setShowMap(false), 5 * 60 * 1000);
+    setTimeout(() => {
+      setShowMap(false);
+      setIsTracking(false);
+    }, 5 * 60 * 1000);
+  };
+
+  const handleStopTracking = async () => {
+    setShowMap(false);
+    setIsTracking(false);
+
+    // Notify the selected young adult that tracking has ended
+    await base44.entities.Notification.create({
+      family_id: family.id,
+      recipient_id: selectedMember.id,
+      type: 'location_checked',
+      title: 'Tracking ended',
+      message: "You're no longer being tracked",
+      sender_id: currentUser.id,
+      sender_name: currentUser.full_name || currentUser.email,
+      related_id: currentUser.id,
+      read: false
+    });
   };
 
   const handleOpenInMaps = () => {
@@ -262,17 +285,33 @@ export default function ParentMap({ currentUser }) {
 
       {/* Centered Check Now button */}
       <div className="flex flex-col items-center pt-[10vh]">
-        <motion.button
-          onClick={handleCheckNow}
-          disabled={checking}
-          whileTap={{ scale: 0.95 }}
-          className="w-48 h-48 rounded-full gradient-btn flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all disabled:opacity-50 mb-6">
-          
-          <Eye size={42} className={`text-white ${checking ? 'animate-pulse' : ''}`} />
-          <span className="text-white font-bold tracking-wide text-base">
-            {checking ? 'Checking...' : 'Check Location Now'}
-          </span>
-        </motion.button>
+        {isTracking ? (
+          <motion.button
+            onClick={handleStopTracking}
+            whileTap={{ scale: 0.95 }}
+            className="w-48 h-48 flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all mb-6"
+            style={{
+              background: 'linear-gradient(135deg, #ff4444, #cc0000)',
+              clipPath: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)'
+            }}>
+            <EyeOff size={42} className="text-white" />
+            <span className="text-white font-bold tracking-wide text-base">
+              Stop Tracking
+            </span>
+          </motion.button>
+        ) : (
+          <motion.button
+            onClick={handleCheckNow}
+            disabled={checking}
+            whileTap={{ scale: 0.95 }}
+            className="w-48 h-48 rounded-full gradient-btn flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all disabled:opacity-50 mb-6">
+            
+            <Eye size={42} className={`text-white ${checking ? 'animate-pulse' : ''}`} />
+            <span className="text-white font-bold tracking-wide text-base">
+              {checking ? 'Checking...' : 'Check Location Now'}
+            </span>
+          </motion.button>
+        )}
 
         {/* Selected member pill */}
         {youngAdults.length > 1 &&
