@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useFamily } from '@/lib/familyContext';
 import LocationCheckSoundPicker from '@/components/LocationCheckSoundPicker';
+import ParentAlertSoundPicker from '@/components/ParentAlertSoundPicker';
 
 export default function Settings({ currentUser }) {
   const navigate = useNavigate();
@@ -150,6 +151,9 @@ export default function Settings({ currentUser }) {
 
       {/* Location Check Sound — young adults only */}
       {role === 'young_adult' && <LocationCheckSoundPicker />}
+
+      {/* Alert Sounds — parents only */}
+      {role === 'parent' && <ParentAlertSoundPicker />}
 
       {/* Color Themes */}
       <div className="bg-card/65 border border-border rounded-2xl p-4 mb-4 opacity-65">

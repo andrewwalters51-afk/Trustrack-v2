@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { getLocationCheckSoundPreference, playLocationCheckSound } from '@/lib/locationCheckSounds';
+import { getLocationCheckSoundPreference, playLocationCheckSound, getSosSoundPreference, getCheckinSoundPreference } from '@/lib/locationCheckSounds';
 
 export default function NotificationManager({ currentUser, role, onSosBanner, onCheckinBanner, onLocationCheckBanner }) {
   const audioContextRef = useRef(null);
@@ -191,12 +191,12 @@ export default function NotificationManager({ currentUser, role, onSosBanner, on
         console.log('🚨 [NotificationManager] SOS ALERT - Triggering banner and sound for user:', currentUser?.id);
         console.log('🚨 [NotificationManager] Calling onSosBanner with:', notification);
         callbackRefs.current.onSosBanner(notification);
-        playWarningSound();
+        playLocationCheckSound(getSosSoundPreference());
       } else if (notification.type === 'checkin') {
         console.log('✅ [NotificationManager] CHECK-IN - Triggering banner and sound for user:', currentUser?.id);
         console.log('✅ [NotificationManager] Calling onCheckinBanner with:', notification);
         callbackRefs.current.onCheckinBanner(notification);
-        playHappySound();
+        playLocationCheckSound(getCheckinSoundPreference());
       } else if (notification.type === 'location_checked') {
         console.log('📍 [NotificationManager] LOCATION CHECKED - Triggering banner and sound for user:', currentUser?.id);
         console.log('📍 [NotificationManager] Notification details:', {

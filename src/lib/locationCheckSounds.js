@@ -2,6 +2,12 @@
 // Each function creates its own AudioContext so it's safe to call from anywhere.
 
 export const SOUND_OPTIONS = [
+  { id: 'chingy_bell', label: 'Chingy Bell' },
+  { id: 'chirp', label: 'Chirp' },
+  { id: 'epic_warning', label: 'Epic Warning' },
+  { id: 'plonk', label: 'Plonk' },
+  { id: 'alien_alert', label: 'Alien Alert' },
+  { id: 'whoop_warning', label: 'Whoop Warning' },
   { id: 'sneaky_blip', label: 'Sneaky Blip' },
   { id: 'boing', label: 'Boing!' },
   { id: 'fart_horn', label: 'Fart Horn' },
@@ -10,6 +16,16 @@ export const SOUND_OPTIONS = [
   { id: 'sad_trombone', label: 'Sad Trombone' },
   { id: 'ninja_alert', label: 'Ninja Alert' },
 ];
+
+// MP3-backed sounds mapped to their public CDN URLs
+const MP3_MAP = {
+  chingy_bell: 'https://media.base44.com/files/public/6a2a6208f9bb5ea6dfd5e20a/bbb4206ea_Chingybellsound.mp3',
+  chirp: 'https://media.base44.com/files/public/6a2a6208f9bb5ea6dfd5e20a/b53ac3d1d_Chirpsound.mp3',
+  epic_warning: 'https://media.base44.com/files/public/6a2a6208f9bb5ea6dfd5e20a/b56e4ba5b_epic-warning-hit-industrial-space.mp3',
+  plonk: 'https://media.base44.com/files/public/6a2a6208f9bb5ea6dfd5e20a/13a208609_plonksound.mp3',
+  alien_alert: 'https://media.base44.com/files/public/6a2a6208f9bb5ea6dfd5e20a/eec367c57_sound-alien-alert-noise.mp3',
+  whoop_warning: 'https://media.base44.com/files/public/6a2a6208f9bb5ea6dfd5e20a/cdcfd0610_whoop-warning-sound.mp3',
+};
 
 export const DEFAULT_SOUND_ID = 'ninja_alert';
 
@@ -186,6 +202,11 @@ const SOUND_MAP = {
 
 export function playLocationCheckSound(soundId) {
   try {
+    if (MP3_MAP[soundId]) {
+      const audio = new Audio(MP3_MAP[soundId]);
+      audio.play();
+      return;
+    }
     const fn = SOUND_MAP[soundId] || ninjaAlert;
     fn();
   } catch (e) {
@@ -203,4 +224,25 @@ export function setLocationCheckSoundPreference(soundId) {
 
 export function previewLocationCheckSound(soundId) {
   playLocationCheckSound(soundId);
+}
+
+// ---- Parent alert sound preferences (SOS & check-in) ----
+
+export const DEFAULT_SOS_SOUND_ID = 'epic_warning';
+export const DEFAULT_CHECKIN_SOUND_ID = 'chingy_bell';
+
+export function getSosSoundPreference() {
+  return localStorage.getItem('sosAlertSound') || DEFAULT_SOS_SOUND_ID;
+}
+
+export function setSosSoundPreference(soundId) {
+  localStorage.setItem('sosAlertSound', soundId);
+}
+
+export function getCheckinSoundPreference() {
+  return localStorage.getItem('checkinAlertSound') || DEFAULT_CHECKIN_SOUND_ID;
+}
+
+export function setCheckinSoundPreference(soundId) {
+  localStorage.setItem('checkinAlertSound', soundId);
 }
