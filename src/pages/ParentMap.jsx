@@ -18,8 +18,8 @@ export default function ParentMap({ currentUser }) {
   const [sosBanner, setSosBanner] = useState(null);
 
   // All young adult members
-  const youngAdults = family?.members?.filter(m => m.role === 'young_adult') || 
-    (family?.young_adult_id ? [{ id: family.young_adult_id, name: family.young_adult_name, role: 'young_adult' }] : []);
+  const youngAdults = family?.members?.filter((m) => m.role === 'young_adult') || (
+  family?.young_adult_id ? [{ id: family.young_adult_id, name: family.young_adult_name, role: 'young_adult' }] : []);
 
   useEffect(() => {
     if (!family?.id) return;
@@ -86,10 +86,10 @@ export default function ParentMap({ currentUser }) {
       parent_name: currentUser.full_name || currentUser.email,
       young_adult_id: selectedMember.id,
       latitude: loc?.latitude,
-      longitude: loc?.longitude,
+      longitude: loc?.longitude
     });
     console.log('✅ [ParentMap CheckNow] LocationCheck created');
-    
+
     // Create notification ONLY for the selected young adult
     // Do NOT use family.young_adult_id as it may be corrupted/incorrect
     const youngAdultIds = [selectedMember.id];
@@ -99,7 +99,7 @@ export default function ParentMap({ currentUser }) {
       parentUserId: currentUser.id,
       parentUserName: currentUser.full_name || currentUser.email
     });
-    
+
     const notificationPromises = youngAdultIds.map(async (yaId) => {
       const notificationPayload = {
         family_id: family.id,
@@ -123,7 +123,7 @@ export default function ParentMap({ currentUser }) {
       });
       return notification;
     });
-    
+
     await Promise.all(notificationPromises);
 
     setShowMap(true);
@@ -140,7 +140,7 @@ export default function ParentMap({ currentUser }) {
     // Use geo: URI scheme for mobile devices
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
     const isAndroid = /Android/.test(navigator.userAgent);
-    
+
     if (isIOS) {
       window.open(`http://maps.apple.com/?ll=${latitude},${longitude}`);
     } else if (isAndroid) {
@@ -163,8 +163,8 @@ export default function ParentMap({ currentUser }) {
         <p className="text-muted-foreground text-sm text-center mt-2">
           Share your invite code from Settings so young adults can join
         </p>
-      </div>
-    );
+      </div>);
+
   }
 
   return (
@@ -175,80 +175,80 @@ export default function ParentMap({ currentUser }) {
           onClick={handleCheckNow}
           disabled={checking}
           whileTap={{ scale: 0.95 }}
-          className="w-48 h-48 rounded-full gradient-btn flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all disabled:opacity-50 mb-6"
-        >
+          className="w-48 h-48 rounded-full gradient-btn flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all disabled:opacity-50 mb-6">
+          
           <Eye size={42} className={`text-white ${checking ? 'animate-pulse' : ''}`} />
-          <span className="text-white font-bold text-lg tracking-wide">
+          <span className="text-white font-bold tracking-wide text-base">
             {checking ? 'Checking...' : 'Check Location Now'}
           </span>
         </motion.button>
 
         {/* Selected member pill */}
-        {youngAdults.length > 1 && (
-          <div className="flex gap-2 mb-4">
-            {youngAdults.map(m => (
-              <button
-                key={m.id}
-                onClick={() => setSelectedMember(m)}
-                className={`px-8 py-3 rounded-full text-sm font-medium transition-all ${
-                  selectedMember?.id === m.id
-                    ? 'bg-primary/20 border border-primary/40 text-primary'
-                    : 'bg-card border border-border text-muted-foreground hover:text-foreground'
-                }`}
-              >
+        {youngAdults.length > 1 &&
+        <div className="flex gap-2 mb-4">
+            {youngAdults.map((m) =>
+          <button
+            key={m.id}
+            onClick={() => setSelectedMember(m)}
+            className={`px-8 py-3 rounded-full text-sm font-medium transition-all ${
+            selectedMember?.id === m.id ?
+            'bg-primary/20 border border-primary/40 text-primary' :
+            'bg-card border border-border text-muted-foreground hover:text-foreground'}`
+            }>
+            
                 {m.name}
               </button>
-            ))}
+          )}
           </div>
-        )}
+        }
       </div>
 
       {/* Live map overlay */}
       <AnimatePresence>
-        {showMap && liveLocation && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="w-full max-w-md rounded-2xl overflow-hidden border border-primary/40 relative mb-6"
-            style={{ height: 200 }}
-          >
+        {showMap && liveLocation &&
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          className="w-full max-w-md rounded-2xl overflow-hidden border border-primary/40 relative mb-6"
+          style={{ height: 200 }}>
+          
             <MapView
-              latitude={liveLocation?.latitude}
-              longitude={liveLocation?.longitude}
-              name={selectedMember?.name || family?.young_adult_name}
-              timestamp={liveLocation?.created_date}
-            />
+            latitude={liveLocation?.latitude}
+            longitude={liveLocation?.longitude}
+            name={selectedMember?.name || family?.young_adult_name}
+            timestamp={liveLocation?.created_date} />
+          
             <button
-              onClick={() => setShowMap(false)}
-              className="absolute top-2 right-2 z-50 w-7 h-7 rounded-full bg-card/90 backdrop-blur border border-border flex items-center justify-center text-muted-foreground hover:text-foreground"
-            >
+            onClick={() => setShowMap(false)}
+            className="absolute top-2 right-2 z-50 w-7 h-7 rounded-full bg-card/90 backdrop-blur border border-border flex items-center justify-center text-muted-foreground hover:text-foreground">
+            
               <X size={13} />
             </button>
           </motion.div>
-        )}
+        }
       </AnimatePresence>
 
       {/* Open in Maps button */}
       <AnimatePresence>
-        {showMap && liveLocation && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            className="flex justify-center mb-6"
-          >
+        {showMap && liveLocation &&
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.9 }}
+          className="flex justify-center mb-6">
+          
             <button
-              onClick={handleOpenInMaps}
-              className="w-14 h-14 rounded-full bg-destructive/15 border-2 border-destructive/60 flex items-center justify-center text-destructive hover:bg-destructive/25 transition-all coral-glow pulse-ring"
-            >
+            onClick={handleOpenInMaps}
+            className="w-14 h-14 rounded-full bg-destructive/15 border-2 border-destructive/60 flex items-center justify-center text-destructive hover:bg-destructive/25 transition-all coral-glow pulse-ring">
+            
               <ExternalLink size={20} />
             </button>
           </motion.div>
-        )}
+        }
       </AnimatePresence>
 
 
-    </div>
-  );
+    </div>);
+
 }
