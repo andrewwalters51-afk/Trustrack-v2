@@ -182,7 +182,7 @@ export default function Login() {
               <button
               type="submit"
               disabled={loginLoading}
-              className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all disabled:opacity-50">
+              className="w-full py-3.5 gradient-btn font-semibold transition-all disabled:opacity-50">
               
                 {loginLoading ? 'Logging in...' : 'Log In'}
               </button>
@@ -269,7 +269,7 @@ export default function Login() {
               {regError && <p className="text-destructive text-sm">{regError}</p>}
               <button
               type="submit"
-              className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all">
+              className="w-full py-3.5 gradient-btn font-semibold transition-all">
               
                 Continue
               </button>
@@ -363,7 +363,7 @@ export default function Login() {
               <button
               type="submit"
               disabled={otpLoading}
-              className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all disabled:opacity-50">
+              className="w-full py-3.5 gradient-btn font-semibold transition-all disabled:opacity-50">
               
                 {otpLoading ? 'Verifying...' : 'Verify & Continue'}
               </button>

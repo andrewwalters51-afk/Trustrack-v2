@@ -29,14 +29,14 @@ export default function BottomNav({ role }) {
               key={path}
               to={path}
               className={`flex-1 flex flex-col items-center gap-1 py-3 px-4 transition-all duration-200 select-none ${
-                active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                active ? 'text-accent-warm' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <div className="relative select-none">
                 <Icon size={20} strokeWidth={active ? 2.5 : 1.8} className="select-none" />
               </div>
-              <span className={`text-[11px] font-medium select-none ${active ? 'text-primary' : ''}`}>{label}</span>
-              {active && <div className="absolute bottom-0 w-8 h-0.5 bg-primary rounded-full" />}
+              <span className={`text-[11px] font-medium select-none ${active ? 'text-accent-warm' : ''}`}>{label}</span>
+              {active && <div className="absolute bottom-0 w-8 h-0.5 bg-accent-warm rounded-full" />}
             </Link>
           );
         })}
