@@ -225,10 +225,10 @@ export default function Settings({ currentUser }) {
       }
 
       {/* Data Privacy */}
-      <div className="bg-card border border-border rounded-2xl mb-4 overflow-hidden">
+      <div className="bg-card border border-border rounded-2xl mb-4 overflow-hidden opacity-60">
         <button
           onClick={() => setShowPrivacy(!showPrivacy)}
-          className="w-full flex items-center justify-between p-4 hover:bg-accent/50 transition-colors select-none">
+          className="w-full flex items-center justify-between p-4 hover:bg-accent/50 transition-colors select-none opacity-65">
           
           <div className="flex items-center gap-3">
             <Lock size={18} className="text-muted-foreground" />
