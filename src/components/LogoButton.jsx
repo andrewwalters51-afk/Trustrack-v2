@@ -10,7 +10,7 @@ export default function LogoButton({ size = 'default' }) {
       className="flex items-center gap-2 hover:opacity-80 transition-opacity">
       
       <img
-        src="https://base44.app/api/apps/6a2a6208f9bb5ea6dfd5e20a/files/mp/public/6a2a6208f9bb5ea6dfd5e20a/bd6705bed_logo-transparent.png"
+        src="https://base44.app/api/apps/6a2a6208f9bb5ea6dfd5e20a/files/mp/public/6a2a6208f9bb5ea6dfd5e20a/2d66066b1_logo-white-bg.png"
         alt="TrustTrack Logo"
         className={`${size === 'large' ? 'w-24 h-24' : 'w-[72px] h-[72px]'} object-contain opacity-100`} />
       
