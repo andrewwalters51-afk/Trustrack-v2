@@ -269,7 +269,7 @@ export default function TestChildView() {
 
 
       {/* Family selector */}
-      <div className="bg-card border border-border rounded-2xl p-4 mb-6">
+      <div className="bg-card/65 border border-border rounded-2xl p-4 mb-6">
         <p className="text-xs text-muted-foreground font-medium tracking-wider mb-2 uppercase">Family Group Name</p>
         {families.length === 0 ?
         <p className="text-muted-foreground text-sm">No families found — create one first.</p> :
@@ -301,7 +301,7 @@ export default function TestChildView() {
             initial={{ opacity: 0, y: 100 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 100 }}
-            className="fixed bottom-0 left-0 right-0 bg-card border-t border-border rounded-t-3xl z-[61] max-h-[70vh] overflow-hidden">
+            className="fixed bottom-0 left-0 right-0 bg-card/65 border-t border-border rounded-t-3xl z-[61] max-h-[70vh] overflow-hidden">
             
               <div className="flex items-center justify-between p-4 border-b border-border">
                 <p className="font-semibold text-foreground">Select Family</p>
@@ -350,7 +350,7 @@ export default function TestChildView() {
       </div>
 
       {/* Sharing status card */}
-      <div className="bg-card border border-border rounded-2xl p-5 mb-6">
+      <div className="bg-card/65 border border-border rounded-2xl p-5 mb-6">
         <div className="flex items-center gap-3 mb-3">
           <div className={`w-3 h-3 rounded-full ${sharing ? 'bg-primary animate-pulse' : 'bg-muted-foreground'}`} />
           <span className="font-semibold text-sm text-foreground">
@@ -436,7 +436,7 @@ export default function TestChildView() {
 
       {/* Event log */}
       {log.length > 0 &&
-      <div className="bg-card border border-border rounded-2xl p-4">
+      <div className="bg-card/65 border border-border rounded-2xl p-4">
           <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Event Log</p>
           <div className="space-y-1.5">
             {log.map((entry, i) =>

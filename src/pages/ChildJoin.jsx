@@ -75,7 +75,7 @@ export default function ChildJoin() {
         </div>
 
         {/* Card */}
-        <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
+        <div className="bg-card/65 border border-border rounded-2xl p-6 space-y-5">
           <div>
             <h2 className="text-lg font-semibold text-foreground mb-1">Join Your Family</h2>
             <p className="text-muted-foreground text-sm">Enter the 6-character invite code your parent shared with you.</p>

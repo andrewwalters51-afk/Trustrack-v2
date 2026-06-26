@@ -112,7 +112,7 @@ export default function YoungAdultActivity() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04 }}
-              className="p-4 rounded-2xl bg-card border border-border"
+              className="p-4 rounded-2xl bg-card/65 border border-border"
             >
               <div className="flex items-start gap-3">
                 <div className={`mt-0.5 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${

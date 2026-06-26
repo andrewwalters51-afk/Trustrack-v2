@@ -193,7 +193,7 @@ export default function ParentMap({ currentUser }) {
             className={`px-8 py-3 rounded-full text-sm font-medium transition-all ${
             selectedMember?.id === m.id ?
             'bg-primary/20 border border-primary/40 text-primary' :
-            'bg-card border border-border text-muted-foreground hover:text-foreground'}`
+            'bg-card/65 border border-border text-muted-foreground hover:text-foreground'}`
             }>
             
                 {m.name}

@@ -17,7 +17,7 @@ export default function LocationCheckSoundPicker() {
   };
 
   return (
-    <div className="bg-card border border-border rounded-2xl p-4 mb-4">
+    <div className="bg-card/65 border border-border rounded-2xl p-4 mb-4">
       <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Location Check Sound</p>
       <div className="flex gap-2">
         <select

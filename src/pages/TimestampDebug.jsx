@@ -52,7 +52,7 @@ export default function TimestampDebug() {
       
       <div className="space-y-4">
         {results.map((result, i) => (
-          <div key={i} className="bg-card border border-border rounded-xl p-4">
+          <div key={i} className="bg-card/65 border border-border rounded-xl p-4">
             <h3 className="font-bold text-sm text-foreground mb-2">{result.test}</h3>
             <div className="text-xs text-muted-foreground space-y-1">
               <p><strong>Before:</strong> {result.beforeCreate}</p>
@@ -63,7 +63,7 @@ export default function TimestampDebug() {
         ))}
       </div>
       
-      <div className="mt-8 bg-card border border-border rounded-xl p-4">
+      <div className="mt-8 bg-card/65 border border-border rounded-xl p-4">
         <h3 className="font-bold text-sm text-foreground mb-2">Instructions</h3>
         <ol className="text-xs text-muted-foreground list-decimal list-inside space-y-1">
           <li>Open browser console (F12)</li>

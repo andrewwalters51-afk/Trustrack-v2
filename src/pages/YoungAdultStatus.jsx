@@ -240,7 +240,7 @@ export default function YoungAdultStatus({ currentUser }) {
       </div>
 
       {/* Sharing status */}
-      <div className="bg-card border border-border rounded-2xl p-5 mb-6">
+      <div className="bg-card/65 border border-border rounded-2xl p-5 mb-6">
         <div className="flex items-center gap-3 mb-3">
           <div className={`w-3 h-3 rounded-full ${sharing ? 'bg-primary animate-pulse' : 'bg-muted-foreground'}`} />
           <span className="font-semibold text-sm text-foreground">
