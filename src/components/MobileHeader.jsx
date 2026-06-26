@@ -29,7 +29,7 @@ export default function MobileHeader({ title, showBack, onBack }) {
         {showBack &&
         <button
           onClick={handleBack}
-          className="absolute left-20 w-12 h-12 flex items-center justify-center rounded-xl hover:bg-accent/50 transition-colors select-none">
+          className="absolute left-20 w-12 h-12 flex items-center justify-center rounded-xl hover:bg-accent/50 transition-colors select-none pr-3">
           
             <ChevronLeft size={28} className="text-muted-foreground" />
           </button>
