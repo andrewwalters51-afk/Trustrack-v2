@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
 import { Users, ArrowRight, Copy, Check } from 'lucide-react';
 import { motion } from 'framer-motion';
+import OnboardingBackground from '@/components/OnboardingBackground';
 
 function generateCode() {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -96,12 +97,14 @@ export default function Onboarding({ currentUser }) {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 relative" style={{ background: '#0D0F14' }}>
+      <OnboardingBackground />
       <motion.div
         key={step}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-sm"
+        className="w-full max-w-sm relative"
+        style={{ zIndex: 1 }}
       >
         <div className="text-center mb-10">
           <h1 className="text-4xl font-bold font-heading gradient-text tracking-tight mb-2">Trustrack</h1>
