@@ -60,14 +60,14 @@ export default function ParentActivity({ currentUser }) {
   };
 
   if (loading) return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center">
       <div className="w-8 h-8 border-4 border-border border-t-primary rounded-full animate-spin" />
     </div>
   );
 
   return (
     <div 
-      className="min-h-screen bg-background px-5 pb-28" 
+      className="min-h-screen px-5 pb-28"
       style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))' }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}

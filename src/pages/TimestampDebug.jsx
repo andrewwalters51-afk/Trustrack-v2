@@ -40,7 +40,7 @@ export default function TimestampDebug() {
   };
 
   return (
-    <div className="min-h-screen bg-background px-5 pb-28" style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))' }}>
+    <div className="min-h-screen px-5 pb-28" style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))' }}>
       <h1 className="text-xl font-bold font-heading text-foreground mb-4">Timestamp Debug Tool</h1>
       
       <button
