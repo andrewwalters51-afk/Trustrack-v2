@@ -73,8 +73,6 @@ export default function Settings({ currentUser }) {
     indigo: { primary: '230 85% 55%', hex: '#6366f1', name: 'Indigo' },
     rose: { primary: '350 90% 60%', hex: '#f43f5e', name: 'Rose' },
     amber: { primary: '35 90% 55%', hex: '#f59e0b', name: 'Amber' },
-    emerald: { primary: '150 70% 45%', hex: '#10b981', name: 'Emerald' },
-    violet: { primary: '270 75% 60%', hex: '#8b5cf6', name: 'Violet' },
     blue: { primary: '210 100% 50%', hex: '#007fff', name: 'Blue' },
   };
 
