@@ -244,7 +244,7 @@ export default function TestChildView() {
 
   return (
     <div
-      className="min-h-screen bg-background px-5 pb-24 max-w-md mx-auto relative"
+      className="min-h-screen px-5 pb-24 max-w-md mx-auto relative"
       style={{ paddingTop: 'calc(40px + env(safe-area-inset-top))' }}>
       
       {/* Notification subscriptions */}
