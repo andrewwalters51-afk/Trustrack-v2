@@ -206,18 +206,18 @@ export default function ParentMap({ currentUser }) {
     <div className="min-h-screen flex flex-col items-center justify-center px-4 pb-24 relative" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       {/* SOS Alert Overlay */}
       <AnimatePresence>
-        {sosBanner && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center px-4">
+        {sosBanner &&
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center px-4">
             
             <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              className="w-full max-w-md bg-card/95 rounded-2xl border-2 border-destructive/50 p-5 shadow-2xl">
+            initial={{ scale: 0.9, y: 20 }}
+            animate={{ scale: 1, y: 0 }}
+            exit={{ scale: 0.9, y: 20 }}
+            className="w-full max-w-md bg-card/95 rounded-2xl border-2 border-destructive/50 p-5 shadow-2xl">
               
               {/* SOS Header */}
               <div className="flex items-center gap-3 mb-4">
@@ -231,90 +231,90 @@ export default function ParentMap({ currentUser }) {
               </div>
 
               {/* Map */}
-              {sosBanner.latitude ? (
-                <div className="rounded-xl overflow-hidden border border-destructive/40 mb-4" style={{ height: 250 }}>
+              {sosBanner.latitude ?
+            <div className="rounded-xl overflow-hidden border border-destructive/40 mb-4" style={{ height: 250 }}>
                   <MapView
-                    latitude={sosBanner.latitude}
-                    longitude={sosBanner.longitude}
-                    name={sosBanner.sender_name}
-                    timestamp={sosBanner.created_date} />
-                </div>
-              ) : (
-                <div className="flex items-center justify-center h-32 mb-4 rounded-xl bg-muted/20 border border-border">
+                latitude={sosBanner.latitude}
+                longitude={sosBanner.longitude}
+                name={sosBanner.sender_name}
+                timestamp={sosBanner.created_date} />
+                </div> :
+
+            <div className="flex items-center justify-center h-32 mb-4 rounded-xl bg-muted/20 border border-border">
                   <p className="text-muted-foreground text-sm">Location not available</p>
                 </div>
-              )}
+            }
 
               {/* Timestamp */}
               {sosBanner.created_date &&
-                <p className="text-muted-foreground text-xs text-center mb-4 flex items-center justify-center gap-1">
+            <p className="text-muted-foreground text-xs text-center mb-4 flex items-center justify-center gap-1">
                   <Clock size={11} />
                   <Timestamp utcTimestamp={sosBanner.created_date} label="SOS Event" />
                 </p>
-              }
+            }
 
               {/* Buttons */}
               <div className="flex gap-3">
-                {sosBanner.latitude && (
-                  <button
-                    onClick={() => {
-                      const { latitude, longitude } = sosBanner;
-                      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-                      const isAndroid = /Android/.test(navigator.userAgent);
-                      if (isIOS) window.open(`http://maps.apple.com/?ll=${latitude},${longitude}`);
-                      else if (isAndroid) window.open(`geo:${latitude},${longitude}`);
-                      else window.open(`https://www.google.com/maps?q=${latitude},${longitude}`);
-                    }}
-                    className="flex-1 py-3 rounded-xl bg-destructive/15 border-2 border-destructive/50 text-destructive font-semibold flex items-center justify-center gap-2 hover:bg-destructive/25 transition-all">
+                {sosBanner.latitude &&
+              <button
+                onClick={() => {
+                  const { latitude, longitude } = sosBanner;
+                  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+                  const isAndroid = /Android/.test(navigator.userAgent);
+                  if (isIOS) window.open(`http://maps.apple.com/?ll=${latitude},${longitude}`);else
+                  if (isAndroid) window.open(`geo:${latitude},${longitude}`);else
+                  window.open(`https://www.google.com/maps?q=${latitude},${longitude}`);
+                }}
+                className="flex-1 py-3 rounded-xl bg-destructive/15 border-2 border-destructive/50 text-destructive font-semibold flex items-center justify-center gap-2 hover:bg-destructive/25 transition-all">
                     
                     <ExternalLink size={16} />
                     Open in Maps
                   </button>
-                )}
+              }
                 <button
-                  onClick={handleSosDismiss}
-                  className="flex-1 py-3 rounded-xl gradient-btn font-semibold">
+                onClick={handleSosDismiss}
+                className="flex-1 py-3 rounded-xl gradient-btn font-semibold">
                   
                   Acknowledge
                 </button>
               </div>
             </motion.div>
           </motion.div>
-        )}
+        }
       </AnimatePresence>
 
       {/* Centered Check Now button */}
-      <div className="flex flex-col items-center pt-[10vh]">
-        {isTracking ? (
-          <motion.button
-            onClick={handleStopTracking}
-            whileTap={{ scale: 0.95 }}
-            className="w-48 h-48 rounded-full flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all mb-6"
-            style={{
-              background: 'linear-gradient(135deg, #ff8c00, #e91e8c)',
-              border: 'none',
-              color: '#ffffff',
-              fontWeight: 600,
-              borderRadius: '9999px'
-            }}>
+      <div className="flex flex-col items-center py-3">
+        {isTracking ?
+        <motion.button
+          onClick={handleStopTracking}
+          whileTap={{ scale: 0.95 }}
+          className="w-48 h-48 rounded-full flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all mb-6"
+          style={{
+            background: 'linear-gradient(135deg, #ff8c00, #e91e8c)',
+            border: 'none',
+            color: '#ffffff',
+            fontWeight: 600,
+            borderRadius: '9999px'
+          }}>
             <EyeOff size={42} className="text-white" />
             <span className="text-white font-bold tracking-wide text-base">
               Stop Tracking
             </span>
-          </motion.button>
-        ) : (
-          <motion.button
-            onClick={handleCheckNow}
-            disabled={checking}
-            whileTap={{ scale: 0.95 }}
-            className="w-48 h-48 rounded-full gradient-btn flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all disabled:opacity-50 mb-6">
+          </motion.button> :
+
+        <motion.button
+          onClick={handleCheckNow}
+          disabled={checking}
+          whileTap={{ scale: 0.95 }}
+          className="w-48 h-48 rounded-full gradient-btn flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all disabled:opacity-50 mb-6">
             
             <Eye size={42} className={`text-white ${checking ? 'animate-pulse' : ''}`} />
             <span className="text-white font-bold tracking-wide text-base">
               {checking ? 'Checking...' : 'Check Location Now'}
             </span>
           </motion.button>
-        )}
+        }
 
         {/* Selected member pill */}
         {youngAdults.length > 1 &&
