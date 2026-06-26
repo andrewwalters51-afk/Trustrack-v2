@@ -116,7 +116,7 @@ export default function ParentActivity({ currentUser }) {
               <CheckCircle size={18} className="text-primary-foreground" />
               }
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 opacity-100">
                   <div className="flex items-center justify-between gap-2">
                     <p className={`font-semibold text-sm ${event.type === 'sos' ? 'text-destructive' : 'text-primary'}`}>
                       {event.type === 'sos' ? '🚨 SOS Alert' : '✅ Check-In'}
