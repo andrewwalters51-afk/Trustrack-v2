@@ -289,19 +289,12 @@ export default function ParentMap({ currentUser }) {
         <motion.button
           onClick={handleStopTracking}
           whileTap={{ scale: 0.95 }}
-          className="w-48 h-48 rounded-full flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all mb-6"
-          style={{
-            background: 'linear-gradient(135deg, #ff8c00, #e91e8c)',
-            border: 'none',
-            color: '#ffffff',
-            fontWeight: 600,
-            borderRadius: '9999px'
-          }}>
-            <EyeOff size={42} className="text-white" />
-            <span className="text-white font-bold tracking-wide text-base">
-              Stop Tracking
-            </span>
-          </motion.button> :
+          className="w-48 h-48 rounded-full gradient-btn flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all mb-6">
+          <EyeOff size={42} className="text-white" />
+          <span className="text-white font-bold tracking-wide text-base">
+            Stop Tracking
+          </span>
+        </motion.button> :
 
         <motion.button
           onClick={handleCheckNow}
