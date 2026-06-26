@@ -95,7 +95,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: radial-gradient(circle 120% at 50% 40%, rgba(140, 40, 200, 0.70), rgba(190, 24, 93, 0.40) 25%, rgba(200, 100, 180, 0.15) 55%, transparent 75%);
+    background: url('https://media.base44.com/images/public/6a2a6208f9bb5ea6dfd5e20a/21261a3de_appbackgorundlightv1.png') no-repeat center center / cover;
     pointer-events: none;
     z-index: 0;
   }
