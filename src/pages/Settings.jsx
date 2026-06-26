@@ -21,11 +21,11 @@ export default function Settings({ currentUser }) {
   const handleRemoveMember = async (memberId) => {
     if (!family || removingId) return;
     setRemovingId(memberId);
-    const updatedMembers = family.members.filter(m => m.id !== memberId);
+    const updatedMembers = family.members.filter((m) => m.id !== memberId);
     const updates = { members: updatedMembers };
     // Clear legacy fields if the removed member was the legacy young_adult
     if (family.young_adult_id === memberId) {
-      const nextYA = updatedMembers.find(m => m.role === 'young_adult');
+      const nextYA = updatedMembers.find((m) => m.role === 'young_adult');
       updates.young_adult_id = nextYA?.id || null;
       updates.young_adult_name = nextYA?.name || null;
     }
@@ -36,9 +36,9 @@ export default function Settings({ currentUser }) {
 
   useEffect(() => {
     if (!currentUser?.id) return;
-    base44.entities.Family.filter({ parent_id: currentUser.id }).then(res => {
-      if (res.length > 0) { setFamily(res[0]); return; }
-      base44.entities.Family.filter({ young_adult_id: currentUser.id }).then(res2 => {
+    base44.entities.Family.filter({ parent_id: currentUser.id }).then((res) => {
+      if (res.length > 0) {setFamily(res[0]);return;}
+      base44.entities.Family.filter({ young_adult_id: currentUser.id }).then((res2) => {
         if (res2.length > 0) setFamily(res2[0]);
       });
     });
@@ -73,7 +73,7 @@ export default function Settings({ currentUser }) {
     indigo: { primary: '230 85% 55%', hex: '#6366f1', name: 'Indigo' },
     rose: { primary: '350 90% 60%', hex: '#f43f5e', name: 'Rose' },
     amber: { primary: '35 90% 55%', hex: '#f59e0b', name: 'Amber' },
-    blue: { primary: '210 100% 50%', hex: '#007fff', name: 'Blue' },
+    blue: { primary: '210 100% 50%', hex: '#007fff', name: 'Blue' }
   };
 
   const applyColorTheme = (color) => {
@@ -90,24 +90,24 @@ export default function Settings({ currentUser }) {
   }, []);
 
   const themeOptions = [
-    { value: 'dark', label: 'Dark', icon: Moon },
-    { value: 'light', label: 'Light', icon: Sun },
-    { value: 'system', label: 'System', icon: Monitor },
-  ];
+  { value: 'dark', label: 'Dark', icon: Moon },
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'system', label: 'System', icon: Monitor }];
+
 
   return (
-    <div 
+    <div
       className="min-h-screen pb-24 px-4 max-w-lg mx-auto"
-      style={{ paddingTop: 'env(safe-area-inset-top)' }}
-    >
+      style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      
       {/* Header spacer - MobileHeader handles the actual header */}
       <div className="h-20" />
 
       {/* Account Info — tappable, goes to Account page */}
       <button
         onClick={() => navigate('/home/account')}
-        className="w-full bg-card border border-border rounded-2xl p-4 mb-4 flex items-center gap-4 hover:bg-accent/40 transition-colors text-left select-none"
-      >
+        className="w-full bg-card border border-border rounded-2xl p-4 mb-4 flex items-center gap-4 hover:bg-accent/40 transition-colors text-left select-none opacity-65">
+        
         <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
           <span className="text-xl font-bold text-primary">
             {(currentUser?.full_name || currentUser?.email || '?')[0].toUpperCase()}
@@ -119,7 +119,7 @@ export default function Settings({ currentUser }) {
               const full = currentUser?.full_name || '';
               const emailPrefix = currentUser?.email?.split('@')[0] || '';
               const nameIsEmail = full.includes('@') || full === emailPrefix;
-              return currentUser?.display_name || (nameIsEmail ? (currentUser?.email || 'User') : full) || 'User';
+              return currentUser?.display_name || (nameIsEmail ? currentUser?.email || 'User' : full) || 'User';
             })()}
           </p>
           <p className="text-muted-foreground text-sm truncate">{currentUser?.email}</p>
@@ -128,23 +128,23 @@ export default function Settings({ currentUser }) {
       </button>
 
       {/* Theme */}
-      <div className="bg-card border border-border rounded-2xl p-4 mb-4">
+      <div className="bg-card border border-border rounded-2xl p-4 mb-4 opacity-65">
         <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Appearance</p>
         <div className="flex gap-2">
-          {themeOptions.map(({ value, label, icon: Icon }) => (
-            <button
-              key={value}
-              onClick={() => applyTheme(value)}
-              className={`flex-1 flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-all duration-150 select-none ${
-                theme === value
-                  ? 'bg-primary/10 border-primary/40 text-primary'
-                  : 'bg-input border-border text-muted-foreground hover:text-foreground'
-              }`}
-            >
+          {themeOptions.map(({ value, label, icon: Icon }) =>
+          <button
+            key={value}
+            onClick={() => applyTheme(value)}
+            className={`flex-1 flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-all duration-150 select-none ${
+            theme === value ?
+            'bg-primary/10 border-primary/40 text-primary' :
+            'bg-input border-border text-muted-foreground hover:text-foreground'}`
+            }>
+            
               <Icon size={18} />
               <span className="text-xs font-medium">{label}</span>
             </button>
-          ))}
+          )}
         </div>
       </div>
 
@@ -155,23 +155,23 @@ export default function Settings({ currentUser }) {
       <div className="bg-card border border-border rounded-2xl p-4 mb-4">
         <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Color Theme</p>
         <div className="flex gap-2 justify-center">
-          {Object.entries(colorThemes).map(([key, { primary, hex, name }]) => (
-            <button
-              key={key}
-              onClick={() => applyColorTheme(key)}
-              className={`w-9 h-9 rounded-full border-2 shadow-md hover:scale-110 transition-transform ${
-                colorTheme === key ? 'border-foreground scale-110 ring-2 ring-primary/30' : 'border-white/30'
-              }`}
-              style={{ backgroundColor: hex }}
-              title={name}
-            />
-          ))}
+          {Object.entries(colorThemes).map(([key, { primary, hex, name }]) =>
+          <button
+            key={key}
+            onClick={() => applyColorTheme(key)}
+            className={`w-9 h-9 rounded-full border-2 shadow-md hover:scale-110 transition-transform ${
+            colorTheme === key ? 'border-foreground scale-110 ring-2 ring-primary/30' : 'border-white/30'}`
+            }
+            style={{ backgroundColor: hex }}
+            title={name} />
+
+          )}
         </div>
       </div>
 
       {/* Family Invite Code */}
-      {family && (
-        <div className="bg-card border border-border rounded-xl p-3 mb-4">
+      {family &&
+      <div className="bg-card border border-border rounded-xl p-3 mb-4 opacity-95">
           <div className="flex items-center gap-2 mb-2">
             <Users size={13} className="text-muted-foreground" />
             <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Family Group</p>
@@ -182,54 +182,54 @@ export default function Settings({ currentUser }) {
               {family.invite_code}
             </div>
             <button
-              onClick={copyCode}
-              className="w-8 h-8 flex items-center justify-center rounded-lg bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-all flex-shrink-0 select-none"
-            >
+            onClick={copyCode}
+            className="w-8 h-8 flex items-center justify-center rounded-lg bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-all flex-shrink-0 select-none">
+            
               {copied ? <Check size={14} className="text-primary" /> : <Copy size={14} className="text-primary" />}
             </button>
           </div>
           {/* Members list */}
-          {Array.isArray(family.members) && family.members.length > 0 && (
-            <div className="space-y-1.5">
+          {Array.isArray(family.members) && family.members.length > 0 &&
+        <div className="space-y-1.5">
               <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mb-1">Members</p>
-              {family.members.map((m, i) => (
-                <div key={m.id || i} className="flex items-center gap-2">
+              {family.members.map((m, i) =>
+          <div key={m.id || i} className="flex items-center gap-2">
                   <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${
-                    m.role === 'parent' ? 'bg-primary/20 text-primary' : 'bg-secondary text-muted-foreground'
-                  }`}>
+            m.role === 'parent' ? 'bg-primary/20 text-primary' : 'bg-secondary text-muted-foreground'}`
+            }>
                     {m.name?.[0]?.toUpperCase() || '?'}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs text-foreground truncate">{m.name}</p>
                   </div>
                   <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded-full ${
-                    m.role === 'parent' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'
-                  }`}>
+            m.role === 'parent' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'}`
+            }>
                     {m.role === 'parent' ? 'Parent' : 'Young Adult'}
                   </span>
-                  {isOwner && m.id !== currentUser.id && (
-                    <button
-                      onClick={() => handleRemoveMember(m.id)}
-                      disabled={removingId === m.id}
-                      className="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-all flex-shrink-0 disabled:opacity-40"
-                      title="Remove member"
-                    >
+                  {isOwner && m.id !== currentUser.id &&
+            <button
+              onClick={() => handleRemoveMember(m.id)}
+              disabled={removingId === m.id}
+              className="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-all flex-shrink-0 disabled:opacity-40"
+              title="Remove member">
+              
                       <UserMinus size={12} />
                     </button>
-                  )}
+            }
                 </div>
-              ))}
-            </div>
           )}
+            </div>
+        }
         </div>
-      )}
+      }
 
       {/* Data Privacy */}
       <div className="bg-card border border-border rounded-2xl mb-4 overflow-hidden">
         <button
           onClick={() => setShowPrivacy(!showPrivacy)}
-          className="w-full flex items-center justify-between p-4 hover:bg-accent/50 transition-colors select-none"
-        >
+          className="w-full flex items-center justify-between p-4 hover:bg-accent/50 transition-colors select-none">
+          
           <div className="flex items-center gap-3">
             <Lock size={18} className="text-muted-foreground" />
             <span className="font-medium text-foreground text-sm">Data &amp; Privacy</span>
@@ -237,13 +237,13 @@ export default function Settings({ currentUser }) {
           <ChevronRight size={16} className={`text-muted-foreground transition-transform ${showPrivacy ? 'rotate-90' : ''}`} />
         </button>
         <AnimatePresence>
-          {showPrivacy && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden"
-            >
+          {showPrivacy &&
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden">
+            
               <div className="px-4 pb-4 text-sm text-muted-foreground space-y-3 border-t border-border pt-3">
                 <p><strong className="text-foreground">What we collect:</strong> Your location coordinates, safety events (SOS/check-ins), and notification history tied to your family unit.</p>
                 <p><strong className="text-foreground">How it's used:</strong> Location data is shared only with your connected family members in real time. We do not sell or share your data with third parties.</p>
@@ -251,11 +251,11 @@ export default function Settings({ currentUser }) {
                 <p><strong className="text-foreground">Your rights:</strong> You may request deletion of your data by deleting your account below.</p>
               </div>
             </motion.div>
-          )}
+          }
         </AnimatePresence>
       </div>
 
 
-    </div>
-  );
+    </div>);
+
 }
