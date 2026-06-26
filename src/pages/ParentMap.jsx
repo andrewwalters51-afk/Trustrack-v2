@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
 import MapView from '@/components/MapView';
-import { Eye, User, MapPin, Clock, X, Bell, ExternalLink } from 'lucide-react';
+import { Eye, User, MapPin, Clock, X, Bell, ExternalLink, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Timestamp from '@/components/Timestamp';
 
@@ -41,6 +41,18 @@ export default function ParentMap({ currentUser }) {
       }
     });
     return unsub;
+  }, [family?.id]);
+
+  // Load existing unacknowledged SOS on mount
+  useEffect(() => {
+    if (!family?.id) return;
+    base44.entities.SafetyEvent.filter(
+      { family_id: family.id, type: 'sos', acknowledged: false },
+      '-created_date',
+      1
+    ).then((res) => {
+      if (res.length > 0) setSosBanner(res[0]);
+    });
   }, [family?.id]);
 
   const handleSosDismiss = async () => {
@@ -169,6 +181,85 @@ export default function ParentMap({ currentUser }) {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 pb-24 relative" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      {/* SOS Alert Overlay */}
+      <AnimatePresence>
+        {sosBanner && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center px-4">
+            
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              className="w-full max-w-md bg-card/95 rounded-2xl border-2 border-destructive/50 p-5 shadow-2xl">
+              
+              {/* SOS Header */}
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-14 h-14 rounded-full bg-destructive/20 border-2 border-destructive flex items-center justify-center flex-shrink-0 coral-glow pulse-ring">
+                  <AlertTriangle size={28} className="text-destructive" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-destructive font-bold text-xl">SOS ALERT</p>
+                  <p className="text-foreground/80 text-sm truncate">{sosBanner.sender_name || 'Your child'} needs help</p>
+                </div>
+              </div>
+
+              {/* Map */}
+              {sosBanner.latitude ? (
+                <div className="rounded-xl overflow-hidden border border-destructive/40 mb-4" style={{ height: 250 }}>
+                  <MapView
+                    latitude={sosBanner.latitude}
+                    longitude={sosBanner.longitude}
+                    name={sosBanner.sender_name}
+                    timestamp={sosBanner.created_date} />
+                </div>
+              ) : (
+                <div className="flex items-center justify-center h-32 mb-4 rounded-xl bg-muted/20 border border-border">
+                  <p className="text-muted-foreground text-sm">Location not available</p>
+                </div>
+              )}
+
+              {/* Timestamp */}
+              {sosBanner.created_date &&
+                <p className="text-muted-foreground text-xs text-center mb-4 flex items-center justify-center gap-1">
+                  <Clock size={11} />
+                  <Timestamp utcTimestamp={sosBanner.created_date} label="SOS Event" />
+                </p>
+              }
+
+              {/* Buttons */}
+              <div className="flex gap-3">
+                {sosBanner.latitude && (
+                  <button
+                    onClick={() => {
+                      const { latitude, longitude } = sosBanner;
+                      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+                      const isAndroid = /Android/.test(navigator.userAgent);
+                      if (isIOS) window.open(`http://maps.apple.com/?ll=${latitude},${longitude}`);
+                      else if (isAndroid) window.open(`geo:${latitude},${longitude}`);
+                      else window.open(`https://www.google.com/maps?q=${latitude},${longitude}`);
+                    }}
+                    className="flex-1 py-3 rounded-xl bg-destructive/15 border-2 border-destructive/50 text-destructive font-semibold flex items-center justify-center gap-2 hover:bg-destructive/25 transition-all">
+                    
+                    <ExternalLink size={16} />
+                    Open in Maps
+                  </button>
+                )}
+                <button
+                  onClick={handleSosDismiss}
+                  className="flex-1 py-3 rounded-xl gradient-btn font-semibold">
+                  
+                  Acknowledge
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Centered Check Now button */}
       <div className="flex flex-col items-center pt-[10vh]">
         <motion.button
