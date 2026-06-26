@@ -125,7 +125,7 @@ export default function Account({ currentUser: initialUser }) {
       <div className="h-14" />
 
       {/* Avatar + info */}
-      <div className="bg-card border border-border rounded-2xl p-5 mb-4 flex items-center gap-4">
+      <div className="bg-card/65 border border-border rounded-2xl p-5 mb-4 flex items-center gap-4">
         <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
           <span className="text-2xl font-bold text-primary">
             {(currentUser?.display_name || (currentUser?.full_name?.includes('@') ? '' : currentUser?.full_name) || currentUser?.email || '?')[0].toUpperCase()}
@@ -145,7 +145,7 @@ export default function Account({ currentUser: initialUser }) {
       </div>
 
       {/* Name — editable first + last name */}
-      <div className="bg-card border border-border rounded-2xl p-4 mb-4">
+      <div className="bg-card/65 border border-border rounded-2xl p-4 mb-4">
         <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Name</p>
         <div className="flex gap-2">
           <input
@@ -167,7 +167,7 @@ export default function Account({ currentUser: initialUser }) {
 
       {/* Family name — owner only */}
       {isOwner && family && (
-        <div className="bg-card border border-border rounded-2xl p-4 mb-4">
+        <div className="bg-card/65 border border-border rounded-2xl p-4 mb-4">
           <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Family Group Name</p>
           <div className="flex gap-2">
             <input
@@ -189,7 +189,7 @@ export default function Account({ currentUser: initialUser }) {
       )}
 
       {/* Logout */}
-      <div className="bg-card border border-border rounded-2xl overflow-hidden mb-3">
+      <div className="bg-card/65 border border-border rounded-2xl overflow-hidden mb-3">
         <button
           onClick={() => base44.auth.logout('/login')}
           className="w-full flex items-center gap-3 p-4 hover:bg-accent transition-colors select-none"
@@ -201,7 +201,7 @@ export default function Account({ currentUser: initialUser }) {
       </div>
 
       {/* Delete Account */}
-      <div className="bg-card border border-border rounded-2xl overflow-hidden mt-6">
+      <div className="bg-card/65 border border-border rounded-2xl overflow-hidden mt-6">
         <button
           onClick={() => setShowDeleteConfirm(!showDeleteConfirm)}
           className="w-full flex items-center justify-between p-4 hover:bg-destructive/5 transition-colors select-none"
