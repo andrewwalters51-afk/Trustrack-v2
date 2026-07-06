@@ -284,7 +284,9 @@ export default function ParentMap({ currentUser }) {
       </AnimatePresence>
 
       {/* Centered Check Now button */}
-      <div className="flex flex-col items-center pt-32 pb-12 pr-4 pl-4">
+<div className="w-full flex justify-center">
+  <div className="w-full max-w-[390px] flex flex-col items-center pt-32 pb-12 px-4">
+      <div className="flex flex-col items-center pt-32 pb-12">
         {isTracking ?
         <motion.button
           onClick={handleStopTracking}
@@ -328,7 +330,8 @@ export default function ParentMap({ currentUser }) {
           </div>
         }
       </div>
-
+ </div>
+</div>
       {/* Live map overlay */}
       <AnimatePresence>
         {showMap && liveLocation &&
