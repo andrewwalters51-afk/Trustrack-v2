@@ -284,7 +284,7 @@ export default function ParentMap({ currentUser }) {
       </AnimatePresence>
 
       {/* Centered Check Now button */}
-      <div className="flex flex-col items-center pt-32 pb-12">
+      <div className="flex flex-col items-center pt-32 pb-12 pr-4 pl-4">
         {isTracking ?
         <motion.button
           onClick={handleStopTracking}
