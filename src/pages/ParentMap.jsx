@@ -256,7 +256,7 @@ export default function ParentMap({ currentUser }) {
 
       {/* Centered Check Now button */}
 
-      <div className="flex flex-col items-center pt-4 pb-">
+      <div className="flex flex-col items-center pt-4 pb-20">
         {isTracking ?
         <motion.button
           onClick={handleStopTracking}
