@@ -174,7 +174,7 @@ export default function ParentMap({ currentUser }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center relative px-3 pb-4" style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))' }}>
+    <div className="min-h-screen flex flex-col items-center justify-center relative px-3 pb-40" style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))' }}>
       {/* SOS Alert Overlay */}
       <AnimatePresence>
         {sosBanner &&
