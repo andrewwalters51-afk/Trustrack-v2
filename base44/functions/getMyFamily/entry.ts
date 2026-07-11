@@ -30,6 +30,7 @@ Deno.serve(async (req) => {
 
     return Response.json({ family: null, role: null });
   } catch (error) {
-    return Response.json({ error: error.message, stack: error.stack }, { status: 500 });
+    console.error('getMyFamily error:', error.message, error.stack);
+    return Response.json({ error: 'Internal server error' }, { status: 500 });
   }
 });
