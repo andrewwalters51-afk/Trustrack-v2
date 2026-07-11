@@ -246,7 +246,7 @@ export default function TestChildView() {
 
   return (
     <div
-      className="min-h-screen px-5 pb-24 max-w-md mx-auto relative"
+      className="min-h-screen pb-24 max-w-md mx-auto relative px-5"
       style={{ paddingTop: 'calc(80px + env(safe-area-inset-top))' }}>
       
       <MobileHeader title="Trustrack" />
