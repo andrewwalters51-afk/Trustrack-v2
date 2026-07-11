@@ -22,7 +22,7 @@ export default function MobileHeader({ title, showBack, onBack }) {
       className="fixed top-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-b border-border opacity-100"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       
-      <div className="flex items-center justify-center max-w-lg mx-auto relative opacity-100 rounded-[8px_10px_4px_4px] py-4 px-4">
+      <div className="flex items-center justify-center mx-auto relative opacity-100 py-4 px-4 max-w-lg rounded-[6px_10px_4px_4px]">
         <div className="absolute left-4 opacity-100">
           <LogoButton size="large" />
         </div>
