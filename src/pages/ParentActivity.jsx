@@ -108,7 +108,7 @@ export default function ParentActivity({ currentUser }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: i * 0.04 }}
-          className={`rounded-2xl border bg-card/63 border-destructive/35 px-3 py-4 ${event.type === 'sos' ? "" : 'border-border'}`}>
+          className={`rounded-2xl border bg-card/63 border-destructive/35 px-2 py-1 ${event.type === 'sos' ? "" : 'border-border'}`}>
           
               <div className="flex items-start gap-3">
                 <div className={`mt-0.5 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${event.type === 'sos' ? 'bg-destructive/15' : 'bg-primary'}`}>
