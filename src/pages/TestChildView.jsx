@@ -286,7 +286,7 @@ export default function TestChildView() {
       </div>
 
       {/* Sharing status card */}
-      <div className="border border-border rounded-2xl p-5 bg-card/30 mb-2">
+      <div className="border border-border rounded-2xl bg-card/30 mb-2 p-2">
         <div className="flex items-center gap-3 mb-3">
           <div className={`w-3 h-3 rounded-full ${sharing ? 'bg-primary animate-pulse' : 'bg-muted-foreground'}`} />
           <span className="font-semibold text-sm text-foreground">
