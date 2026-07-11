@@ -12,38 +12,13 @@ export function FamilyProvider({ children, currentUser }) {
     if (!currentUser) return;
     setLoading(true);
     try {
-      // Check if user is a parent (created the family)
-      const asParent = await base44.entities.Family.filter({ parent_id: currentUser.id });
-      if (asParent.length > 0) {
-        setFamily(asParent[0]);
-        setRole('parent');
-        setLoading(false);
-        return;
-      }
-
-      // Check legacy single-slot young_adult_id
-      const asYoungAdult = await base44.entities.Family.filter({ young_adult_id: currentUser.id });
-      if (asYoungAdult.length > 0) {
-        setFamily(asYoungAdult[0]);
-        setRole('young_adult');
-        setLoading(false);
-        return;
-      }
-
-      // Check new members array — scan all families and find membership
-      const allFamilies = await base44.entities.Family.list();
-      const memberOf = allFamilies.find(f =>
-        Array.isArray(f.members) && f.members.some(m => m.id === currentUser.id)
-      );
-      if (memberOf) {
-        const memberEntry = memberOf.members.find(m => m.id === currentUser.id);
-        setFamily(memberOf);
-        setRole(memberEntry.role);
-        setLoading(false);
-        return;
-      }
+      // Use secure backend function — never lists all families client-side
+      const response = await base44.functions.invoke('getMyFamily', {});
+      const { family: fam, role: r } = response.data;
+      setFamily(fam || null);
+      setRole(r || null);
     } catch (e) {
-      console.error(e);
+      console.error('Failed to load family:', e);
     }
     setLoading(false);
   };

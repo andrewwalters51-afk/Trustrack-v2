@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
-import { AlertTriangle, CheckCircle, MapPin, Clock, RefreshCw, Trash2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle, MapPin, Clock, RefreshCw, Trash2, User } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Timestamp from '@/components/Timestamp';
 
@@ -133,7 +133,18 @@ export default function ParentActivity({ currentUser }) {
                 <span className="text-xs text-muted-foreground">Acknowledged</span>
                 }
                   </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">{event.message}</p>
+                  {event.sender_name && (
+                    <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
+                      <User size={10} />
+                      <span>{event.sender_name}</span>
+                      {event.sender_role && (
+                        <span className="text-[10px] text-muted-foreground/70">
+                          ({event.sender_role === 'parent' ? 'Parent' : 'Child'})
+                        </span>
+                      )}
+                    </p>
+                  )}
+                  <p className="text-xs text-muted-foreground/70 mt-0.5">{event.message}</p>
                   {event.latitude &&
               <div className="flex items-center gap-1 mt-1.5">
                       <MapPin size={11} className="text-muted-foreground/60" />

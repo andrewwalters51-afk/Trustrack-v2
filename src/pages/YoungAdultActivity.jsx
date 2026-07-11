@@ -34,8 +34,8 @@ export default function YoungAdultActivity() {
       if (!user) { base44.auth.redirectToLogin(); return; }
       setCurrentUser(user);
 
-      const joined = await base44.entities.Family.filter({ young_adult_id: user.id });
-      if (joined.length > 0) setFamily(joined[0]);
+      const famResponse = await base44.functions.invoke('getMyFamily', {});
+      if (famResponse.data?.family) setFamily(famResponse.data.family);
 
       await loadNotifications(user);
       setLoading(false);
@@ -125,6 +125,11 @@ export default function YoungAdultActivity() {
                 </div>
                 <div className="flex-1">
                   <p className="font-semibold text-sm text-foreground">{notif.title}</p>
+                  {notif.sender_name && (
+                    <p className="text-xs text-muted-foreground/70 mt-0.5 flex items-center gap-1">
+                      <span>by {notif.sender_name}</span>
+                    </p>
+                  )}
                   <p className="text-xs text-muted-foreground mt-0.5">{notif.message}</p>
                   <p className="text-xs text-muted-foreground/50 mt-1.5 flex items-center gap-1">
                     <Clock size={10} />

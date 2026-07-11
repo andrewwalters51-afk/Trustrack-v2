@@ -43,13 +43,12 @@ export default function TestChildView() {
   }, []);
 
   useEffect(() => {
-    base44.entities.Family.list().then((data) => {
-      setFamilies(data);
-      if (data.length > 0) {
-        setSelectedFamily(data[0]);
-        // Use first young adult from members array, fall back to legacy field
-        const firstYA = data[0].members?.find((m) => m.role === 'young_adult');
-        const firstName = (firstYA?.name || data[0].young_adult_name)?.split(' ')[0] || '';
+    base44.functions.invoke('getMyFamily', {}).then((response) => {
+      const fam = response.data?.family;
+      if (fam) {
+        setSelectedFamily(fam);
+        const firstYA = fam.members?.find((m) => m.role === 'young_adult');
+        const firstName = (firstYA?.name || fam.young_adult_name)?.split(' ')[0] || '';
         if (firstName) setMockUser((u) => ({ ...u, full_name: firstName }));
       }
     });
@@ -109,6 +108,7 @@ export default function TestChildView() {
       family_id: selectedFamily.id,
       sender_id: senderId,
       sender_name: senderName,
+      sender_role: 'young_adult',
       type: 'sos',
       latitude: lat,
       longitude: lng,
@@ -186,6 +186,7 @@ export default function TestChildView() {
       family_id: selectedFamily.id,
       sender_id: senderId,
       sender_name: senderName,
+      sender_role: 'young_adult',
       type: 'checkin',
       latitude: lat,
       longitude: lng,
@@ -268,81 +269,13 @@ export default function TestChildView() {
 
 
 
-      {/* Family selector */}
+      {/* Family group display */}
+      {selectedFamily && (
       <div className="bg-card/65 border border-border rounded-2xl p-4 mb-6">
-        <p className="text-xs text-muted-foreground font-medium tracking-wider mb-2 uppercase">Family Group Name</p>
-        {families.length === 0 ?
-        <p className="text-muted-foreground text-sm">No families found — create one first.</p> :
-
-        <button
-          onClick={() => setShowFamilySelector(true)}
-          className="w-full bg-input border border-border rounded-lg px-4 py-3 text-sm text-foreground flex items-center justify-between hover:bg-accent/50 transition-colors select-none">
-          
-            <span className="truncate">
-              {selectedFamily?.name || 'Select a family'}
-            </span>
-            <ChevronDown size={16} className="text-muted-foreground flex-shrink-0 ml-2" />
-          </button>
-        }
+        <p className="text-xs text-muted-foreground font-medium tracking-wider mb-2 uppercase">Family Group</p>
+        <p className="font-medium text-sm text-foreground">{selectedFamily.name}</p>
       </div>
-
-      {/* Family selector modal */}
-      <AnimatePresence>
-        {showFamilySelector &&
-        <>
-            <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setShowFamilySelector(false)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60]" />
-          
-            <motion.div
-            initial={{ opacity: 0, y: 100 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 100 }}
-            className="fixed bottom-0 left-0 right-0 bg-card/65 border-t border-border rounded-t-3xl z-[61] max-h-[70vh] overflow-hidden">
-            
-              <div className="flex items-center justify-between p-4 border-b border-border">
-                <p className="font-semibold text-foreground">Select Family</p>
-                <button
-                onClick={() => setShowFamilySelector(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-accent/50 transition-colors select-none">
-                
-                  <X size={18} className="text-muted-foreground" />
-                </button>
-              </div>
-              <div className="overflow-y-auto max-h-[50vh] p-4 space-y-2">
-                {families.map((f) => {
-                const firstYA = f.members?.find((m) => m.role === 'young_adult');
-                const yaName = (firstYA?.name || f.young_adult_name)?.split(' ')[0] || '';
-                return (
-                  <button
-                    key={f.id}
-                    onClick={() => {
-                      setSelectedFamily(f);
-                      if (yaName) setMockUser((u) => ({ ...u, full_name: yaName }));
-                      setShowFamilySelector(false);
-                    }}
-                    className={`w-full p-4 rounded-xl border text-left transition-all select-none ${
-                    selectedFamily?.id === f.id ?
-                    'bg-primary/10 border-primary/40' :
-                    'bg-input border-border hover:bg-accent/50'}`
-                    }>
-                    
-                      <p className="font-medium text-sm text-foreground">{f.name}</p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Parent: {f.parent_name || f.parent_id}
-                        {yaName && ` · Young Adult: ${yaName}`}
-                      </p>
-                    </button>);
-
-              })}
-              </div>
-            </motion.div>
-          </>
-        }
-      </AnimatePresence>
+      )}
 
       {/* Mock child name */}
       <div className="mb-6 text-center">

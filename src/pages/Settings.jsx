@@ -37,11 +37,8 @@ export default function Settings({ currentUser }) {
 
   useEffect(() => {
     if (!currentUser?.id) return;
-    base44.entities.Family.filter({ parent_id: currentUser.id }).then((res) => {
-      if (res.length > 0) {setFamily(res[0]);return;}
-      base44.entities.Family.filter({ young_adult_id: currentUser.id }).then((res2) => {
-        if (res2.length > 0) setFamily(res2[0]);
-      });
+    base44.functions.invoke('getMyFamily', {}).then((response) => {
+      if (response.data?.family) setFamily(response.data.family);
     });
   }, [currentUser?.id]);
 

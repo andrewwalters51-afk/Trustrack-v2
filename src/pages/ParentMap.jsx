@@ -203,7 +203,7 @@ export default function ParentMap({ currentUser }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 pb-24 relative" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 pb-24 relative" style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))' }}>
       {/* SOS Alert Overlay */}
       <AnimatePresence>
         {sosBanner &&
@@ -285,13 +285,13 @@ export default function ParentMap({ currentUser }) {
 
       {/* Centered Check Now button */}
 
-      <div className="flex flex-col items-center pt-32 pb-12">
+      <div className="flex flex-col items-center pt-8 pb-4">
         {isTracking ?
         <motion.button
           onClick={handleStopTracking}
           whileTap={{ scale: 0.95 }}
-          className="w-48 h-48 rounded-full gradient-btn flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all mb-6">
-          <EyeOff size={42} className="text-white" />
+          className="w-40 h-40 rounded-full gradient-btn flex flex-col items-center justify-center gap-2 hover:opacity-90 transition-all mb-4">
+          <EyeOff size={36} className="text-white" />
           <span className="text-white font-bold tracking-wide text-base">
             Stop Tracking
           </span>
@@ -301,9 +301,9 @@ export default function ParentMap({ currentUser }) {
           onClick={handleCheckNow}
           disabled={checking}
           whileTap={{ scale: 0.95 }}
-          className="w-48 h-48 rounded-full gradient-btn flex flex-col items-center justify-center gap-3 hover:opacity-90 transition-all disabled:opacity-50 mb-6">
+          className="w-40 h-40 rounded-full gradient-btn flex flex-col items-center justify-center gap-2 hover:opacity-90 transition-all disabled:opacity-50 mb-4">
             
-            <Eye size={42} className={`text-white ${checking ? 'animate-pulse' : ''}`} />
+            <Eye size={36} className={`text-white ${checking ? 'animate-pulse' : ''}`} />
             <span className="text-white font-bold tracking-wide text-base">
               {checking ? 'Checking...' : 'Check Location Now'}
             </span>
@@ -312,12 +312,12 @@ export default function ParentMap({ currentUser }) {
 
         {/* Selected member pill */}
         {youngAdults.length > 1 &&
-        <div className="flex gap-2 mb-4">
+        <div className="flex flex-wrap gap-2 justify-center max-w-[280px] mb-4">
             {youngAdults.map((m) =>
           <button
             key={m.id}
             onClick={() => setSelectedMember(m)}
-            className={`px-8 py-3 rounded-full text-sm font-medium transition-all ${
+            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all ${
             selectedMember?.id === m.id ?
             'bg-primary/20 border border-primary/40 text-primary' :
             'bg-card/65 border border-border text-muted-foreground hover:text-foreground'}`

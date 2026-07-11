@@ -11,6 +11,13 @@
     "sender_name": {
       "type": "string"
     },
+    "sender_role": {
+      "type": "string",
+      "enum": [
+        "parent",
+        "young_adult"
+      ]
+    },
     "type": {
       "type": "string",
       "enum": [
