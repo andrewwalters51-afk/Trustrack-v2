@@ -108,7 +108,7 @@ export default function ParentActivity({ currentUser }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: i * 0.04 }}
-          className={`p-4 rounded-2xl border bg-card/65 ${event.type === 'sos' ? 'border-destructive/40' : 'border-border'}`}>
+          className={`rounded-2xl border bg-card/63 border-destructive/35 px-3 py-4 ${event.type === 'sos' ? "" : 'border-border'}`}>
           
               <div className="flex items-start gap-3">
                 <div className={`mt-0.5 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${event.type === 'sos' ? 'bg-destructive/15' : 'bg-primary'}`}>
@@ -134,17 +134,17 @@ export default function ParentActivity({ currentUser }) {
                 <span className="text-xs text-muted-foreground">Acknowledged</span>
                 }
                   </div>
-                  {event.sender_name && (
-                    <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
+                  {event.sender_name &&
+              <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
                       <User size={10} />
                       <span>{event.sender_name}</span>
-                      {event.sender_role && (
-                        <span className="text-[10px] text-muted-foreground/70">
+                      {event.sender_role &&
+                <span className="text-[10px] text-muted-foreground/70">
                           ({event.sender_role === 'parent' ? 'Parent' : 'Child'})
                         </span>
-                      )}
+                }
                     </p>
-                  )}
+              }
                   <p className="text-xs text-muted-foreground/70 mt-0.5">{event.message}</p>
                   {event.latitude &&
               <div className="flex items-center gap-1 mt-1.5">
@@ -161,15 +161,15 @@ export default function ParentActivity({ currentUser }) {
               </div>
             </motion.div>
         )}
-          {events.length > 5 && !showAll && (
-            <button
-              onClick={() => setShowAll(true)}
-              className="w-full py-3 rounded-xl bg-card/65 border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors select-none flex items-center justify-center gap-2"
-            >
+          {events.length > 5 && !showAll &&
+        <button
+          onClick={() => setShowAll(true)}
+          className="w-full py-3 rounded-xl bg-card/65 border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors select-none flex items-center justify-center gap-2">
+          
               <ChevronDown size={16} />
               See All Activity ({events.length})
             </button>
-          )}
+        }
         </div>
       }
     </div>);
