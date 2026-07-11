@@ -77,78 +77,49 @@ export default function ParentMap({ currentUser }) {
     if (!selectedMember || checking) return;
     setChecking(true);
 
-    console.log('📍 [ParentMap CheckNow] Starting location check');
-    console.log('👤 [ParentMap CheckNow] Parent User ID:', currentUser.id);
-    console.log('👤 [ParentMap CheckNow] Parent Name:', currentUser.full_name || currentUser.email);
-    console.log('👤 [ParentMap CheckNow] Selected young adult ID:', selectedMember.id);
-    console.log('👤 [ParentMap CheckNow] Selected young adult name:', selectedMember.name);
-    console.log('👨‍👩‍👧‍👦 [ParentMap CheckNow] Family:', { id: family.id, name: family.name, young_adult_id: family.young_adult_id });
+    try {
+      const updates = await base44.entities.LocationUpdate.filter(
+        { family_id: family.id, user_id: selectedMember.id },
+        '-created_date',
+        1
+      );
+      const loc = updates[0] || null;
+      setLiveLocation(loc);
 
-    const updates = await base44.entities.LocationUpdate.filter(
-      { family_id: family.id },
-      '-created_date',
-      1
-    );
-    const loc = updates[0] || null;
-    setLiveLocation(loc);
-    console.log('📍 [ParentMap CheckNow] Latest location:', loc);
-
-    await base44.entities.LocationCheck.create({
-      family_id: family.id,
-      parent_id: currentUser.id,
-      parent_name: currentUser.full_name || currentUser.email,
-      young_adult_id: selectedMember.id,
-      latitude: loc?.latitude,
-      longitude: loc?.longitude
-    });
-    console.log('✅ [ParentMap CheckNow] LocationCheck created');
-
-    // Create notification ONLY for the selected young adult
-    // Do NOT use family.young_adult_id as it may be corrupted/incorrect
-    const youngAdultIds = [selectedMember.id];
-    console.log('📩 [ParentMap CheckNow] Notifying young adult:', {
-      youngAdultId: selectedMember.id,
-      youngAdultName: selectedMember.name,
-      parentUserId: currentUser.id,
-      parentUserName: currentUser.full_name || currentUser.email
-    });
-
-    const notificationPromises = youngAdultIds.map(async (yaId) => {
-      const notificationPayload = {
+      await base44.entities.LocationCheck.create({
         family_id: family.id,
-        recipient_id: yaId,
-        sender_id: currentUser.id,
+        parent_id: currentUser.id,
+        parent_name: currentUser.full_name || currentUser.email,
+        young_adult_id: selectedMember.id,
+        latitude: loc?.latitude,
+        longitude: loc?.longitude
+      });
+
+      await base44.entities.Notification.create({
+        family_id: family.id,
+        recipient_id: selectedMember.id,
         type: 'location_checked',
         title: 'Location checked',
         message: `${currentUser.full_name || currentUser.email} checked your location`,
         related_id: currentUser.id,
         sender_name: currentUser.full_name || currentUser.email,
         read: false
-      };
-      console.log('📝 [ParentMap CheckNow] Creating notification with payload:', JSON.stringify(notificationPayload, null, 2));
-      const notification = await base44.entities.Notification.create(notificationPayload);
-      console.log('✅ [ParentMap CheckNow] Notification created:', {
-        id: notification.id,
-        recipient_id: notification.recipient_id,
-        sender_id: notification.sender_id,
-        type: notification.type,
-        read: notification.read
       });
-      return notification;
-    });
 
-    await Promise.all(notificationPromises);
+      setShowMap(true);
+      setIsTracking(true);
+      loadCheckins();
 
-    setShowMap(true);
-    setIsTracking(true);
-    setChecking(false);
-    loadCheckins();
-
-    // Auto-hide map after 5 minutes
-    setTimeout(() => {
-      setShowMap(false);
-      setIsTracking(false);
-    }, 5 * 60 * 1000);
+      // Auto-hide map after 5 minutes
+      setTimeout(() => {
+        setShowMap(false);
+        setIsTracking(false);
+      }, 5 * 60 * 1000);
+    } catch (error) {
+      console.error('Check location error:', error);
+    } finally {
+      setChecking(false);
+    }
   };
 
   const handleStopTracking = async () => {

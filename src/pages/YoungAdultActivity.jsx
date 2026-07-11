@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import Timestamp from '@/components/Timestamp';
 
 import BottomNav from '@/components/BottomNav';
+import MobileHeader from '@/components/MobileHeader';
 
 export default function YoungAdultActivity() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -12,6 +13,7 @@ export default function YoungAdultActivity() {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const touchStartY = useRef(0);
   const touchEndY = useRef(0);
 
@@ -78,13 +80,13 @@ export default function YoungAdultActivity() {
   return (
     <div 
       className="min-h-screen px-5 pb-28"
-      style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      style={{ paddingTop: 'calc(80px + env(safe-area-inset-top))' }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
+      <MobileHeader title="Activity" />
       <div className="flex items-center justify-between mb-1">
-        <h1 className="text-xl font-bold font-heading text-foreground">Activity</h1>
         {refreshing && <RefreshCw size={18} className="text-primary animate-spin" />}
       </div>
       <p className="text-muted-foreground text-sm mb-6">Your location check history</p>
@@ -106,7 +108,7 @@ export default function YoungAdultActivity() {
             </p>
           </div>
 
-          {notifications.map((notif, i) => (
+          {(showAll ? notifications : notifications.slice(0, 5)).map((notif, i) => (
             <motion.div
               key={notif.id}
               initial={{ opacity: 0, y: 10 }}
@@ -139,6 +141,14 @@ export default function YoungAdultActivity() {
               </div>
             </motion.div>
           ))}
+          {notifications.length > 5 && !showAll && (
+            <button
+              onClick={() => setShowAll(true)}
+              className="w-full py-3 rounded-xl bg-card/65 border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors select-none"
+            >
+              See All Activity ({notifications.length})
+            </button>
+          )}
         </div>
       )}
       <BottomNav role="young_adult" />

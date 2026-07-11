@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
-import { AlertTriangle, CheckCircle, MapPin, Clock, RefreshCw, Trash2, User } from 'lucide-react';
+import { AlertTriangle, CheckCircle, MapPin, Clock, RefreshCw, Trash2, User, ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Timestamp from '@/components/Timestamp';
 
@@ -11,6 +11,7 @@ export default function ParentActivity({ currentUser }) {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const touchStartY = useRef(0);
   const touchEndY = useRef(0);
 
@@ -101,7 +102,7 @@ export default function ParentActivity({ currentUser }) {
         </div> :
 
       <div className="space-y-3">
-          {events.map((event, i) =>
+          {(showAll ? events : events.slice(0, 5)).map((event, i) =>
         <motion.div
           key={event.id}
           initial={{ opacity: 0, y: 10 }}
@@ -160,6 +161,15 @@ export default function ParentActivity({ currentUser }) {
               </div>
             </motion.div>
         )}
+          {events.length > 5 && !showAll && (
+            <button
+              onClick={() => setShowAll(true)}
+              className="w-full py-3 rounded-xl bg-card/65 border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors select-none flex items-center justify-center gap-2"
+            >
+              <ChevronDown size={16} />
+              See All Activity ({events.length})
+            </button>
+          )}
         </div>
       }
     </div>);

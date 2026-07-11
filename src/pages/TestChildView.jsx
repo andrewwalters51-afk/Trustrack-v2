@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { AlertTriangle, CheckCircle, MapPin, Shield, Loader, RefreshCw, ChevronDown, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import BottomNav from '@/components/BottomNav';
+import MobileHeader from '@/components/MobileHeader';
 import NotificationManager from '@/components/NotificationManager';
 import LocationCheckBanner from '@/components/LocationCheckBanner';
 
@@ -246,7 +247,9 @@ export default function TestChildView() {
   return (
     <div
       className="min-h-screen px-5 pb-24 max-w-md mx-auto relative"
-      style={{ paddingTop: 'calc(40px + env(safe-area-inset-top))' }}>
+      style={{ paddingTop: 'calc(80px + env(safe-area-inset-top))' }}>
+      
+      <MobileHeader title="Trustrack" />
       
       {/* Notification subscriptions */}
       <NotificationManager
