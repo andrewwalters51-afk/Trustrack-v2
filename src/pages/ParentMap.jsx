@@ -17,6 +17,7 @@ export default function ParentMap({ currentUser }) {
   const [isTracking, setIsTracking] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
   const [sosBanner, setSosBanner] = useState(null);
+  const [error, setError] = useState(null);
 
   // All young adult members
   const youngAdults = family?.members?.filter((m) => m.role === 'young_adult') || (
@@ -76,14 +77,20 @@ export default function ParentMap({ currentUser }) {
   const handleCheckNow = async () => {
     if (!selectedMember || checking) return;
     setChecking(true);
+    setError(null);
 
     try {
-      const updates = await base44.entities.LocationUpdate.filter(
-        { family_id: family.id, user_id: selectedMember.id },
-        '-created_date',
-        1
-      );
-      const loc = updates[0] || null;
+      const response = await base44.functions.invoke('getChildLocation', {
+        young_adult_id: selectedMember.id,
+        family_id: family.id
+      });
+      const loc = response.data?.location || null;
+
+      if (!loc || !loc.latitude || !loc.longitude) {
+        setError(`No location data available for ${selectedMember.name || 'this member'}. They may not have shared their location yet.`);
+        return;
+      }
+
       setLiveLocation(loc);
 
       await base44.entities.LocationCheck.create({
@@ -91,8 +98,8 @@ export default function ParentMap({ currentUser }) {
         parent_id: currentUser.id,
         parent_name: currentUser.full_name || currentUser.email,
         young_adult_id: selectedMember.id,
-        latitude: loc?.latitude,
-        longitude: loc?.longitude
+        latitude: loc.latitude,
+        longitude: loc.longitude
       });
 
       await base44.entities.Notification.create({
@@ -109,14 +116,9 @@ export default function ParentMap({ currentUser }) {
       setShowMap(true);
       setIsTracking(true);
       loadCheckins();
-
-      // Auto-hide map after 5 minutes
-      setTimeout(() => {
-        setShowMap(false);
-        setIsTracking(false);
-      }, 5 * 60 * 1000);
-    } catch (error) {
-      console.error('Check location error:', error);
+    } catch (err) {
+      console.error('Check location error:', err);
+      setError(err.response?.data?.error || err.message || 'Failed to check location. Please try again.');
     } finally {
       setChecking(false);
     }
@@ -125,6 +127,7 @@ export default function ParentMap({ currentUser }) {
   const handleStopTracking = async () => {
     setShowMap(false);
     setIsTracking(false);
+    setError(null);
 
     // Notify the selected young adult that tracking has ended
     await base44.entities.Notification.create({
@@ -133,7 +136,6 @@ export default function ParentMap({ currentUser }) {
       type: 'location_checked',
       title: 'Tracking ended',
       message: "You're no longer being tracked",
-      sender_id: currentUser.id,
       sender_name: currentUser.full_name || currentUser.email,
       related_id: currentUser.id,
       read: false
@@ -272,7 +274,7 @@ export default function ParentMap({ currentUser }) {
           onClick={handleCheckNow}
           disabled={checking}
           whileTap={{ scale: 0.95 }}
-          className="w-40 h-40 rounded-full gradient-btn flex flex-col items-center justify-center hover:opacity-90 transition-all disabled:opacity-50 gap- mb-4">
+          className="w-40 h-40 rounded-full gradient-btn flex flex-col items-center justify-center hover:opacity-90 transition-all disabled:opacity-50 gap-2 mb-4">
             
             <Eye size={36} className={`text-white ${checking ? 'animate-pulse' : ''}`} />
             <span className="text-white font-bold tracking-wide text-base">
@@ -301,7 +303,25 @@ export default function ParentMap({ currentUser }) {
         }
     
 </div>
-      {/* Live map overlay */}
+
+  {/* Error message */}
+  <AnimatePresence>
+    {error &&
+    <motion.div
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      className="w-full max-w-md p-4 rounded-2xl bg-destructive/10 border border-destructive/40 mb-6 flex items-start gap-3">
+      <AlertTriangle size={18} className="text-destructive flex-shrink-0 mt-0.5" />
+      <div>
+        <p className="text-destructive font-semibold text-sm">Location check failed</p>
+        <p className="text-muted-foreground text-xs mt-1">{error}</p>
+      </div>
+    </motion.div>
+    }
+  </AnimatePresence>
+
+  {/* Live map overlay */}
       <AnimatePresence>
         {showMap && liveLocation &&
         <motion.div
