@@ -275,7 +275,7 @@ export default function TestChildView() {
       {/* Family group display */}
       {selectedFamily &&
       <div className="bg-card/65 border border-border rounded-2xl p-4 mb-6">
-        <p className="text-xs text-muted-foreground font-medium tracking-wider mb-2 uppercase">Family Group</p>
+        <p className="text-xs text-muted-foreground font-medium tracking-wider mb-2 uppercase text-center">FAMILY GROUP</p>
         <p className="font-medium text-sm text-foreground">{selectedFamily.name}</p>
       </div>
       }
