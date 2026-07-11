@@ -273,12 +273,12 @@ export default function TestChildView() {
 
 
       {/* Family group display */}
-      {selectedFamily && (
+      {selectedFamily &&
       <div className="bg-card/65 border border-border rounded-2xl p-4 mb-6">
         <p className="text-xs text-muted-foreground font-medium tracking-wider mb-2 uppercase">Family Group</p>
         <p className="font-medium text-sm text-foreground">{selectedFamily.name}</p>
       </div>
-      )}
+      }
 
       {/* Mock child name */}
       <div className="mb-6 text-center">
@@ -362,7 +362,7 @@ export default function TestChildView() {
             onClick={sendCheckIn}
             disabled={checkinLoading || !selectedFamily}
             whileTap={{ scale: 0.95 }}
-            className="w-full max-w-xs py-4 rounded-2xl bg-primary/10 border border-primary/40 flex items-center justify-center gap-3 hover:bg-primary/20 transition-all teal-glow disabled:opacity-50 select-none">
+            className="w-full max-w-xs py-4 rounded-2xl bg-primary/10 border border-primary/40 flex items-center justify-center gap-3 hover:bg-primary/20 transition-all teal-glow disabled:opacity-50 select-none text-lg">
             
             {checkinLoading ? <Loader size={18} className="text-primary animate-spin" /> : <CheckCircle size={18} className="text-primary" />}
             <span className="text-primary font-semibold text-base">I'm Safe — Check In</span>
