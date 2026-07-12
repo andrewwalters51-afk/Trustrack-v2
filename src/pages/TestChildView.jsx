@@ -293,10 +293,10 @@ export default function TestChildView() {
             onClick={sendCheckIn}
             disabled={checkinLoading || !selectedFamily}
             whileTap={{ scale: 0.95 }}
-            className="w-full max-w-xs py-4 rounded-2xl bg-primary/10 border border-primary/40 flex items-center justify-center gap-3 hover:bg-primary/20 transition-all teal-glow disabled:opacity-50 select-none text-lg">
+            className="w-full max-w-xs py-4 rounded-2xl bg-primary/10 border border-primary/40 flex items-center justify-center gap-3 hover:bg-primary/20 transition-all teal-glow disabled:opacity-50 select-none text-lg text-[hsl(var(--primary))]">
             
             {checkinLoading && !recentAction ? <Loader size={18} className="text-primary animate-spin" /> : <CheckCircle size={18} className="text-primary" />}
-            <span className="text-primary font-semibold text-base">I'm Safe — Check In</span>
+            <span className="font-semibold text-base text-[hsl(var(--primary))]">I'm Safe — Check In</span>
           </motion.button>
         </div>
       </div>
