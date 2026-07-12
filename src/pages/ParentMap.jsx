@@ -246,7 +246,7 @@ export default function ParentMap({ currentUser }) {
               }
                 <button
                 onClick={handleSosDismiss}
-                className="flex-1 py-3 rounded-xl theme-btn font-semibold">
+                className="flex-1 py-3 rounded-xl gradient-btn font-semibold">
                   
                   Acknowledge
                 </button>
@@ -263,7 +263,7 @@ export default function ParentMap({ currentUser }) {
         <motion.button
           onClick={handleStopTracking}
           whileTap={{ scale: 0.95 }}
-          className="w-40 h-40 rounded-full theme-btn flex flex-col items-center justify-center gap-2 hover:opacity-90 transition-all mb-4">
+          className="w-40 h-40 rounded-full gradient-btn flex flex-col items-center justify-center gap-2 hover:opacity-90 transition-all mb-4">
           <EyeOff size={36} className="text-white" />
           <span className="text-white font-bold tracking-wide text-base">
             Stop Tracking
@@ -274,7 +274,7 @@ export default function ParentMap({ currentUser }) {
           onClick={handleCheckNow}
           disabled={checking}
           whileTap={{ scale: 0.95 }}
-          className="w-40 h-40 rounded-full theme-btn flex flex-col items-center justify-center hover:opacity-90 transition-all disabled:opacity-50 gap-2 mb-4">
+          className="w-40 h-40 rounded-full gradient-btn flex flex-col items-center justify-center hover:opacity-90 transition-all disabled:opacity-50 gap-2 mb-4">
             
             <Eye size={36} className={`text-white ${checking ? 'animate-pulse' : ''}`} />
             <span className="text-white font-bold tracking-wide text-base">

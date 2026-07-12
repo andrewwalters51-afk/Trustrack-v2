@@ -193,7 +193,7 @@ export default function Onboarding({ currentUser }) {
             <button
               onClick={handleCreate}
               disabled={loading}
-              className="w-full py-3.5 theme-btn font-semibold transition-all disabled:opacity-50"
+              className="w-full py-3.5 gradient-btn font-semibold transition-all disabled:opacity-50"
             >
               {loading ? 'Creating...' : 'Create Family'}
             </button>
@@ -214,7 +214,7 @@ export default function Onboarding({ currentUser }) {
             <p className="text-xs text-muted-foreground">Once they join, you'll both be connected and can start using Trustrack.</p>
             <button
               onClick={reload}
-              className="w-full py-3.5 theme-btn font-semibold transition-all"
+              className="w-full py-3.5 gradient-btn font-semibold transition-all"
             >
               Continue to App
             </button>
@@ -241,7 +241,7 @@ export default function Onboarding({ currentUser }) {
             <button
               onClick={handleParentJoinLookup}
               disabled={loading}
-              className="w-full py-3.5 theme-btn font-semibold transition-all disabled:opacity-50"
+              className="w-full py-3.5 gradient-btn font-semibold transition-all disabled:opacity-50"
             >
               {loading ? 'Looking up...' : 'Find Family'}
             </button>
@@ -269,7 +269,7 @@ export default function Onboarding({ currentUser }) {
             <button
               onClick={handleParentJoinConfirm}
               disabled={loading}
-              className="w-full py-3.5 theme-btn font-semibold transition-all disabled:opacity-50"
+              className="w-full py-3.5 gradient-btn font-semibold transition-all disabled:opacity-50"
             >
               {loading ? 'Joining...' : 'Yes, Join Family'}
             </button>
@@ -296,7 +296,7 @@ export default function Onboarding({ currentUser }) {
             <button
               onClick={handleJoin}
               disabled={loading}
-              className="w-full py-3.5 theme-btn font-semibold transition-all disabled:opacity-50"
+              className="w-full py-3.5 gradient-btn font-semibold transition-all disabled:opacity-50"
             >
               {loading ? 'Joining...' : 'Join Family'}
             </button>
