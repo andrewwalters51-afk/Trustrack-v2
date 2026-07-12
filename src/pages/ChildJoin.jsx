@@ -99,7 +99,7 @@ export default function ChildJoin() {
           <button
             onClick={handleJoin}
             disabled={loading || code.length < 6}
-            className="w-full py-3.5 gradient-btn font-semibold transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-3.5 theme-btn font-semibold transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {loading ? <><Loader size={16} className="animate-spin" /> Joining...</> : 'Join Family'}
           </button>

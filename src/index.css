@@ -119,21 +119,10 @@
   }
 }
 
-.gradient-btn {
-  background: linear-gradient(135deg, #E05200, #D3127C) !important;
-  color: #ffffff !important;
-  font-weight: 600;
-  border: none !important;
-  border-radius: 9999px !important;
-  transition: opacity 0.2s ease;
-}
-
-.gradient-btn:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
-.gradient-btn:disabled {
-  opacity: 0.5;
+@layer components {
+  .theme-btn {
+    @apply bg-primary text-primary-foreground font-semibold rounded-full px-6 py-3 transition-opacity hover:opacity-90 disabled:opacity-50;
+  }
 }
 
 .gradient-text {
