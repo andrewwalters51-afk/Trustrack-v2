@@ -96,7 +96,7 @@ export default function ParentActivity({ currentUser }) {
                 </div>
                 <div className="flex-1 min-w-0 opacity-100">
                   <div className="flex items-center justify-between gap-2">
-                    <p className={`font-semibold text-sm text-[hsl(var(--ring))] ${event.type === 'sos' ? 'text-destructive' : ""}`}>
+                    <p className={`font-semibold text-sm text-primary ${event.type === 'sos' ? 'text-destructive' : ""}`}>
                       {event.type === 'sos' ? '🚨 SOS Alert' : '✅ Check-In'}
                     </p>
                     {event.type === 'sos' && !event.acknowledged &&

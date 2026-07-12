@@ -176,7 +176,7 @@ export default function ParentMap({ currentUser }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center relative px-3 bg-[hsl(var(--background))]" style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))', paddingBottom: 'calc(160px + env(safe-area-inset-bottom))' }}>
+    <div className="min-h-screen flex flex-col items-center justify-center relative px-3 bg-background" style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))', paddingBottom: 'calc(160px + env(safe-area-inset-bottom))' }}>
       {/* SOS Alert Overlay */}
       <AnimatePresence>
         {sosBanner &&
@@ -290,7 +290,7 @@ export default function ParentMap({ currentUser }) {
           <button
             key={m.id}
             onClick={() => setSelectedMember(m)}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all text-[hsl(var(--accent-warm))] ${
+            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all text-accent-warm ${
             selectedMember?.id === m.id ?
             "bg-primary/20 border border-primary/40" :
             'bg-card/65 border border-border text-muted-foreground hover:text-foreground'}`

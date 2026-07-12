@@ -104,7 +104,7 @@ export default function Settings({ currentUser }) {
       {/* Account Info — tappable, goes to Account page */}
       <button
         onClick={() => navigate('/home/account')}
-        className="w-full border border-border rounded-2xl p-4 mb-4 flex items-center gap-4 hover:bg-accent/40 transition-colors text-left select-none opacity-95 bg-[hsl(var(--background))]">
+        className="w-full border border-border rounded-2xl p-4 mb-4 flex items-center gap-4 hover:bg-accent/40 transition-colors text-left select-none opacity-95 bg-background">
         
         <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
           <span className="text-xl font-bold text-primary">
@@ -195,7 +195,7 @@ export default function Settings({ currentUser }) {
               <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mb-1">Members</p>
               {family.members.map((m, i) =>
           <div key={m.id || i} className="flex items-center gap-2">
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold text-[hsl(var(--foreground))] ${
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold text-foreground ${
             m.role === 'parent' ? "bg-primary/20" : 'bg-secondary text-muted-foreground'}`
             }>
                     {m.name?.[0]?.toUpperCase() || '?'}
@@ -203,7 +203,7 @@ export default function Settings({ currentUser }) {
                   <div className="flex-1 min-w-0">
                     <p className="text-foreground truncate opacity-100 text-sm">{m.name}</p>
                   </div>
-                  <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded-full text-[hsl(var(--destructive))] ${
+                  <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded-full text-destructive ${
             m.role === 'parent' ? "bg-primary/10" : 'bg-secondary text-muted-foreground'}`
             }>
                     {m.role === 'parent' ? 'Parent' : 'Young Adult'}
