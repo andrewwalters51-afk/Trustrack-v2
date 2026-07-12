@@ -43,24 +43,33 @@ function AppShell({ currentUser }) {
     console.log('✅ Checkin Banner state changed:', checkinBanner ? 'SHOWING' : 'HIDDEN');
   }, [checkinBanner]);
 
-  // Save scroll position before navigation
+  // Track scroll position continuously
+  const lastScrollRef = useRef(0);
+  const prevPathRef = useRef(location.pathname);
+
   useEffect(() => {
-    const savePosition = () => {
+    const onScroll = () => {
+      lastScrollRef.current = window.scrollY;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Save previous route scroll position and restore current route's position
+  useEffect(() => {
+    if (prevPathRef.current !== location.pathname) {
       setScrollPositions(prev => ({
         ...prev,
-        [location.pathname]: window.scrollY
+        [prevPathRef.current]: lastScrollRef.current
       }));
-    };
-    window.addEventListener('beforeunload', savePosition);
-    return () => window.removeEventListener('beforeunload', savePosition);
-  }, [location.pathname]);
-
-  // Restore scroll position on mount
-  useEffect(() => {
-    const savedPosition = scrollPositions[location.pathname];
-    if (savedPosition !== undefined) {
-      window.scrollTo(0, savedPosition);
+      prevPathRef.current = location.pathname;
     }
+
+    const saved = scrollPositions[location.pathname];
+    const timer = setTimeout(() => {
+      window.scrollTo(0, saved || 0);
+    }, 60);
+    return () => clearTimeout(timer);
   }, [location.pathname]);
 
 

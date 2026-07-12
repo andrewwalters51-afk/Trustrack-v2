@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Eye, Clock, Bell, RefreshCw } from 'lucide-react';
+import { Eye, Clock, Bell } from 'lucide-react';
+import PullToRefresh from '@/components/PullToRefresh';
 import { motion } from 'framer-motion';
 import Timestamp from '@/components/Timestamp';
 
@@ -12,10 +13,7 @@ export default function YoungAdultActivity() {
   const [family, setFamily] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [showAll, setShowAll] = useState(false);
-  const touchStartY = useRef(0);
-  const touchEndY = useRef(0);
 
   const loadNotifications = async (user) => {
     const data = await base44.entities.Notification.filter(
@@ -53,24 +51,6 @@ export default function YoungAdultActivity() {
     init();
   }, []);
 
-  const handleTouchStart = (e) => {
-    if (window.scrollY === 0) touchStartY.current = e.touches[0].clientY;
-  };
-
-  const handleTouchMove = (e) => {
-    if (touchStartY.current > 0) touchEndY.current = e.touches[0].clientY;
-  };
-
-  const handleTouchEnd = async () => {
-    if (touchStartY.current - touchEndY.current < -100 && !refreshing && currentUser) {
-      setRefreshing(true);
-      await loadNotifications(currentUser);
-      setRefreshing(false);
-    }
-    touchStartY.current = 0;
-    touchEndY.current = 0;
-  };
-
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="w-8 h-8 border-4 border-border border-t-primary rounded-full animate-spin" />
@@ -78,17 +58,12 @@ export default function YoungAdultActivity() {
   );
 
   return (
-    <div 
+    <PullToRefresh
+      onRefresh={async () => { if (currentUser) await loadNotifications(currentUser); }}
       className="min-h-screen px-5 pb-28"
       style={{ paddingTop: 'calc(80px + env(safe-area-inset-top))' }}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
     >
       <MobileHeader title="Activity" />
-      <div className="flex items-center justify-between mb-1">
-        {refreshing && <RefreshCw size={18} className="text-primary animate-spin" />}
-      </div>
       <p className="text-muted-foreground text-sm mb-6">Your location check history</p>
 
       {notifications.length === 0 ? (
@@ -152,6 +127,6 @@ export default function YoungAdultActivity() {
         </div>
       )}
       <BottomNav role="young_adult" />
-    </div>
+    </PullToRefresh>
   );
 }

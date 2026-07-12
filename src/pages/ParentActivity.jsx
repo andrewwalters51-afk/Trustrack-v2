@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
-import { AlertTriangle, CheckCircle, MapPin, Clock, RefreshCw, Trash2, User, ChevronDown } from 'lucide-react';
+import { AlertTriangle, CheckCircle, MapPin, Clock, Trash2, User, ChevronDown } from 'lucide-react';
+import PullToRefresh from '@/components/PullToRefresh';
 import { motion } from 'framer-motion';
 import Timestamp from '@/components/Timestamp';
 
@@ -10,10 +11,7 @@ export default function ParentActivity({ currentUser }) {
   const { family } = useFamily();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [showAll, setShowAll] = useState(false);
-  const touchStartY = useRef(0);
-  const touchEndY = useRef(0);
 
   const loadEvents = async () => {
     if (!family?.id) return;
@@ -32,24 +30,6 @@ export default function ParentActivity({ currentUser }) {
     return unsub;
   }, [family?.id]);
 
-  const handleTouchStart = (e) => {
-    if (window.scrollY === 0) touchStartY.current = e.touches[0].clientY;
-  };
-
-  const handleTouchMove = (e) => {
-    if (touchStartY.current > 0) touchEndY.current = e.touches[0].clientY;
-  };
-
-  const handleTouchEnd = async () => {
-    if (touchStartY.current - touchEndY.current < -100 && !refreshing) {
-      setRefreshing(true);
-      await loadEvents();
-      setRefreshing(false);
-    }
-    touchStartY.current = 0;
-    touchEndY.current = 0;
-  };
-
   const acknowledge = async (eventId) => {
     try {
       await base44.entities.SafetyEvent.update(eventId, { acknowledged: true });
@@ -67,17 +47,14 @@ export default function ParentActivity({ currentUser }) {
 
 
   return (
-    <div
+    <PullToRefresh
+      onRefresh={loadEvents}
       className="min-h-screen px-5 pb-28"
-      style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))' }}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}>
+      style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))' }}>
       
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-xl font-bold font-heading text-foreground">Activity</h1>
         <div className="flex items-center gap-2">
-          {refreshing && <RefreshCw size={18} className="text-primary animate-spin" />}
           <button
             onClick={async () => {
               for (const e of events) await base44.entities.SafetyEvent.delete(e.id);
@@ -172,6 +149,6 @@ export default function ParentActivity({ currentUser }) {
         }
         </div>
       }
-    </div>);
+    </PullToRefresh>);
 
 }

@@ -6,10 +6,10 @@ import {
   getCheckinSoundPreference, setCheckinSoundPreference,
   previewLocationCheckSound
 } from '@/lib/locationCheckSounds';
+import SoundPickerSheet from '@/components/SoundPickerSheet';
 
 function SoundRow({ label, icon: Icon, selected, onChange }) {
-  const handleChange = (e) => {
-    const id = e.target.value;
+  const handleChange = (id) => {
     onChange(id);
     previewLocationCheckSound(id);
   };
@@ -24,15 +24,12 @@ function SoundRow({ label, icon: Icon, selected, onChange }) {
         <Icon size={14} className="text-muted-foreground" />
         <span className="text-xs font-medium text-foreground">{label}</span>
       </div>
-      <select
+      <SoundPickerSheet
+        options={SOUND_OPTIONS}
         value={selected}
         onChange={handleChange}
-        className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring select-none cursor-pointer"
-      >
-        {SOUND_OPTIONS.map((opt) => (
-          <option key={opt.id} value={opt.id}>{opt.label}</option>
-        ))}
-      </select>
+        label={`${label} Sound`}
+      />
       <button
         onClick={handlePreview}
         className="w-9 h-9 flex items-center justify-center rounded-lg bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-all flex-shrink-0 select-none"
