@@ -1,22 +1,17 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useFamily } from '@/lib/familyContext';
-import { AlertTriangle, CheckCircle, MapPin, Shield, Loader, Eye, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Loader } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import NotificationManager from '@/components/NotificationManager';
 import LocationCheckBanner from '@/components/LocationCheckBanner';
 
 export default function YoungAdultStatus({ currentUser }) {
   const { family } = useFamily();
-  const [sharing, setSharing] = useState(false);
-  const [lastUpdate, setLastUpdate] = useState(null);
   const [sosLoading, setSosLoading] = useState(false);
   const [checkinLoading, setCheckinLoading] = useState(false);
   const [recentAction, setRecentAction] = useState(null);
-  const [locationError, setLocationError] = useState('');
   const [locationCheckBanner, setLocationCheckBanner] = useState(null);
-
-  const intervalRef = useRef(null);
 
   const handleDismissLocationCheck = async () => {
     if (!locationCheckBanner) return;
@@ -29,46 +24,12 @@ export default function YoungAdultStatus({ currentUser }) {
 
 
   const getAndUploadLocation = () => {
+
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) { reject(new Error('Geolocation not supported')); return; }
       navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000 });
     });
   };
-
-  const shareLocation = async () => {
-    if (!family?.id) return;
-    try {
-      const pos = await getAndUploadLocation();
-      const { latitude, longitude, accuracy } = pos.coords;
-      const update = await base44.entities.LocationUpdate.create({
-        family_id: family.id,
-        user_id: currentUser.id,
-        latitude,
-        longitude,
-        accuracy,
-      });
-      setLastUpdate(update);
-      setLocationError('');
-    } catch (e) {
-      setLocationError('Location access denied or unavailable.');
-    }
-  };
-
-  const startSharing = async () => {
-    setSharing(true);
-    await shareLocation();
-    intervalRef.current = setInterval(shareLocation, 30000);
-  };
-
-  const stopSharing = () => {
-    setSharing(false);
-    clearInterval(intervalRef.current);
-  };
-
-  useEffect(() => {
-    if (family?.id) startSharing();
-    return () => clearInterval(intervalRef.current);
-  }, [family?.id]);
 
   const sendSOS = async () => {
     setSosLoading(true);
@@ -222,8 +183,6 @@ export default function YoungAdultStatus({ currentUser }) {
     setCheckinLoading(false);
   };
 
-  const lastSeen = lastUpdate?.created_date ? new Date(lastUpdate.created_date) : null;
-
   return (
     <div className="min-h-screen flex flex-col px-5 relative" style={{ paddingTop: 'calc(48px + env(safe-area-inset-top))', paddingBottom: 'calc(112px + env(safe-area-inset-bottom))' }}>
       {/* Notification subscriptions */}
@@ -248,44 +207,6 @@ export default function YoungAdultStatus({ currentUser }) {
         <p className="text-muted-foreground text-sm mt-1">
           {family?.parent_name ? `Connected to ${family.parent_name}` : 'Not connected yet'}
         </p>
-      </div>
-
-      {/* Sharing status */}
-      <div className="bg-card/65 border border-border rounded-2xl p-5 mb-6">
-        <div className="flex items-center gap-3 mb-3">
-          <div className={`w-3 h-3 rounded-full ${sharing ? 'bg-primary animate-pulse' : 'bg-muted-foreground'}`} />
-          <span className="font-semibold text-sm text-foreground">
-            {sharing ? 'Location sharing active' : 'Location sharing off'}
-          </span>
-        </div>
-
-        {locationError && (
-          <p className="text-destructive text-xs mb-3 bg-destructive/10 rounded-lg px-3 py-2">{locationError}</p>
-        )}
-
-        <div className="flex items-center gap-2 text-xs text-primary/80">
-          <Shield size={13} />
-          <span>Your parent is notified every time they check your location</span>
-        </div>
-
-        {lastSeen && (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
-            <MapPin size={13} />
-            <span>Last shared at {lastSeen.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-          </div>
-        )}
-
-        <div className="mt-4 flex gap-2">
-          {sharing ? (
-            <button onClick={stopSharing} className="text-xs text-primary bg-primary/10 border border-primary/30 rounded-lg px-3 py-1.5 hover:bg-primary/20 transition-colors">
-              Pause Sharing
-            </button>
-          ) : (
-            <button onClick={startSharing} className="text-xs text-primary bg-primary/10 border border-primary/30 rounded-lg px-3 py-1.5 hover:bg-primary/20 transition-colors">
-              Resume Sharing
-            </button>
-          )}
-        </div>
       </div>
 
       {/* Action feedback */}
