@@ -145,44 +145,44 @@ export default function TestChildView() {
     const senderName = currentUser?.full_name || currentUser?.display_name || mockUser.full_name;
 
     try {
-    await base44.entities.SafetyEvent.create({
-      family_id: selectedFamily.id,
-      sender_id: senderId,
-      sender_name: senderName,
-      sender_role: 'young_adult',
-      type: 'checkin',
-      latitude: lat,
-      longitude: lng,
-      message: "I'm safe"
-    });
+      await base44.entities.SafetyEvent.create({
+        family_id: selectedFamily.id,
+        sender_id: senderId,
+        sender_name: senderName,
+        sender_role: 'young_adult',
+        type: 'checkin',
+        latitude: lat,
+        longitude: lng,
+        message: "I'm safe"
+      });
 
-    const parentMembers = selectedFamily.members?.filter((m) => m.role === 'parent') || [];
-    const allParentIds = new Set(parentMembers.map((p) => p.id));
-    if (selectedFamily.parent_id && !allParentIds.has(selectedFamily.parent_id)) {
-      allParentIds.add(selectedFamily.parent_id);
-    }
-    const parentIds = Array.from(allParentIds);
-
-    if (parentIds.length > 0) {
-      for (const parentId of parentIds) {
-        const payload = {
-          family_id: selectedFamily.id,
-          recipient_id: parentId,
-          type: 'checkin',
-          title: 'Check-in received',
-          message: `${senderName} is safe`,
-          related_id: senderId,
-          sender_name: senderName,
-          read: false
-        };
-        await base44.entities.Notification.create(payload);
+      const parentMembers = selectedFamily.members?.filter((m) => m.role === 'parent') || [];
+      const allParentIds = new Set(parentMembers.map((p) => p.id));
+      if (selectedFamily.parent_id && !allParentIds.has(selectedFamily.parent_id)) {
+        allParentIds.add(selectedFamily.parent_id);
       }
-      addLog(`✅ Check-in sent! Notified ${parentIds.length} parent(s)`, 'success');
-    } else {
-      addLog('⚠️ No parents found to notify', 'error');
-    }
+      const parentIds = Array.from(allParentIds);
 
-    setTimeout(() => setRecentAction(null), 4000);
+      if (parentIds.length > 0) {
+        for (const parentId of parentIds) {
+          const payload = {
+            family_id: selectedFamily.id,
+            recipient_id: parentId,
+            type: 'checkin',
+            title: 'Check-in received',
+            message: `${senderName} is safe`,
+            related_id: senderId,
+            sender_name: senderName,
+            read: false
+          };
+          await base44.entities.Notification.create(payload);
+        }
+        addLog(`✅ Check-in sent! Notified ${parentIds.length} parent(s)`, 'success');
+      } else {
+        addLog('⚠️ No parents found to notify', 'error');
+      }
+
+      setTimeout(() => setRecentAction(null), 4000);
     } catch (err) {
       addLog('❌ Check-in failed: ' + (err.message || 'unknown error'), 'error');
       setRecentAction('checkin_error');
@@ -210,7 +210,7 @@ export default function TestChildView() {
       </div>
 
       {/* Sharing status card */}
-      <div className="border border-border rounded-2xl bg-card/30 mb-2 p-2">
+      <div className="border border-border rounded-2xl bg-card/30 mb-2 p-2 hidden">
         <div className="flex items-center gap-3 mb-3">
           <div className={`w-3 h-3 rounded-full ${sharing ? 'bg-primary animate-pulse' : 'bg-muted-foreground'}`} />
           <span className="font-semibold text-sm text-foreground">
@@ -317,6 +317,6 @@ export default function TestChildView() {
           </div>
         </div>
       }
-    </div>
-  );
+    </div>);
+
 }
