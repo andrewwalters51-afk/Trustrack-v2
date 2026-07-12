@@ -264,7 +264,7 @@ export default function TestChildView() {
       }
 
       {/* Buttons */}
-      <div className="flex flex-col items-center gap-10 mb-">
+      <div className="flex flex-col items-center gap-10 mb-8">
         <div className="text-center">
           <p className="text-xs text-muted-foreground mb-4 hidden">Triggers SOS on parent's dashboard</p>
           <motion.button
