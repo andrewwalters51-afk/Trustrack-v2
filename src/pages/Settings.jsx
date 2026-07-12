@@ -95,8 +95,8 @@ export default function Settings({ currentUser }) {
 
   return (
     <div
-      className="min-h-screen pb-24 px-4 max-w-lg mx-auto"
-      style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      className="min-h-screen px-4 max-w-lg mx-auto"
+      style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'calc(96px + env(safe-area-inset-bottom))' }}>
       
       {/* Header spacer - MobileHeader handles the actual header */}
       <div className="h-20" />

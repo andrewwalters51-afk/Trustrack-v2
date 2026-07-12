@@ -5,9 +5,6 @@ import PullToRefresh from '@/components/PullToRefresh';
 import { motion } from 'framer-motion';
 import Timestamp from '@/components/Timestamp';
 
-import BottomNav from '@/components/BottomNav';
-import MobileHeader from '@/components/MobileHeader';
-
 export default function YoungAdultActivity() {
   const [currentUser, setCurrentUser] = useState(null);
   const [family, setFamily] = useState(null);
@@ -60,10 +57,9 @@ export default function YoungAdultActivity() {
   return (
     <PullToRefresh
       onRefresh={async () => { if (currentUser) await loadNotifications(currentUser); }}
-      className="min-h-screen px-5 pb-28"
-      style={{ paddingTop: 'calc(80px + env(safe-area-inset-top))' }}
+      className="min-h-screen px-5"
+      style={{ paddingTop: 'calc(80px + env(safe-area-inset-top))', paddingBottom: 'calc(112px + env(safe-area-inset-bottom))' }}
     >
-      <MobileHeader title="Activity" />
       <p className="text-muted-foreground text-sm mb-6">Your location check history</p>
 
       {notifications.length === 0 ? (
@@ -126,7 +122,6 @@ export default function YoungAdultActivity() {
           )}
         </div>
       )}
-      <BottomNav role="young_adult" />
     </PullToRefresh>
   );
 }

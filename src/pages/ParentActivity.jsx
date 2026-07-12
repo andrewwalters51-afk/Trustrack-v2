@@ -49,8 +49,8 @@ export default function ParentActivity({ currentUser }) {
   return (
     <PullToRefresh
       onRefresh={loadEvents}
-      className="min-h-screen px-5 pb-28"
-      style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))' }}>
+      className="min-h-screen px-5"
+      style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))', paddingBottom: 'calc(112px + env(safe-area-inset-bottom))' }}>
       
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-xl font-bold font-heading text-foreground">Activity</h1>

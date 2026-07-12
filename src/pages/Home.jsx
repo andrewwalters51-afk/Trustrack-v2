@@ -6,6 +6,7 @@ import ParentMap from './ParentMap';
 import ParentActivity from './ParentActivity';
 import YoungAdultStatus from './YoungAdultStatus';
 import YoungAdultActivity from './YoungAdultActivity';
+import TestChildView from './TestChildView';
 import BottomNav from '@/components/BottomNav';
 import MobileHeader from '@/components/MobileHeader';
 import CheckinBanner from '@/components/CheckinBanner';
@@ -113,9 +114,7 @@ function AppShell({ currentUser }) {
   if (!role) return null;
 
   // Determine header props based on current route
-  const isRootRoute = role === 'parent' 
-    ? location.pathname === '/home/map'
-    : location.pathname === '/test-child';
+  const isRootRoute = location.pathname === '/home/map';
   const isSubPage = ['/home/settings', '/home/account'].includes(location.pathname);
   
   const headerTitle = isRootRoute 
@@ -175,10 +174,11 @@ function AppShell({ currentUser }) {
             </>
           ) : (
             <>
+              <Route path="map" element={<TestChildView />} />
               <Route path="activity" element={<YoungAdultActivity currentUser={currentUser} />} />
               <Route path="settings" element={<Settings currentUser={currentUser} />} />
               <Route path="account" element={<Account currentUser={currentUser} />} />
-              <Route path="*" element={<Navigate to="/test-child" replace />} />
+              <Route path="*" element={<Navigate to="/home/map" replace />} />
             </>
           )}
         </Routes>

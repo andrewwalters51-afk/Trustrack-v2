@@ -216,7 +216,7 @@ export default function YoungAdultStatus({ currentUser }) {
   const lastSeen = lastUpdate?.created_date ? new Date(lastUpdate.created_date) : null;
 
   return (
-    <div className="min-h-screen flex flex-col px-5 pt-12 pb-28 relative">
+    <div className="min-h-screen flex flex-col px-5 relative" style={{ paddingTop: 'calc(48px + env(safe-area-inset-top))', paddingBottom: 'calc(112px + env(safe-area-inset-bottom))' }}>
       {/* Notification subscriptions */}
       <NotificationManager
         currentUser={currentUser}

@@ -1,14 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { AlertTriangle, CheckCircle, MapPin, Shield, Loader, RefreshCw, ChevronDown, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import BottomNav from '@/components/BottomNav';
-import MobileHeader from '@/components/MobileHeader';
-import NotificationManager from '@/components/NotificationManager';
-import LocationCheckBanner from '@/components/LocationCheckBanner';
+import { motion } from 'framer-motion';
 
-// Standalone test page — simulates the young adult view using a real family record.
-// Access at /test-child. No auth switch needed.
+// Young adult home page — rendered inside AppShell which provides MobileHeader, BottomNav,
+// NotificationManager, and banner overlays.
 
 export default function TestChildView() {
   const [families, setFamilies] = useState([]);
@@ -23,21 +19,12 @@ export default function TestChildView() {
   const [locationError, setLocationError] = useState('');
   const [log, setLog] = useState([]);
   const [showFamilySelector, setShowFamilySelector] = useState(false);
-  const [locationCheckBanner, setLocationCheckBanner] = useState(null);
 
   const intervalRef = useRef(null);
-
-  const handleDismissLocationCheck = async () => {
-    if (!locationCheckBanner) return;
-    await base44.entities.Notification.update(locationCheckBanner.id, { read: true });
-    setLocationCheckBanner(null);
-  };
 
   const addLog = (msg, type = 'info') => {
     setLog((prev) => [{ msg, type, time: new Date().toLocaleTimeString() }, ...prev].slice(0, 10));
   };
-
-
 
   useEffect(() => {
     base44.auth.me().then((user) => setCurrentUser(user)).catch(() => {});
@@ -54,8 +41,6 @@ export default function TestChildView() {
       }
     });
   }, []);
-
-
 
   const getLocation = () =>
   new Promise((resolve, reject) => {
@@ -116,19 +101,12 @@ export default function TestChildView() {
       message: 'NEEDS HELP'
     });
 
-    // Create SOS notifications for all parents (members array + fallback to parent_id)
     const parentMembers = selectedFamily.members?.filter((m) => m.role === 'parent') || [];
     const allParentIds = new Set(parentMembers.map((p) => p.id));
     if (selectedFamily.parent_id && !allParentIds.has(selectedFamily.parent_id)) {
       allParentIds.add(selectedFamily.parent_id);
     }
     const parentIds = Array.from(allParentIds);
-    console.log('📩 Creating SOS notifications for parents:', parentIds);
-    console.log('📝 Family data:', {
-      members: selectedFamily.members,
-      parent_id: selectedFamily.parent_id,
-      young_adult_id: selectedFamily.young_adult_id
-    });
     if (parentIds.length > 0) {
       for (const parentId of parentIds) {
         const payload = {
@@ -141,24 +119,8 @@ export default function TestChildView() {
           sender_name: senderName,
           read: false
         };
-        const created = await base44.entities.Notification.create(payload);
-        console.log('✅ [SOS] Notification created:', { id: created.id, recipient_id: created.recipient_id, type: created.type, read: created.read });
+        await base44.entities.Notification.create(payload);
       }
-
-      // Verify creation
-      const createdNotifications = await base44.entities.Notification.filter(
-        { family_id: selectedFamily.id, type: 'sos' },
-        '-created_date',
-        10
-      );
-      console.log('📋 [SOS] Recently created SOS notifications:', createdNotifications.map((n) => ({
-        id: n.id,
-        recipient_id: n.recipient_id,
-        read: n.read,
-        created_date: n.created_date
-      })));
-    } else {
-      console.log('⚠️ [SOS] No parent members found in family');
     }
 
     addLog('🚨 SOS sent to parent', 'sos');
@@ -175,14 +137,6 @@ export default function TestChildView() {
     const senderId = currentUser?.id || selectedFamily.young_adult_id || mockUser.id;
     const senderName = currentUser?.full_name || currentUser?.display_name || mockUser.full_name;
 
-    console.log('📍 [CheckIn] Starting check-in flow');
-    console.log('📝 [CheckIn] Sender info:', { senderId, senderName });
-    console.log('👨‍👩‍👧‍👦 [CheckIn] Family data:', {
-      familyId: selectedFamily.id,
-      members: selectedFamily.members,
-      parent_id: selectedFamily.parent_id
-    });
-
     await base44.entities.SafetyEvent.create({
       family_id: selectedFamily.id,
       sender_id: senderId,
@@ -193,16 +147,13 @@ export default function TestChildView() {
       longitude: lng,
       message: "I'm safe"
     });
-    console.log('✅ [CheckIn] SafetyEvent created');
 
-    // Create notifications for all parents (members array + fallback to parent_id)
     const parentMembers = selectedFamily.members?.filter((m) => m.role === 'parent') || [];
     const allParentIds = new Set(parentMembers.map((p) => p.id));
     if (selectedFamily.parent_id && !allParentIds.has(selectedFamily.parent_id)) {
       allParentIds.add(selectedFamily.parent_id);
     }
     const parentIds = Array.from(allParentIds);
-    console.log('📩 [CheckIn] Creating checkin notifications for parents:', parentIds);
 
     if (parentIds.length > 0) {
       for (const parentId of parentIds) {
@@ -216,26 +167,10 @@ export default function TestChildView() {
           sender_name: senderName,
           read: false
         };
-        const created = await base44.entities.Notification.create(payload);
-        console.log('✅ [CheckIn] Notification created:', { id: created.id, recipient_id: created.recipient_id, type: created.type, read: created.read });
+        await base44.entities.Notification.create(payload);
       }
-
-      // Verify creation immediately
-      const createdNotifications = await base44.entities.Notification.filter(
-        { family_id: selectedFamily.id, type: 'checkin' },
-        '-created_date',
-        5
-      );
-      console.log('📋 [CheckIn] Verifying created notifications:', createdNotifications.map((n) => ({
-        id: n.id,
-        recipient_id: n.recipient_id,
-        read: n.read,
-        created_date: n.created_date
-      })));
-
       addLog(`✅ Check-in sent! Notified ${parentIds.length} parent(s)`, 'success');
     } else {
-      console.log('⚠️ [CheckIn] No parent members found in family');
       addLog('⚠️ No parents found to notify', 'error');
     }
 
@@ -246,31 +181,8 @@ export default function TestChildView() {
 
   return (
     <div
-      className="max-w-md mx-auto relative px-5 pb-24 h-screen"
-      style={{ paddingTop: 'calc(80px + env(safe-area-inset-top))' }}>
-      
-      <MobileHeader title="Trustrack" />
-      
-      {/* Notification subscriptions */}
-      <NotificationManager
-        currentUser={currentUser}
-        role="young_adult"
-        onSosBanner={() => {}}
-        onCheckinBanner={() => {}}
-        onLocationCheckBanner={setLocationCheckBanner} />
-      
-
-      {/* Location check banner */}
-      <AnimatePresence>
-        {locationCheckBanner &&
-        <LocationCheckBanner notification={locationCheckBanner} onDismiss={handleDismissLocationCheck} />
-        }
-      </AnimatePresence>
-
-      {/* Dev banner */}
-      
-
-
+      className="max-w-md mx-auto relative px-5 min-h-screen"
+      style={{ paddingTop: 'calc(80px + env(safe-area-inset-top))', paddingBottom: 'calc(96px + env(safe-area-inset-bottom))' }}>
 
       {/* Family group display */}
       {selectedFamily &&
@@ -297,8 +209,6 @@ export default function TestChildView() {
         <p className="text-destructive text-xs mb-3 bg-destructive/10 rounded-lg px-3 py-2">{locationError}</p>
         }
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          
-          
         </div>
         {lastUpdate &&
         <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
@@ -309,12 +219,12 @@ export default function TestChildView() {
         <div className="mt-4 flex gap-2">
           {sharing ?
           <button onClick={stopSharing} className="text-xs text-muted-foreground hover:text-foreground border border-border rounded-lg px-3 py-1.5 transition-colors select-none">
-              Pause Sharing
-            </button> :
+            Pause Sharing
+          </button> :
 
           <button onClick={startSharing} disabled={!selectedFamily} className="text-xs text-accent-warm border border-accent-warm/30 rounded-lg px-3 py-1.5 hover:bg-accent-warm/10 transition-colors disabled:opacity-40 select-none">
-              Start Sharing
-            </button>
+            Start Sharing
+          </button>
           }
           <button onClick={shareLocation} disabled={!selectedFamily} className="text-xs text-muted-foreground border border-border rounded-lg px-3 py-1.5 hover:text-foreground transition-colors disabled:opacity-40 flex items-center gap-1 select-none">
             <RefreshCw size={11} /> Once
@@ -336,7 +246,7 @@ export default function TestChildView() {
         <CheckCircle size={18} className="text-primary" />
         }
           <p className="text-sm font-medium text-foreground">
-            {recentAction === 'sos' ? 'SOS sent! Parent dashboard should show alert.' : "Check-in sent! Parent notified."}
+          {recentAction === 'sos' ? 'SOS sent! Parent dashboard should show alert.' : "Check-in sent! Parent notified."}
           </p>
         </motion.div>
       }
@@ -386,7 +296,6 @@ export default function TestChildView() {
           </div>
         </div>
       }
-      <BottomNav role="young_adult" />
-    </div>);
-
+    </div>
+  );
 }

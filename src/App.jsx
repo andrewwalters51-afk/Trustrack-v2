@@ -7,8 +7,6 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import Home from './pages/Home';
-import TestChildView from './pages/TestChildView';
-import YoungAdultActivity from './pages/YoungAdultActivity';
 import ChildJoin from './pages/ChildJoin';
 import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
@@ -47,8 +45,8 @@ const AuthenticatedApp = () => {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
-        <Route path="/test-child" element={<TestChildView />} />
-        <Route path="/child-activity" element={<YoungAdultActivity />} />
+        <Route path="/test-child" element={<Navigate to="/home/map" replace />} />
+        <Route path="/child-activity" element={<Navigate to="/home/activity" replace />} />
         <Route path="/join" element={<ChildJoin />} />
         <Route path="/home/*" element={<Home />} />
         <Route path="/timestamp-debug" element={<TimestampDebug />} />
