@@ -203,8 +203,8 @@ export default function Settings({ currentUser }) {
                   <div className="flex-1 min-w-0">
                     <p className="text-foreground truncate opacity-100 text-sm">{m.name}</p>
                   </div>
-                  <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded-full ${
-            m.role === 'parent' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'}`
+                  <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded-full text-[hsl(var(--destructive))] ${
+            m.role === 'parent' ? "bg-primary/10" : 'bg-secondary text-muted-foreground'}`
             }>
                     {m.role === 'parent' ? 'Parent' : 'Young Adult'}
                   </span>
