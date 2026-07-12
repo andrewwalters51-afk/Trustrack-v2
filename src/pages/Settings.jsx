@@ -195,8 +195,8 @@ export default function Settings({ currentUser }) {
               <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mb-1">Members</p>
               {family.members.map((m, i) =>
           <div key={m.id || i} className="flex items-center gap-2">
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${
-            m.role === 'parent' ? 'bg-primary/20 text-primary' : 'bg-secondary text-muted-foreground'}`
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold text-[hsl(var(--foreground))] ${
+            m.role === 'parent' ? "bg-primary/20" : 'bg-secondary text-muted-foreground'}`
             }>
                     {m.name?.[0]?.toUpperCase() || '?'}
                   </div>
