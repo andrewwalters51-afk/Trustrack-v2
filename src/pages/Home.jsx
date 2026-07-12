@@ -16,7 +16,7 @@ import NotificationManager from '@/components/NotificationManager';
 
 import Settings from './Settings';
 import Account from './Account';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -29,11 +29,26 @@ const pageVariants = {
 function AppShell({ currentUser }) {
   const { family, role, loading } = useFamily();
 
+  const navigate = useNavigate();
   const [scrollPositions, setScrollPositions] = useState({});
   const [checkinBanner, setCheckinBanner] = useState(null);
   const [sosBanner, setSosBanner] = useState(null);
   const [locationCheckBanner, setLocationCheckBanner] = useState(null);
   const location = useLocation();
+
+  // Ensure deep-linked sub-pages have the dashboard as a parent in the history stack
+  useEffect(() => {
+    const subPages = ['/home/settings', '/home/account'];
+    if (
+      subPages.includes(location.pathname) &&
+      (!window.history.state || window.history.state.idx === 0)
+    ) {
+      const currentPath = location.pathname;
+      navigate('/home/map', { replace: true });
+      navigate(currentPath);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Debug: log banner state changes
   useEffect(() => {

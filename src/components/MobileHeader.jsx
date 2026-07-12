@@ -10,7 +10,7 @@ export default function MobileHeader({ title, showBack, onBack }) {
   const handleBack = () => {
     if (onBack) {
       onBack();
-    } else if (window.history.length > 1) {
+    } else if (window.history.state?.idx > 0) {
       navigate(-1);
     } else {
       navigate('/home/map', { replace: true });
