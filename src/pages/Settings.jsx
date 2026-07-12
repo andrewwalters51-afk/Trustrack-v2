@@ -67,7 +67,7 @@ export default function Settings({ currentUser }) {
   };
 
   const colorThemes = {
-    teal: { primary: '170 100% 42%', hex: '#227a6ffb', name: 'Teal' },
+    teal: { primary: '170 100% 42%', hex: '#316963fb', name: 'Teal' },
     indigo: { primary: '230 85% 55%', hex: '#6366f1', name: 'Indigo' },
     rose: { primary: '350 90% 60%', hex: '#f43f5e', name: 'Rose' },
     amber: { primary: '35 90% 55%', hex: '#f59e0b', name: 'Amber' },
