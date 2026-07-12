@@ -201,7 +201,7 @@ export default function Settings({ currentUser }) {
                     {m.name?.[0]?.toUpperCase() || '?'}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-foreground truncate">{m.name}</p>
+                    <p className="text-foreground truncate opacity-100 text-sm">{m.name}</p>
                   </div>
                   <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded-full ${
             m.role === 'parent' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'}`
