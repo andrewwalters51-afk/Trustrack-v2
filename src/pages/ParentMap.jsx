@@ -290,9 +290,9 @@ export default function ParentMap({ currentUser }) {
           <button
             key={m.id}
             onClick={() => setSelectedMember(m)}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all ${
+            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all text-[hsl(var(--accent-warm))] ${
             selectedMember?.id === m.id ?
-            'bg-primary/20 border border-primary/40 text-primary' :
+            "bg-primary/20 border border-primary/40" :
             'bg-card/65 border border-border text-muted-foreground hover:text-foreground'}`
             }>
             
@@ -307,18 +307,18 @@ export default function ParentMap({ currentUser }) {
   {/* Error message */}
   <AnimatePresence>
     {error &&
-    <motion.div
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      className="w-full max-w-md p-4 rounded-2xl bg-destructive/10 border border-destructive/40 mb-6 flex items-start gap-3">
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          className="w-full max-w-md p-4 rounded-2xl bg-destructive/10 border border-destructive/40 mb-6 flex items-start gap-3">
       <AlertTriangle size={18} className="text-destructive flex-shrink-0 mt-0.5" />
       <div>
         <p className="text-destructive font-semibold text-sm">Location check failed</p>
         <p className="text-muted-foreground text-xs mt-1">{error}</p>
       </div>
     </motion.div>
-    }
+        }
   </AnimatePresence>
 
   {/* Live map overlay */}
