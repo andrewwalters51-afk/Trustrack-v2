@@ -13,7 +13,7 @@ export default function TestChildView() {
   const [mockUser, setMockUser] = useState({ id: 'test-child-001', full_name: 'Test Child', email: 'child@test.com' });
   const [sharing, setSharing] = useState(false);
   const [lastUpdate, setLastUpdate] = useState(null);
-  const [sosLoading, setSosLoading] = useState(false);
+  const [sosStatus, setSosStatus] = useState(null); // null | 'sending' | 'sent' | 'failed'
   const [checkinLoading, setCheckinLoading] = useState(false);
   const [recentAction, setRecentAction] = useState(null);
   const [locationError, setLocationError] = useState('');
@@ -83,50 +83,56 @@ export default function TestChildView() {
 
   useEffect(() => () => clearInterval(intervalRef.current), []);
 
-  const sendSOS = async () => {
+  const sendSOS = async (isRetry = false) => {
     if (!selectedFamily) return;
-    setSosLoading(true);
+    setSosStatus('sending');
+
     let lat, lng;
     try {const pos = await getLocation();lat = pos.coords.latitude;lng = pos.coords.longitude;} catch (e) {}
     const senderId = currentUser?.id || selectedFamily.young_adult_id || mockUser.id;
     const senderName = currentUser?.full_name || currentUser?.display_name || mockUser.full_name;
-    await base44.entities.SafetyEvent.create({
-      family_id: selectedFamily.id,
-      sender_id: senderId,
-      sender_name: senderName,
-      sender_role: 'young_adult',
-      type: 'sos',
-      latitude: lat,
-      longitude: lng,
-      message: 'NEEDS HELP'
-    });
 
-    const parentMembers = selectedFamily.members?.filter((m) => m.role === 'parent') || [];
-    const allParentIds = new Set(parentMembers.map((p) => p.id));
-    if (selectedFamily.parent_id && !allParentIds.has(selectedFamily.parent_id)) {
-      allParentIds.add(selectedFamily.parent_id);
-    }
-    const parentIds = Array.from(allParentIds);
-    if (parentIds.length > 0) {
-      for (const parentId of parentIds) {
-        const payload = {
-          family_id: selectedFamily.id,
-          recipient_id: parentId,
-          type: 'sos',
-          title: 'SOS Alert',
-          message: `${senderName} needs help`,
-          related_id: senderId,
-          sender_name: senderName,
-          read: false
-        };
-        await base44.entities.Notification.create(payload);
+    try {
+      await base44.entities.SafetyEvent.create({
+        family_id: selectedFamily.id,
+        sender_id: senderId,
+        sender_name: senderName,
+        sender_role: 'young_adult',
+        type: 'sos',
+        latitude: lat,
+        longitude: lng,
+        message: 'NEEDS HELP'
+      });
+
+      const parentMembers = selectedFamily.members?.filter((m) => m.role === 'parent') || [];
+      const allParentIds = new Set(parentMembers.map((p) => p.id));
+      if (selectedFamily.parent_id && !allParentIds.has(selectedFamily.parent_id)) {
+        allParentIds.add(selectedFamily.parent_id);
       }
-    }
+      const parentIds = Array.from(allParentIds);
+      if (parentIds.length > 0) {
+        for (const parentId of parentIds) {
+          const payload = {
+            family_id: selectedFamily.id,
+            recipient_id: parentId,
+            type: 'sos',
+            title: 'SOS Alert',
+            message: `${senderName} needs help`,
+            related_id: senderId,
+            sender_name: senderName,
+            read: false
+          };
+          await base44.entities.Notification.create(payload);
+        }
+      }
 
-    addLog('🚨 SOS sent to parent', 'sos');
-    setRecentAction('sos');
-    setTimeout(() => setRecentAction(null), 4000);
-    setSosLoading(false);
+      addLog('🚨 SOS sent to parent', 'sos');
+      setSosStatus('sent');
+      setTimeout(() => setSosStatus(null), 4000);
+    } catch (err) {
+      addLog('❌ SOS failed: ' + (err.message || 'unknown error'), 'error');
+      setSosStatus('failed');
+    }
   };
 
   const sendCheckIn = async () => {
@@ -256,14 +262,23 @@ export default function TestChildView() {
         <div className="text-center">
           <p className="text-xs text-muted-foreground mb-4 hidden">Triggers SOS on parent's dashboard</p>
           <motion.button
-            onClick={sendSOS}
-            disabled={sosLoading || !selectedFamily}
+            onClick={() => sendSOS()}
+            disabled={sosStatus === 'sending' || !selectedFamily}
             whileTap={{ scale: 0.95 }}
             className="w-36 h-36 rounded-full bg-destructive/15 border-2 border-destructive/60 flex flex-col items-center justify-center gap-2 hover:bg-destructive/25 transition-all coral-glow pulse-ring disabled:opacity-50 select-none">
             
-            {sosLoading ? <Loader size={28} className="text-destructive animate-spin" /> : <AlertTriangle size={28} className="text-destructive" />}
-            <span className="text-destructive font-bold text-base tracking-wide">SOS</span>
+            {sosStatus === 'sending' ? <Loader size={28} className="text-destructive animate-spin" /> : <AlertTriangle size={28} className="text-destructive" />}
+            <span className="text-destructive font-bold text-base tracking-wide">
+              {sosStatus === 'sending' ? 'Sending...' : sosStatus === 'sent' ? 'Sent!' : sosStatus === 'failed' ? 'Failed' : 'SOS'}
+            </span>
           </motion.button>
+          {sosStatus === 'failed' &&
+          <button
+            onClick={() => sendSOS(true)}
+            className="mt-3 px-4 py-2 rounded-xl bg-destructive/15 border border-destructive/40 text-destructive text-sm font-medium hover:bg-destructive/25 transition-colors select-none">
+            Tap to retry SOS
+          </button>
+          }
         </div>
 
         <div className="text-center w-full flex justify-center">
