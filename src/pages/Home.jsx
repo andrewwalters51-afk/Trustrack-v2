@@ -113,6 +113,10 @@ function AppShell({ currentUser }) {
     setLocationCheckBanner(null);
   };
 
+  const handleTabReset = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
 
 
 
@@ -132,6 +136,10 @@ function AppShell({ currentUser }) {
   // Determine header props based on current route
   const isRootRoute = location.pathname === '/home/map';
   const isSubPage = ['/home/settings', '/home/account'].includes(location.pathname);
+  const isAccountPage = location.pathname === '/home/account';
+  const activeTab = location.pathname.startsWith('/home/activity') ? 'activity'
+    : location.pathname.startsWith('/home/settings') ? 'settings'
+    : 'map';
   
   const headerTitle = isRootRoute 
     ? 'Trustrack'
@@ -168,26 +176,29 @@ function AppShell({ currentUser }) {
         )}
       </AnimatePresence>
       
-      <motion.div
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        variants={pageVariants}
-        transition={{ duration: 0.2 }}
-        className="relative"
-      >
+      <div className="relative">
+        {/* Tab pages — always mounted, visibility toggled to preserve state */}
+        <div style={{ display: (!isAccountPage && activeTab === 'map') ? 'block' : 'none' }}>
+          {role === 'parent' ? <ParentMap currentUser={currentUser} /> : <TestChildView />}
+        </div>
+        <div style={{ display: (!isAccountPage && activeTab === 'activity') ? 'block' : 'none' }}>
+          {role === 'parent' ? <ParentActivity currentUser={currentUser} /> : <YoungAdultActivity currentUser={currentUser} />}
+        </div>
+        <div style={{ display: (!isAccountPage && activeTab === 'settings') ? 'block' : 'none' }}>
+          <Settings currentUser={currentUser} />
+        </div>
 
+        {/* Sub-pages (account) via outlet with transition */}
+        <AnimatePresence mode="wait">
+          {isAccountPage && outlet && (
+            <motion.div key={location.pathname} initial="initial" animate="animate" exit="exit" variants={pageVariants} transition={{ duration: 0.2 }}>
+              {outlet}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-      <AnimatePresence mode="wait">
-        {outlet && (
-          <motion.div key={location.pathname} initial="initial" animate="animate" exit="exit" variants={pageVariants} transition={{ duration: 0.2 }}>
-            {outlet}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <BottomNav role={role} />
-      </motion.div>
+        <BottomNav role={role} onTabReset={handleTabReset} />
+      </div>
     </div>
   );
 }

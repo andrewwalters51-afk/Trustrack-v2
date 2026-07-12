@@ -85,7 +85,7 @@ export default function TestChildView() {
 
   const sendSOS = async (isRetry = false) => {
     if (!selectedFamily) return;
-    setSosStatus('sending');
+    setSosStatus('sent');
 
     let lat, lng;
     try {const pos = await getLocation();lat = pos.coords.latitude;lng = pos.coords.longitude;} catch (e) {}
@@ -138,11 +138,13 @@ export default function TestChildView() {
   const sendCheckIn = async () => {
     if (!selectedFamily) return;
     setCheckinLoading(true);
+    setRecentAction('checkin');
     let lat, lng;
     try {const pos = await getLocation();lat = pos.coords.latitude;lng = pos.coords.longitude;} catch (e) {}
     const senderId = currentUser?.id || selectedFamily.young_adult_id || mockUser.id;
     const senderName = currentUser?.full_name || currentUser?.display_name || mockUser.full_name;
 
+    try {
     await base44.entities.SafetyEvent.create({
       family_id: selectedFamily.id,
       sender_id: senderId,
@@ -180,8 +182,12 @@ export default function TestChildView() {
       addLog('⚠️ No parents found to notify', 'error');
     }
 
-    setRecentAction('checkin');
     setTimeout(() => setRecentAction(null), 4000);
+    } catch (err) {
+      addLog('❌ Check-in failed: ' + (err.message || 'unknown error'), 'error');
+      setRecentAction('checkin_error');
+      setTimeout(() => setRecentAction(null), 4000);
+    }
     setCheckinLoading(false);
   };
 
@@ -244,15 +250,15 @@ export default function TestChildView() {
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         className={`rounded-2xl p-4 mb-4 flex items-center gap-3 ${
-        recentAction === 'sos' ? 'bg-destructive/15 border border-destructive/40' : 'bg-primary/10 border border-primary/30'}`
+        recentAction === 'checkin_error' ? 'bg-destructive/15 border border-destructive/40' : 'bg-primary/10 border border-primary/30'}`
         }>
-        
-          {recentAction === 'sos' ?
+
+          {recentAction === 'checkin_error' ?
         <AlertTriangle size={18} className="text-destructive" /> :
         <CheckCircle size={18} className="text-primary" />
         }
           <p className="text-sm font-medium text-foreground">
-          {recentAction === 'sos' ? 'SOS sent! Parent dashboard should show alert.' : "Check-in sent! Parent notified."}
+          {recentAction === 'checkin_error' ? 'Check-in failed. Please try again.' : "Check-in sent! Parent notified."}
           </p>
         </motion.div>
       }
@@ -263,13 +269,13 @@ export default function TestChildView() {
           <p className="text-xs text-muted-foreground mb-4 hidden">Triggers SOS on parent's dashboard</p>
           <motion.button
             onClick={() => sendSOS()}
-            disabled={sosStatus === 'sending' || !selectedFamily}
+            disabled={sosStatus !== null || !selectedFamily}
             whileTap={{ scale: 0.95 }}
             className="w-36 h-36 rounded-full bg-destructive/15 border-2 border-destructive/60 flex flex-col items-center justify-center gap-2 hover:bg-destructive/25 transition-all coral-glow pulse-ring disabled:opacity-50 select-none">
             
             {sosStatus === 'sending' ? <Loader size={28} className="text-destructive animate-spin" /> : <AlertTriangle size={28} className="text-destructive" />}
             <span className="text-destructive font-bold text-base tracking-wide">
-              {sosStatus === 'sending' ? 'Sending...' : sosStatus === 'sent' ? 'Sent!' : sosStatus === 'failed' ? 'Failed' : 'SOS'}
+              {sosStatus === 'sent' ? 'Sent!' : sosStatus === 'failed' ? 'Failed' : 'SOS'}
             </span>
           </motion.button>
           {sosStatus === 'failed' &&
@@ -289,7 +295,7 @@ export default function TestChildView() {
             whileTap={{ scale: 0.95 }}
             className="w-full max-w-xs py-4 rounded-2xl bg-primary/10 border border-primary/40 flex items-center justify-center gap-3 hover:bg-primary/20 transition-all teal-glow disabled:opacity-50 select-none text-lg">
             
-            {checkinLoading ? <Loader size={18} className="text-primary animate-spin" /> : <CheckCircle size={18} className="text-primary" />}
+            {checkinLoading && !recentAction ? <Loader size={18} className="text-primary animate-spin" /> : <CheckCircle size={18} className="text-primary" />}
             <span className="text-primary font-semibold text-base">I'm Safe — Check In</span>
           </motion.button>
         </div>

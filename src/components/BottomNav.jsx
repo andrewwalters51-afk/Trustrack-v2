@@ -2,8 +2,15 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Map, Activity, Home, Bell, Settings } from 'lucide-react';
 
-export default function BottomNav({ role }) {
+export default function BottomNav({ role, onTabReset }) {
   const location = useLocation();
+
+  const handleTabClick = (e, path) => {
+    if (location.pathname === path && onTabReset) {
+      e.preventDefault();
+      onTabReset();
+    }
+  };
 
   const parentTabs = [
     { path: '/home/map', label: 'Map', icon: Map },
@@ -28,6 +35,7 @@ export default function BottomNav({ role }) {
             <Link
               key={path}
               to={path}
+              onClick={(e) => handleTabClick(e, path)}
               className={`flex-1 flex flex-col items-center gap-1 py-3 px-4 transition-all duration-200 select-none ${
                 active ? 'text-accent-warm' : 'text-muted-foreground hover:text-foreground'
               }`}

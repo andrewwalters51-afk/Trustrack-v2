@@ -72,11 +72,13 @@ export default function YoungAdultStatus({ currentUser }) {
 
   const sendSOS = async () => {
     setSosLoading(true);
+    setRecentAction('sos');
     let lat, lng;
     try {
       const pos = await getAndUploadLocation();
       lat = pos.coords.latitude; lng = pos.coords.longitude;
     } catch (e) {}
+    try {
     await base44.entities.SafetyEvent.create({
       family_id: family.id,
       sender_id: currentUser.id,
@@ -131,19 +133,23 @@ export default function YoungAdultStatus({ currentUser }) {
       })));
     }
     
-    setRecentAction('sos');
     setTimeout(() => setRecentAction(null), 4000);
+    } catch (err) {
+      setRecentAction('sos_error');
+      setTimeout(() => setRecentAction(null), 4000);
+    }
     setSosLoading(false);
   };
 
   const sendCheckIn = async () => {
     setCheckinLoading(true);
+    setRecentAction('checkin');
     let lat, lng;
     try {
       const pos = await getAndUploadLocation();
       lat = pos.coords.latitude; lng = pos.coords.longitude;
     } catch (e) {}
-    
+    try {
     console.log('📍 [CheckIn] Starting check-in flow');
     console.log('📝 [CheckIn] Sender info:', { 
       senderId: currentUser.id, 
@@ -208,8 +214,11 @@ export default function YoungAdultStatus({ currentUser }) {
       console.log('⚠️ [CheckIn] No parent members found in family');
     }
     
-    setRecentAction('checkin');
     setTimeout(() => setRecentAction(null), 4000);
+    } catch (err) {
+      setRecentAction('checkin_error');
+      setTimeout(() => setRecentAction(null), 4000);
+    }
     setCheckinLoading(false);
   };
 
@@ -285,16 +294,16 @@ export default function YoungAdultStatus({ currentUser }) {
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           className={`rounded-2xl p-4 mb-4 flex items-center gap-3 ${
-            recentAction === 'sos' ? 'bg-destructive/15 border border-destructive/40' : 'bg-primary/10 border border-primary/30'
+            recentAction.includes('error') || recentAction === 'sos' ? 'bg-destructive/15 border border-destructive/40' : 'bg-primary/10 border border-primary/30'
           }`}
         >
-          {recentAction === 'sos' ? (
+          {recentAction.includes('error') || recentAction === 'sos' ? (
             <AlertTriangle size={18} className="text-destructive" />
           ) : (
             <CheckCircle size={18} className="text-primary" />
           )}
           <p className="text-sm font-medium text-foreground">
-            {recentAction === 'sos' ? 'SOS sent! Your parent has been alerted.' : 'Check-in sent! Parent notified you\'re safe.'}
+            {recentAction === 'sos_error' ? 'SOS failed to send. Please try again.' : recentAction === 'checkin_error' ? 'Check-in failed. Please try again.' : recentAction === 'sos' ? 'SOS sent! Your parent has been alerted.' : "Check-in sent! Parent notified you're safe."}
           </p>
         </motion.div>
       )}
@@ -309,7 +318,7 @@ export default function YoungAdultStatus({ currentUser }) {
             whileTap={{ scale: 0.95 }}
             className="w-36 h-36 rounded-full bg-destructive/15 border-2 border-destructive/60 flex flex-col items-center justify-center gap-2 hover:bg-destructive/25 transition-all coral-glow pulse-ring disabled:opacity-50"
           >
-            {sosLoading ? (
+            {sosLoading && !recentAction ? (
               <Loader size={28} className="text-destructive animate-spin" />
             ) : (
               <AlertTriangle size={28} className="text-destructive" />
@@ -327,7 +336,7 @@ export default function YoungAdultStatus({ currentUser }) {
             whileTap={{ scale: 0.95 }}
             className="w-full max-w-xs py-4 rounded-2xl bg-primary/10 border border-primary/40 flex items-center justify-center gap-3 hover:bg-primary/20 transition-all teal-glow disabled:opacity-50"
           >
-            {checkinLoading ? (
+            {checkinLoading && !recentAction ? (
               <Loader size={18} className="text-primary animate-spin" />
             ) : (
               <CheckCircle size={18} className="text-primary" />
