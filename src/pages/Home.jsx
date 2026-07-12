@@ -16,7 +16,7 @@ import NotificationManager from '@/components/NotificationManager';
 
 import Settings from './Settings';
 import Account from './Account';
-import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useOutlet, useOutletContext } from 'react-router-dom';
 
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -35,6 +35,7 @@ function AppShell({ currentUser }) {
   const [sosBanner, setSosBanner] = useState(null);
   const [locationCheckBanner, setLocationCheckBanner] = useState(null);
   const location = useLocation();
+  const outlet = useOutlet({ currentUser });
 
   // Ensure deep-linked sub-pages have the dashboard as a parent in the history stack
   useEffect(() => {
@@ -178,25 +179,11 @@ function AppShell({ currentUser }) {
 
 
       <AnimatePresence mode="wait">
-        <Routes location={location} key={location.pathname}>
-          {role === 'parent' ? (
-            <>
-              <Route path="map" element={<ParentMap currentUser={currentUser} />} />
-              <Route path="activity" element={<ParentActivity currentUser={currentUser} />} />
-              <Route path="settings" element={<Settings currentUser={currentUser} />} />
-              <Route path="account" element={<Account currentUser={currentUser} />} />
-              <Route path="*" element={<Navigate to="/home/map" replace />} />
-            </>
-          ) : (
-            <>
-              <Route path="map" element={<TestChildView />} />
-              <Route path="activity" element={<YoungAdultActivity currentUser={currentUser} />} />
-              <Route path="settings" element={<Settings currentUser={currentUser} />} />
-              <Route path="account" element={<Account currentUser={currentUser} />} />
-              <Route path="*" element={<Navigate to="/home/map" replace />} />
-            </>
-          )}
-        </Routes>
+        {outlet && (
+          <motion.div key={location.pathname} initial="initial" animate="animate" exit="exit" variants={pageVariants} transition={{ duration: 0.2 }}>
+            {outlet}
+          </motion.div>
+        )}
       </AnimatePresence>
 
       <BottomNav role={role} />
@@ -231,4 +218,28 @@ export default function Home() {
       <AppShell currentUser={currentUser} />
     </FamilyProvider>
   );
+}
+
+export function MapPage() {
+  const { role } = useFamily();
+  const { currentUser } = useOutletContext();
+  if (role === 'parent') return <ParentMap currentUser={currentUser} />;
+  return <TestChildView />;
+}
+
+export function ActivityPage() {
+  const { role } = useFamily();
+  const { currentUser } = useOutletContext();
+  if (role === 'parent') return <ParentActivity currentUser={currentUser} />;
+  return <YoungAdultActivity currentUser={currentUser} />;
+}
+
+export function SettingsPage() {
+  const { currentUser } = useOutletContext();
+  return <Settings currentUser={currentUser} />;
+}
+
+export function AccountPage() {
+  const { currentUser } = useOutletContext();
+  return <Account currentUser={currentUser} />;
 }

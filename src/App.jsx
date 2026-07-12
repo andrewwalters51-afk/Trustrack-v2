@@ -6,7 +6,7 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
-import Home from './pages/Home';
+import Home, { MapPage, ActivityPage, SettingsPage, AccountPage } from './pages/Home';
 import ChildJoin from './pages/ChildJoin';
 import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
@@ -48,7 +48,14 @@ const AuthenticatedApp = () => {
         <Route path="/test-child" element={<Navigate to="/home/map" replace />} />
         <Route path="/child-activity" element={<Navigate to="/home/activity" replace />} />
         <Route path="/join" element={<ChildJoin />} />
-        <Route path="/home/*" element={<Home />} />
+        <Route element={<Home />}>
+          <Route path="/home" element={<Navigate to="/home/map" replace />} />
+          <Route path="/home/map" element={<MapPage />} />
+          <Route path="/home/activity" element={<ActivityPage />} />
+          <Route path="/home/settings" element={<SettingsPage />} />
+          <Route path="/home/account" element={<AccountPage />} />
+          <Route path="/home/*" element={<Navigate to="/home/map" replace />} />
+        </Route>
         <Route path="/timestamp-debug" element={<TimestampDebug />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
