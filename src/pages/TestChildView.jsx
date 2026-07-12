@@ -210,39 +210,39 @@ export default function TestChildView() {
       </div>
 
       {/* Sharing status card */}
-      <div className="border border-border rounded-2xl bg-card/30 mb-2 p-2 hidden">
-        <div className="flex items-center gap-3 mb-3">
-          <div className={`w-3 h-3 rounded-full ${sharing ? 'bg-primary animate-pulse' : 'bg-muted-foreground'}`} />
-          <span className="font-semibold text-sm text-foreground">
-            {sharing ? 'Location sharing active' : 'Location sharing off'}
-          </span>
-        </div>
-        {locationError &&
-        <p className="text-destructive text-xs mb-3 bg-destructive/10 rounded-lg px-3 py-2">{locationError}</p>
-        }
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        </div>
-        {lastUpdate &&
-        <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
-            <MapPin size={13} />
-            <span>Last: {lastUpdate.latitude?.toFixed(4)}, {lastUpdate.longitude?.toFixed(4)}</span>
-          </div>
-        }
-        <div className="mt-4 flex gap-2">
-          {sharing ?
-          <button onClick={stopSharing} className="text-xs text-muted-foreground hover:text-foreground border border-border rounded-lg px-3 py-1.5 transition-colors select-none">
-            Pause Sharing
-          </button> :
+      
 
-          <button onClick={startSharing} disabled={!selectedFamily} className="text-xs text-accent-warm border border-accent-warm/30 rounded-lg px-3 py-1.5 hover:bg-accent-warm/10 transition-colors disabled:opacity-40 select-none">
-            Start Sharing
-          </button>
-          }
-          <button onClick={shareLocation} disabled={!selectedFamily} className="text-xs text-muted-foreground border border-border rounded-lg px-3 py-1.5 hover:text-foreground transition-colors disabled:opacity-40 flex items-center gap-1 select-none">
-            <RefreshCw size={11} /> Once
-          </button>
-        </div>
-      </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      
 
       {/* Action feedback */}
       {recentAction &&
