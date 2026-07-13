@@ -4,8 +4,8 @@ import {
   SOUND_OPTIONS,
   getSosSoundPreference, setSosSoundPreference,
   getCheckinSoundPreference, setCheckinSoundPreference,
-  previewLocationCheckSound
-} from '@/lib/locationCheckSounds';
+  previewLocationCheckSound } from
+'@/lib/locationCheckSounds';
 import SoundPickerSheet from '@/components/SoundPickerSheet';
 
 function SoundRow({ label, icon: Icon, selected, onChange }) {
@@ -19,7 +19,7 @@ function SoundRow({ label, icon: Icon, selected, onChange }) {
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-0">
       <div className="flex items-center gap-2 w-28 flex-shrink-0">
         <Icon size={14} className="text-muted-foreground" />
         <span className="text-xs font-medium text-foreground">{label}</span>
@@ -28,17 +28,17 @@ function SoundRow({ label, icon: Icon, selected, onChange }) {
         options={SOUND_OPTIONS}
         value={selected}
         onChange={handleChange}
-        label={`${label} Sound`}
-      />
+        label={`${label} Sound`} />
+      
       <button
         onClick={handlePreview}
         className="w-9 h-9 flex items-center justify-center rounded-lg bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-all flex-shrink-0 select-none"
-        title="Preview sound"
-      >
+        title="Preview sound">
+        
         <Volume2 size={14} className="text-primary" />
       </button>
-    </div>
-  );
+    </div>);
+
 }
 
 export default function ParentAlertSoundPicker() {
@@ -63,16 +63,16 @@ export default function ParentAlertSoundPicker() {
           label="SOS"
           icon={AlertTriangle}
           selected={sosSound}
-          onChange={handleSosChange}
-        />
+          onChange={handleSosChange} />
+        
         <SoundRow
           label="Check-in"
           icon={Heart}
           selected={checkinSound}
-          onChange={handleCheckinChange}
-        />
+          onChange={handleCheckinChange} />
+        
       </div>
       <p className="text-xs text-muted-foreground/70 mt-3">Sounds played when your child sends an SOS or checks in.</p>
-    </div>
-  );
+    </div>);
+
 }
