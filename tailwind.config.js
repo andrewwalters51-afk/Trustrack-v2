@@ -4,6 +4,24 @@ module.exports = {
     content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
   theme: {
   	extend: {
+  		// Text sizes use em (scales with the font-size setting via body's font-size).
+  		// Everything else (spacing, width/height, borderRadius) stays in Tailwind's
+  		// default rem, which is anchored to html's fixed 16px and never scales.
+  		fontSize: {
+  			xs: ['0.75em', { lineHeight: '1.3333' }],
+  			sm: ['0.875em', { lineHeight: '1.4286' }],
+  			base: ['1em', { lineHeight: '1.5' }],
+  			lg: ['1.125em', { lineHeight: '1.5556' }],
+  			xl: ['1.25em', { lineHeight: '1.4' }],
+  			'2xl': ['1.5em', { lineHeight: '1.3333' }],
+  			'3xl': ['1.875em', { lineHeight: '1.2' }],
+  			'4xl': ['2.25em', { lineHeight: '1.1111' }],
+  			'5xl': ['3em', { lineHeight: '1' }],
+  			'6xl': ['3.75em', { lineHeight: '1' }],
+  			'7xl': ['4.5em', { lineHeight: '1' }],
+  			'8xl': ['6em', { lineHeight: '1' }],
+  			'9xl': ['8em', { lineHeight: '1' }]
+  		},
   		borderRadius: {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',

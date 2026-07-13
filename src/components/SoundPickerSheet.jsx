@@ -22,11 +22,11 @@ export default function SoundPickerSheet({ options, value, onChange, label = 'Se
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex-1 flex items-center justify-between bg-input border border-border rounded-xl px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring select-none cursor-pointer"
+        className="flex-1 min-w-0 flex items-center justify-between bg-input border border-border rounded-xl px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring select-none cursor-pointer"
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        <span className="truncate">{selected?.label || 'Select...'}</span>
+        <span className="text-left">{selected?.label || 'Select...'}</span>
         <ChevronDown size={16} className="text-muted-foreground flex-shrink-0 ml-2" />
       </button>
       <Drawer open={open} onOpenChange={setOpen}>

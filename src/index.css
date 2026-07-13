@@ -26,7 +26,7 @@
     --border: 220 13% 91%;
     --input: 0 0% 100%;
     --ring: 325 81% 51%;
-    --radius: 0.75rem;
+    --radius: 12px;
     --teal: 170 82% 32%;
     --coral: 0 100% 70%;
     --font-heading: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -81,8 +81,16 @@
     @apply border-border outline-ring/50;
   }
 
+  /* Fixed base unit: padding, width/height, and corner-roundness (defined in tailwind.config.js
+     using this fixed 16px root) never move when the font-size setting changes. */
   html {
-    font-size: calc(16px * var(--font-scale, 1));
+    font-size: 16px;
+  }
+
+  /* Only body's own font-size scales with the font-size setting. Text utilities
+     (tailwind.config.js fontSize, in em) inherit and scale from this. */
+  body {
+    font-size: calc(1rem * var(--font-scale, 1));
   }
 
   html, body {
