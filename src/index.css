@@ -6,25 +6,25 @@
 
 @layer base {
   :root {
-    --background: 15 30% 67%;
+    --background: 240 20% 97%;
     --foreground: 221 39% 11%;
-    --card: 240 23% 85%;
+    --card: 0 0% 100%;
     --card-foreground: 221 39% 11%;
-    --popover: 240 23% 85%;
+    --popover: 0 0% 100%;
     --popover-foreground: 221 39% 11%;
     --primary: 152 100% 23%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 15 16% 65%;
+    --secondary: 220 20% 93%;
     --secondary-foreground: 221 39% 11%;
-    --muted: 15 16% 65%;
+    --muted: 220 20% 93%;
     --muted-foreground: 220 9% 46%;
-    --accent: 15 16% 65%;
+    --accent: 220 20% 93%;
     --accent-foreground: 221 39% 11%;
     --accent-warm: 325 81% 51%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 15 15% 60%;
-    --input: 240 23% 85%;
+    --border: 220 15% 88%;
+    --input: 0 0% 100%;
     --ring: 325 81% 51%;
     --radius: 12px;
     --teal: 170 82% 32%;
@@ -118,9 +118,9 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: radial-gradient(circle at 50% 40%, rgba(224, 82, 0, 0.34), transparent 40%),
-                radial-gradient(circle at 50% 40%, rgba(211, 18, 124, 0.26), transparent 70%),
-                #C12F84;
+    background: radial-gradient(circle at 50% -10%, rgba(224, 82, 0, 0.12), transparent 55%),
+                radial-gradient(circle at 50% 110%, rgba(211, 18, 124, 0.10), transparent 55%),
+                #F7F8FA;
     pointer-events: none;
     z-index: 0;
   }
