@@ -119,10 +119,8 @@ export default function Account({ currentUser: initialUser }) {
   return (
     <div 
       className="min-h-screen px-4 max-w-lg mx-auto"
-      style={{ paddingTop: 'calc(24px + env(safe-area-inset-top))', paddingBottom: 'calc(96px + env(safe-area-inset-bottom))' }}
+      style={{ paddingTop: 'var(--mobile-header-height, calc(80px + env(safe-area-inset-top)))', paddingBottom: 'calc(96px + env(safe-area-inset-bottom))' }}
     >
-      {/* Header spacer - MobileHeader handles the actual header */}
-      <div className="h-14" />
 
       {/* Avatar + info */}
       <div className="bg-card/65 border border-border rounded-2xl p-5 mb-4 flex items-center gap-4">

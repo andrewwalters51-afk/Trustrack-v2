@@ -194,7 +194,7 @@ export default function TestChildView() {
   return (
     <div
       className="max-w-md mx-auto relative min-h-screen px-4"
-      style={{ paddingTop: 'calc(80px + env(safe-area-inset-top))', paddingBottom: 'calc(96px + env(safe-area-inset-bottom))' }}>
+      style={{ paddingTop: 'var(--mobile-header-height, calc(80px + env(safe-area-inset-top)))', paddingBottom: 'calc(96px + env(safe-area-inset-bottom))' }}>
 
       {/* Family group display */}
       {selectedFamily &&

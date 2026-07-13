@@ -184,7 +184,7 @@ export default function YoungAdultStatus({ currentUser }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col px-5 relative" style={{ paddingTop: 'calc(48px + env(safe-area-inset-top))', paddingBottom: 'calc(112px + env(safe-area-inset-bottom))' }}>
+    <div className="min-h-screen flex flex-col px-5 relative" style={{ paddingTop: 'var(--mobile-header-height, calc(48px + env(safe-area-inset-top)))', paddingBottom: 'calc(112px + env(safe-area-inset-bottom))' }}>
       {/* Notification subscriptions */}
       <NotificationManager
         currentUser={currentUser}

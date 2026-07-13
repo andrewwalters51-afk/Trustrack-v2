@@ -58,7 +58,7 @@ export default function YoungAdultActivity() {
     <PullToRefresh
       onRefresh={async () => { if (currentUser) await loadNotifications(currentUser); }}
       className="min-h-screen px-5"
-      style={{ paddingTop: 'calc(80px + env(safe-area-inset-top))', paddingBottom: 'calc(112px + env(safe-area-inset-bottom))' }}
+      style={{ paddingTop: 'var(--mobile-header-height, calc(80px + env(safe-area-inset-top)))', paddingBottom: 'calc(112px + env(safe-area-inset-bottom))' }}
     >
       <p className="text-muted-foreground text-sm mb-6">Your location check history</p>
 

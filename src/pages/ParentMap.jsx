@@ -163,7 +163,7 @@ export default function ParentMap({ currentUser }) {
 
   if (!hasYoungAdult) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-6 pb-24">
+      <div className="min-h-screen flex flex-col items-center justify-center px-6 pb-24" style={{ paddingTop: 'var(--mobile-header-height, calc(56px + env(safe-area-inset-top)))' }}>
         <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mb-4">
           <User size={28} className="text-muted-foreground" />
         </div>
@@ -176,7 +176,7 @@ export default function ParentMap({ currentUser }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center relative px-3" style={{ paddingTop: 'calc(56px + env(safe-area-inset-top))', paddingBottom: 'calc(160px + env(safe-area-inset-bottom))' }}>
+    <div className="min-h-screen flex flex-col items-center justify-center relative px-3" style={{ paddingTop: 'var(--mobile-header-height, calc(56px + env(safe-area-inset-top)))', paddingBottom: 'calc(160px + env(safe-area-inset-bottom))' }}>
       {/* SOS Alert Overlay */}
       <AnimatePresence>
         {sosBanner &&
