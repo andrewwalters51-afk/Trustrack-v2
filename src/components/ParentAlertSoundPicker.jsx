@@ -20,7 +20,7 @@ function SoundRow({ label, icon: Icon, selected, onChange }) {
 
   return (
     <div className="flex items-center gap-0">
-      <div className="flex items-center gap-2 w-28 flex-shrink-0">
+      <div className="flex items-center gap-2 flex-shrink-0 w-flex">
         <Icon size={14} className="text-muted-foreground" />
         <span className="text-xs font-medium text-foreground">{label}</span>
       </div>
