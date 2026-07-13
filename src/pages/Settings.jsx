@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useFamily } from '@/lib/familyContext';
 import LocationCheckSoundPicker from '@/components/LocationCheckSoundPicker';
 import ParentAlertSoundPicker from '@/components/ParentAlertSoundPicker';
+import FontSizeSetting from '@/components/FontSizeSetting';
 
 export default function Settings({ currentUser }) {
   const navigate = useNavigate();
@@ -169,6 +170,9 @@ export default function Settings({ currentUser }) {
           )}
         </div>
       </div>
+
+      {/* Accessibility — Font Size */}
+      <FontSizeSetting />
 
       {/* Family Invite Code */}
       {family &&

@@ -41,6 +41,7 @@
     --sidebar-accent-foreground: 221 39% 11%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 325 81% 51%;
+    --font-scale: 1;
   }
 
   .dark {
@@ -80,12 +81,26 @@
     @apply border-border outline-ring/50;
   }
 
+  html {
+    font-size: calc(16px * var(--font-scale, 1));
+  }
+
   html, body {
     overscroll-behavior-y: none;
   }
 
   body {
     @apply bg-background text-foreground font-body;
+    overflow-x: hidden;
+  }
+
+  p, span, h1, h2, h3, h4, h5, h6, button, a, label, li {
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .leaflet-container {
+    font-size: 16px !important;
   }
 
   body::before {
