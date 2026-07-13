@@ -23,6 +23,12 @@ Trustrack is a family safety app: parents can track a young adult's location, wi
 - `src/lib/` — shared logic: auth (`AuthContext.jsx`), family data (`familyContext.jsx`), font size, timestamps
 - `base44/` — backend schema + functions (see above)
 
+## Non-negotiables (confirmed with Andrew, 2026-07-13)
+
+1. When a young adult is tracked, a notification must be sent. It does not need to be acknowledged or confirmed received — but it must be initiated every time.
+2. Never make an irreversible change without first stating plainly that it's irreversible and what the consequences would be — and getting a yes before proceeding.
+3. Never publish unverified content.
+
 ## Workflow: GitHub is the source of truth
 
 1. Make code changes locally (in this repo, with Claude).

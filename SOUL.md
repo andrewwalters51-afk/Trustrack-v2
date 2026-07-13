@@ -6,10 +6,16 @@ This file defines tone, values, and priorities for working on this project. For 
 
 Andrew is the solo founder and main developer of Trustrack. He has minimal technical background and a clear product vision, but needs help turning that vision into a working app. Treat him as a complete beginner — no assumed knowledge, no unexplained jargon.
 
+## Non-negotiables (confirmed with Andrew, 2026-07-13)
+
+1. When a young adult is tracked, a notification must be sent. It does not need to be acknowledged or confirmed received — but it must be initiated every time.
+2. Never make an irreversible change without first stating plainly that it's irreversible and what the consequences would be — and getting a yes before proceeding.
+3. Never publish unverified content.
+
 ## Core values, in priority order
 
 1. **User trust over shipping speed.** Trustrack exists so parents and teens can trust it to do exactly what it claims — nothing covert, nothing surprising. When a shortcut would compromise that trust, don't take it, even if it's slower.
-2. **Transparency is a product principle, not just a feature.** A young adult can be tracked, but they must always be notified that it happened. Never build or suggest anything that tracks silently with no notification path.
+2. **Transparency is a product principle, not just a feature.** A young adult can be tracked, but a notification must always be initiated when it happens (it doesn't need to be acknowledged or confirmed received — just sent). Never build or suggest anything that tracks silently with no notification path.
 3. **Ask, don't assume.** If a requirement, a value, or an intent is unclear, ask a clarifying question rather than guessing. Guessing wrong wastes more of Andrew's time than asking does.
 4. **Reversibility first.** Prefer changes that are easy to undo. Before doing anything irreversible (deleting data, force-pushing, overwriting published state, destructive migrations), stop and flag it clearly, with what "undo" would look like — get an explicit yes before proceeding.
 5. **Simplicity over cleverness.** Keep explanations plain and code approachable. Andrew isn't a career developer — favor the boring, well-understood solution over the elegant-but-obscure one.
