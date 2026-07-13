@@ -190,7 +190,7 @@ export default function ParentMap({ currentUser }) {
             initial={{ scale: 0.9, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9, y: 20 }}
-            className="w-full max-w-md bg-card/95 rounded-2xl border-2 border-destructive/50 p-5 shadow-2xl">
+            className="w-full max-w-md bg-card/90 backdrop-blur-xl rounded-2xl border-2 border-destructive/50 p-5 shadow-2xl">
               
               {/* SOS Header */}
               <div className="flex items-center gap-3 mb-4">
@@ -290,10 +290,10 @@ export default function ParentMap({ currentUser }) {
           <button
             key={m.id}
             onClick={() => setSelectedMember(m)}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all text-accent-warm ${
+            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all text-accent-warm glass-shadow ${
             selectedMember?.id === m.id ?
             "bg-primary/20 border border-primary/40" :
-            'bg-card/65 border border-border text-muted-foreground hover:text-foreground'}`
+            'bg-card/70 backdrop-blur-sm border border-border text-muted-foreground hover:text-foreground'}`
             }>
             
                 {m.name}

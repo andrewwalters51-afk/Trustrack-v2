@@ -198,7 +198,7 @@ export default function TestChildView() {
 
       {/* Family group display */}
       {selectedFamily &&
-      <div className="bg-card/65 border border-border rounded-2xl p-4 mb-6">
+      <div className="bg-card/70 backdrop-blur-sm glass-shadow border border-border rounded-2xl p-4 mb-6">
         <p className="text-xs text-muted-foreground font-medium tracking-wider mb-2 uppercase text-center">FAMILY GROUP</p>
         <p className="text-foreground font-medium text-xl text-center not-italic no-underline capitalize">{selectedFamily.name}</p>
       </div>
@@ -303,7 +303,7 @@ export default function TestChildView() {
 
       {/* Event log */}
       {log.length > 0 &&
-      <div className="bg-card/65 border border-border rounded-2xl p-4">
+      <div className="bg-card/70 backdrop-blur-sm glass-shadow border border-border rounded-2xl p-4">
           <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Event Log</p>
           <div className="space-y-1.5">
             {log.map((entry, i) =>

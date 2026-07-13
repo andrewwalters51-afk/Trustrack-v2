@@ -104,7 +104,7 @@ export default function Settings({ currentUser }) {
       {/* Account Info — tappable, goes to Account page */}
       <button
         onClick={() => navigate('/home/account')}
-        className="w-full border border-border rounded-2xl p-4 mb-4 flex items-center gap-4 hover:bg-accent/40 transition-colors text-left select-none opacity-95 bg-background">
+        className="w-full border border-border rounded-2xl p-4 mb-4 flex items-center gap-4 hover:bg-accent/40 transition-colors text-left select-none opacity-95 bg-card/70 backdrop-blur-sm glass-shadow">
         
         <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
           <span className="text-xl font-bold text-primary">
@@ -126,7 +126,7 @@ export default function Settings({ currentUser }) {
       </button>
 
       {/* Theme */}
-      <div className="bg-card/65 border border-border rounded-2xl p-4 mb-4">
+      <div className="bg-card/70 backdrop-blur-sm glass-shadow border border-border rounded-2xl p-4 mb-4">
         <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Appearance</p>
         <div className="flex gap-2">
           {themeOptions.map(({ value, label, icon: Icon }) =>
@@ -153,7 +153,7 @@ export default function Settings({ currentUser }) {
       {role === 'parent' && <ParentAlertSoundPicker />}
 
       {/* Color Themes */}
-      <div className="bg-card/65 border border-border rounded-2xl p-4 mb-4 opacity-65">
+      <div className="bg-card/70 backdrop-blur-sm glass-shadow border border-border rounded-2xl p-4 mb-4 opacity-65">
         <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-3">Color Theme</p>
         <div className="flex gap-2 justify-center">
           {Object.entries(colorThemes).map(([key, { primary, hex, name }]) =>
@@ -172,7 +172,7 @@ export default function Settings({ currentUser }) {
 
       {/* Family Invite Code */}
       {family &&
-      <div className="bg-card/65 border border-border rounded-xl p-3 mb-4 opacity-65">
+      <div className="bg-card/70 backdrop-blur-sm glass-shadow border border-border rounded-xl p-3 mb-4 opacity-65">
           <div className="flex items-center gap-2 mb-2">
             <Users size={13} className="text-muted-foreground" />
             <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Family Group</p>
@@ -226,7 +226,7 @@ export default function Settings({ currentUser }) {
       }
 
       {/* Data Privacy */}
-      <div className="bg-card/65 border border-border rounded-2xl mb-4 overflow-hidden opacity-60">
+      <div className="bg-card/70 backdrop-blur-sm glass-shadow border border-border rounded-2xl mb-4 overflow-hidden opacity-60">
         <button
           onClick={() => setShowPrivacy(!showPrivacy)}
           className="w-full flex items-center justify-between p-4 hover:bg-accent/50 transition-colors select-none opacity-65">

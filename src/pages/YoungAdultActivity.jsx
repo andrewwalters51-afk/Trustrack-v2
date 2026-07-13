@@ -85,7 +85,7 @@ export default function YoungAdultActivity() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04 }}
-              className="p-4 rounded-2xl bg-card/65 border border-border"
+              className="p-4 rounded-2xl bg-card/70 backdrop-blur-sm glass-shadow border border-border"
             >
               <div className="flex items-start gap-3">
                 <div className={`mt-0.5 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
@@ -115,7 +115,7 @@ export default function YoungAdultActivity() {
           {notifications.length > 5 && !showAll && (
             <button
               onClick={() => setShowAll(true)}
-              className="w-full py-3 rounded-xl bg-card/65 border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors select-none"
+              className="w-full py-3 rounded-xl bg-card/70 backdrop-blur-sm glass-shadow border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors select-none"
             >
               See All Activity ({notifications.length})
             </button>

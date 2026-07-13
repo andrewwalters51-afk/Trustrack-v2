@@ -85,7 +85,7 @@ export default function ParentActivity({ currentUser }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: i * 0.04 }}
-          className={`rounded-2xl border bg-card/63 border-destructive/35 px-2 py-1 ${event.type === 'sos' ? "" : 'border-border'}`}>
+          className={`rounded-2xl border bg-card/70 backdrop-blur-sm glass-shadow border-destructive/35 px-2 py-1 ${event.type === 'sos' ? "" : 'border-border'}`}>
           
               <div className="flex items-start gap-3">
                 <div className={`mt-0.5 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${event.type === 'sos' ? 'bg-destructive/15' : 'bg-primary'}`}>
@@ -141,7 +141,7 @@ export default function ParentActivity({ currentUser }) {
           {events.length > 5 && !showAll &&
         <button
           onClick={() => setShowAll(true)}
-          className="w-full py-3 rounded-xl bg-card/65 border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors select-none flex items-center justify-center gap-2">
+          className="w-full py-3 rounded-xl bg-card/70 backdrop-blur-sm glass-shadow border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors select-none flex items-center justify-center gap-2">
           
               <ChevronDown size={16} />
               See All Activity ({events.length})

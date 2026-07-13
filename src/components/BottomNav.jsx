@@ -27,7 +27,7 @@ export default function BottomNav({ role, onTabReset }) {
   const tabs = role === 'parent' ? parentTabs : youngAdultTabs;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-md" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/80 backdrop-blur-xl shadow-[0_-4px_20px_-4px_rgba(17,24,39,0.06)]" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
       <div className="flex max-w-lg mx-auto">
         {tabs.map(({ path, label, icon: Icon }) => {
           const active = location.pathname === path;

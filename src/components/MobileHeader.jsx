@@ -19,7 +19,7 @@ export default function MobileHeader({ title, showBack, onBack }) {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-b border-border opacity-100"
+      className="fixed top-0 left-0 right-0 z-40 bg-card/80 backdrop-blur-xl border-b border-border shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       
       <div className="flex items-center justify-center mx-auto relative opacity-100 px-4 max-w-lg rounded-[6px_10px_4px_4px] py-4">
